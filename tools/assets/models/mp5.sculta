@@ -1,0 +1,13 @@
+# MP5 冲锋枪
+receiver = box(0.04, 0.26, 0.048, at=(0, 0.02, 0.008)) | bevel(all, 0.004, segs=2) | mat("mp5steel", color=(0.12, 0.12, 0.13), metallic=0.72, roughness=0.36)
+cockTube = cyl(0.011, 0.12, segs=12, axis=y, at=(-0.01, 0.15, 0.035)) | mat("cocksteel", color=(0.14, 0.14, 0.15), metallic=0.8, roughness=0.3)
+handguard = box(0.048, 0.14, 0.05, at=(0, 0.18, -0.01)) | bevel(all, 0.008, segs=3) | mat("mp5poly", color=(0.1, 0.1, 0.11), roughness=0.7)
+triggerPack = box(0.034, 0.11, 0.042, at=(0, -0.02, -0.035)) | mat("navylower", color=(0.09, 0.09, 0.1), roughness=0.72)
+grip = extrude2d([(-0.07, -0.035), (-0.02, -0.035), (0.005, -0.115), (-0.045, -0.12)], -0.014, 0.014, plane="yz") | mat("grip", color=(0.09, 0.09, 0.1), roughness=0.7)
+mag = extrude2d([(-0.03, -0.048), (0.024, -0.048), (0.042, -0.2), (-0.01, -0.205)], -0.011, 0.011, plane="yz") | mat("mp5mag", color=(0.14, 0.14, 0.16), metallic=0.4, roughness=0.5)
+barrel = cyl(0.009, 0.11, segs=14, axis=y, at=(0, 0.30, 0.008)) | mat("mp5barrel", color=(0.1, 0.1, 0.11), metallic=0.85, roughness=0.3)
+sightRing = torus(0.02, 0.004, segs=24, rings=8) | rot(90, 0, 0) | move(0, 0.245, 0.042) | mat("sightring", color=(0.11, 0.11, 0.12), metallic=0.7)
+_stock_rod1 = cyl(0.006, 0.19, segs=10, axis=y, at=(-0.018, -0.2, 0.012))
+_stock_rod2 = cyl(0.006, 0.19, segs=10, axis=y, at=(0.018, -0.2, 0.012))
+_stock_pad = box(0.044, 0.03, 0.11, at=(0, -0.29, -0.022))
+stock = _stock_rod1 | add(_stock_rod2) | add(_stock_pad) | mat("stock", color=(0.1, 0.1, 0.11), roughness=0.65)

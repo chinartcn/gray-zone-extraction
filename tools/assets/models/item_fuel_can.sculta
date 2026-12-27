@@ -1,0 +1,6 @@
+# 精炼航空燃油桶
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+canbody = box(0.3, 0.18, 0.42, at=(0, 0, 0.21)) | bevel(all, 0.014, segs=1) | mat("jerrycanolive", color=(0.32, 0.4, 0.22), metallic=0.35, roughness=0.5)
+recesspanel = box(0.22, 0.008, 0.24, at=(0, 0.091, 0.2)) | mat("jerrydark", color=(0.26, 0.32, 0.18), metallic=0.35, roughness=0.52)
+tophandles = add([box(0.022, 0.024, 0.06, at=(-0.079, 0, 0.45)), box(0.022, 0.024, 0.06, at=(0.079, 0, 0.45)), box(0.18, 0.024, 0.02, at=(0, 0, 0.476))]) | mat("darksteel", color=(0.23, 0.25, 0.28), metallic=0.55, roughness=0.44)
+spout = add([cyl(0.03, 0.05, segs=12, axis=z, at=(0.1, 0.04, 0.445)), cyl(0.032, 0.018, segs=12, axis=z, at=(0.1, 0.04, 0.479))]) | mat("brass", color=(0.78, 0.6, 0.25), metallic=0.8, roughness=0.28)

@@ -1,0 +1,7 @@
+# 冷藏箱
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+coolerbody = box(0.84, 0.5, 0.4, at=(0, 0, 0.2)) | bevel(all, 0.025, segs=2) | mat("coolerblue", color=(0.2, 0.46, 0.74), metallic=0.08, roughness=0.5)
+lidwhite = box(0.86, 0.52, 0.1, at=(0, 0, 0.43)) | bevel(all, 0.02, segs=2) | mat("whiteclean", color=(0.88, 0.89, 0.86), metallic=0.06, roughness=0.58)
+latchfront = box(0.1, 0.03, 0.12, at=(0, 0.265, 0.38)) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+sidehandles = add([box(0.03, 0.2, 0.05, at=(-0.435, 0, 0.265)), box(0.03, 0.2, 0.05, at=(0.435, 0, 0.265))]) | mat("whiteclean", color=(0.88, 0.89, 0.86), metallic=0.06, roughness=0.58)
+medlabel = box(0.2, 0.01, 0.1, at=(0, 0.252, 0.19)) | mat("whiteclean", color=(0.88, 0.89, 0.86), metallic=0.06, roughness=0.58)

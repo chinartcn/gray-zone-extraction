@@ -1,0 +1,9 @@
+# 配电柜
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+cabinet = box(0.88, 0.48, 1.72, at=(0, 0, 0.86)) | bevel(all, 0.008, segs=1) | mat("distgray", color=(0.66, 0.68, 0.66), metallic=0.4, roughness=0.48)
+doorsplit = box(0.012, 0.01, 1.6, at=(0, 0.242, 0.85)) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+meterdials = add([cyl(0.085, 0.03, segs=20, axis=y, at=(-0.2, 0.255, 1.38)), cyl(0.085, 0.03, segs=20, axis=y, at=(0.2, 0.255, 1.38))]) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+meterfaces = add([cyl(0.068, 0.01, segs=18, axis=y, at=(-0.2, 0.272, 1.38)), cyl(0.068, 0.01, segs=18, axis=y, at=(0.2, 0.272, 1.38))]) | mat("whiteclean", color=(0.88, 0.89, 0.86), metallic=0.06, roughness=0.58)
+breakergrid = add([box(0.09, 0.03, 0.08, at=(-0.22, 0.258, 0.82)), box(0.09, 0.03, 0.08, at=(-0.22, 0.258, 0.96)), box(0.09, 0.03, 0.08, at=(-0.22, 0.258, 1.1)), box(0.09, 0.03, 0.08, at=(0, 0.258, 0.82)), box(0.09, 0.03, 0.08, at=(0, 0.258, 0.96)), box(0.09, 0.03, 0.08, at=(0, 0.258, 1.1)), box(0.09, 0.03, 0.08, at=(0.22, 0.258, 0.82)), box(0.09, 0.03, 0.08, at=(0.22, 0.258, 0.96)), box(0.09, 0.03, 0.08, at=(0.22, 0.258, 1.1))]) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+pilotlights = add([cyl(0.02, 0.02, segs=10, axis=y, at=(-0.24, 0.255, 1.18)), cyl(0.02, 0.02, segs=10, axis=y, at=(-0.12, 0.255, 1.18)), cyl(0.02, 0.02, segs=10, axis=y, at=(0, 0.255, 1.18)), cyl(0.02, 0.02, segs=10, axis=y, at=(0.12, 0.255, 1.18)), cyl(0.02, 0.02, segs=10, axis=y, at=(0.24, 0.255, 1.18))]) | mat("ledgreen", color=(0.28, 0.92, 0.42), metallic=0.1, roughness=0.3)
+warningtag = box(0.2, 0.012, 0.18, at=(0, 0.25, 0.51)) | mat("hazardyellow", color=(0.88, 0.68, 0.16), metallic=0.2, roughness=0.5)

@@ -1,0 +1,8 @@
+# 核料罐
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+canbody = cyl(0.34, 1.08, segs=24, axis=z, at=(0, 0, 0.54)) | mat("cansteel", color=(0.58, 0.6, 0.62), metallic=0.72, roughness=0.32)
+reinforcingrings = add([cyl(0.365, 0.05, segs=24, axis=z, at=(0, 0, 0.065)), cyl(0.365, 0.05, segs=24, axis=z, at=(0, 0, 0.385)), cyl(0.365, 0.05, segs=24, axis=z, at=(0, 0, 0.705)), cyl(0.365, 0.05, segs=24, axis=z, at=(0, 0, 1.005))]) | mat("darksteel", color=(0.23, 0.25, 0.28), metallic=0.55, roughness=0.44)
+yellowhazard = cyl(0.352, 0.18, segs=24, axis=z, at=(0, 0, 0.53)) | mat("hazardyellow", color=(0.88, 0.68, 0.16), metallic=0.2, roughness=0.5)
+lidflange = cyl(0.38, 0.08, segs=24, axis=z, at=(0, 0, 1.1)) | mat("steel", color=(0.46, 0.49, 0.52), metallic=0.65, roughness=0.36)
+valvewheel = add([cyl(0.03, 0.1, segs=10, axis=z, at=(0, 0, 1.19)), cyl(0.13, 0.025, segs=20, axis=z, at=(0, 0, 1.2325))]) | mat("medred", color=(0.82, 0.15, 0.14), metallic=0.12, roughness=0.55)
+sidehandles = add([tube([(-0.36, -0.08, 0.8), (-0.42, -0.08, 0.84), (-0.42, 0.08, 0.84), (-0.36, 0.08, 0.8)], r=0.014), tube([(0.36, -0.08, 0.8), (0.42, -0.08, 0.84), (0.42, 0.08, 0.84), (0.36, 0.08, 0.8)], r=0.014)]) | mat("chrome", color=(0.78, 0.8, 0.82), metallic=0.88, roughness=0.22)

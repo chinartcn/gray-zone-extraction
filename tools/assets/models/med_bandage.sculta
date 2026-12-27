@@ -1,0 +1,3 @@
+# 无菌绷带卷
+roll = cyl(0.045, 0.075, segs=20, axis=x, at=(0, 0, 0.045)) | mat("white", color=(0.9, 0.9, 0.88), roughness=0.9)
+band = cyl(0.046, 0.024, segs=20, axis=x, at=(0, 0, 0.045)) | mat("band", color=(0.76, 0.7, 0.55), roughness=0.85)

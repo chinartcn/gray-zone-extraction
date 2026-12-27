@@ -1,0 +1,10 @@
+# 吊机控制箱
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+post = cyl(0.055, 0.42, segs=12, axis=z, at=(0, -0.02, 0.21)) | mat("darksteel", color=(0.23, 0.25, 0.28), metallic=0.55, roughness=0.44)
+cabinet = box(0.7, 0.44, 0.66, at=(0, 0, 0.75)) | bevel(all, 0.01, segs=1) | mat("cabinetgray", color=(0.42, 0.45, 0.46), metallic=0.4, roughness=0.48)
+slopedpanel = box(0.68, 0.22, 0.06, at=(0, 0.16, 1.09)) | mat("darksteel", color=(0.23, 0.25, 0.28), metallic=0.55, roughness=0.44)
+pushbuttons = add([cyl(0.028, 0.02, segs=12, axis=y, at=(-0.2, 0.225, 0.82)), cyl(0.028, 0.02, segs=12, axis=y, at=(-0.07, 0.225, 0.82)), cyl(0.028, 0.02, segs=12, axis=y, at=(0.06, 0.225, 0.82))]) | mat("ledgreen", color=(0.28, 0.92, 0.42), metallic=0.1, roughness=0.3)
+estop = cyl(0.042, 0.03, segs=14, axis=y, at=(0.22, 0.228, 0.82)) | mat("medred", color=(0.82, 0.15, 0.14), metallic=0.12, roughness=0.55)
+joysticks = add([cyl(0.012, 0.12, segs=8, axis=z, at=(-0.15, 0.2, 1.16)), cyl(0.028, 0.04, segs=10, axis=z, at=(-0.15, 0.2, 1.24)), cyl(0.012, 0.12, segs=8, axis=z, at=(0.15, 0.2, 1.16)), cyl(0.028, 0.04, segs=10, axis=z, at=(0.15, 0.2, 1.24))]) | mat("rubber", color=(0.1, 0.1, 0.11), metallic=0.02, roughness=0.86)
+louvers = add([box(0.5, 0.012, 0.014, at=(0, 0.23, 0.507)), box(0.5, 0.012, 0.014, at=(0, 0.23, 0.547)), box(0.5, 0.012, 0.014, at=(0, 0.23, 0.587)), box(0.5, 0.012, 0.014, at=(0, 0.23, 0.627)), box(0.5, 0.012, 0.014, at=(0, 0.23, 0.667))]) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+warningplate = box(0.26, 0.01, 0.09, at=(0, 0.226, 0.985)) | mat("hazardyellow", color=(0.88, 0.68, 0.16), metallic=0.2, roughness=0.5)

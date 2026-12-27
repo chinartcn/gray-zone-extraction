@@ -1,0 +1,10 @@
+# 军用物资箱 1.1 x 0.62 x 0.45，底面 z=0
+_body = box(1.1, 0.62, 0.45, at=(0, 0, 0.225)) | bevel(all, 0.012, segs=2)
+body = _body | mat("olive", color=(0.24, 0.29, 0.16), metallic=0.25, roughness=0.62)
+# 加强筋框
+_frame_x = add([box(0.06, 0.635, 0.46, at=(x, 0, 0.225)) for x in [-0.46, 0.46]]) | mat("frame", color=(0.16, 0.2, 0.11), metallic=0.3, roughness=0.58)
+frame = _frame_x
+_lidband = box(1.11, 0.63, 0.035, at=(0, 0, 0.37)) | mat("band", color=(0.5, 0.46, 0.3), roughness=0.7)
+lidBand = _lidband
+_latch = add([box(0.06, 0.02, 0.08, at=(x, 0.315, 0.32)) for x in [-0.26, 0.26]])
+latches = _latch | mat("latch", color=(0.18, 0.18, 0.18), metallic=0.8, roughness=0.35)

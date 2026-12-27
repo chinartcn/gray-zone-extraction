@@ -1,0 +1,5 @@
+# 低温菌株培养组
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+tray = box(0.26, 0.26, 0.014, at=(0, 0, 0.007)) | mat("traywhite", color=(0.88, 0.9, 0.9), metallic=0.05, roughness=0.6)
+dishes = add([cyl(0.11, 0.032, segs=24, axis=z, at=(0, 0, 0.03)), cyl(0.11, 0.032, segs=24, axis=z, at=(0, 0, 0.066)), cyl(0.11, 0.032, segs=24, axis=z, at=(0, 0, 0.102))]) | mat("petridish", color=(0.76, 0.92, 0.96), metallic=0.1, roughness=0.2)
+culturemedium = add([cyl(0.098, 0.016, segs=22, axis=z, at=(0, 0, 0.026)), cyl(0.098, 0.016, segs=22, axis=z, at=(0, 0, 0.062)), cyl(0.098, 0.016, segs=22, axis=z, at=(0, 0, 0.098))]) | mat("mediumcyan", color=(0.32, 0.78, 0.68), metallic=0.05, roughness=0.4)

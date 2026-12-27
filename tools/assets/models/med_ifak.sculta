@@ -1,0 +1,6 @@
+# IFAK 急救包
+pouch = box(0.16, 0.08, 0.2, at=(0, 0, 0.1)) | bevel(all, 0.018, segs=2) | mat("ifakolive", color=(0.32, 0.33, 0.22), roughness=0.82)
+_crossA = box(0.03, 0.006, 0.1, at=(0, 0.042, 0.11))
+_crossB = box(0.1, 0.006, 0.03, at=(0, 0.042, 0.11))
+cross = _crossA | add(_crossB) | mat("whitecross", color=(0.92, 0.92, 0.9), roughness=0.6)
+strap = box(0.035, 0.006, 0.2, at=(-0.055, 0.042, 0.1)) | mat("strap", color=(0.16, 0.17, 0.12), roughness=0.85)

@@ -1,0 +1,8 @@
+# 木箱 0.85m 立方，z=0 地面
+_box = box(0.85, 0.85, 0.85, at=(0, 0, 0.425))
+body = _box | mat("wood", color=(0.48, 0.34, 0.19), roughness=0.85)
+# 四角立柱与上下边框
+_posts = add([box(0.075, 0.075, 0.86, at=(x, y, 0.425)) for x in [-0.4, 0.4] for y in [-0.4, 0.4]]) | mat("frame", color=(0.36, 0.24, 0.12), roughness=0.85)
+posts = _posts
+_battens = add([box(0.85, 0.02, 0.06, at=(0, 0.428, z)) for z in [0.08, 0.77]]) | add([box(0.85, 0.02, 0.06, at=(0, -0.428, z)) for z in [0.08, 0.77]]) | mat("batten", color=(0.4, 0.28, 0.15), roughness=0.82)
+battens = _battens

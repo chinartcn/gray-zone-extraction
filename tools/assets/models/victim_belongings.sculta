@@ -1,0 +1,7 @@
+# 遇难者遗物
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+fallenpack = box(0.56, 0.38, 0.3, at=(-0.14, -0.01, 0.17)) | bevel(all, 0.05, segs=2) | mat("oldcanvas", color=(0.46, 0.42, 0.3), metallic=0.05, roughness=0.85)
+helmet = cyl(0.17, 0.2, segs=18, axis=z, at=(0.28, 0.12, 0.16)) | mat("helmetsteel", color=(0.3, 0.34, 0.26), metallic=0.3, roughness=0.6)
+helmetrim = cyl(0.2, 0.035, segs=18, axis=z, at=(0.28, 0.12, 0.0575)) | mat("helmetrimmat", color=(0.24, 0.27, 0.2), metallic=0.3, roughness=0.6)
+boots = add([box(0.13, 0.3, 0.13, at=(-0.1, 0.22, 0.065)), box(0.13, 0.3, 0.13, at=(0.08, 0.24, 0.065))]) | mat("bootleather", color=(0.24, 0.18, 0.13), metallic=0.05, roughness=0.75)
+snowdrift = box(0.95, 0.74, 0.05, at=(0, 0, 0.025)) | bevel(all, 0.02, segs=1) | mat("snow", color=(0.88, 0.92, 0.96), metallic=0.02, roughness=0.7)

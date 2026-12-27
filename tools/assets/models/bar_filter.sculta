@@ -1,0 +1,5 @@
+# 空气滤芯圆罐
+can = cyl(0.11, 0.12, segs=32, axis=z, at=(0, 0, 0.06)) | mat("canbody", color=(0.36, 0.38, 0.36), metallic=0.45, roughness=0.6)
+_rings = add([torus(0.11, 0.006, segs=32, rings=8) | move(0, 0, z) for z in [0.015, 0.045, 0.075, 0.105]]) | mat("ribs", color=(0.25, 0.27, 0.26), metallic=0.5, roughness=0.6)
+rings = _rings
+grill = cyl(0.06, 0.008, segs=24, axis=z, at=(0, 0, 0.122)) | mat("grill", color=(0.12, 0.12, 0.12), roughness=0.7)

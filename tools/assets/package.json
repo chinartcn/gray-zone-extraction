@@ -1,0 +1,22 @@
+{
+  "name": "@gray-zone/assets",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-assets.mjs",
+    "fetch:cc0": "node scripts/fetch-cc0.mjs",
+    "test": "vitest run",
+    "typecheck": "node --check scripts/build-assets.mjs && node --check scripts/fetch-cc0.mjs && node --check scripts/gen-sculta.mjs && node --check scripts/sculta-parts.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.1.1",
+    "@gltf-transform/extensions": "^4.1.1",
+    "@gltf-transform/functions": "^4.1.1",
+    "@gray-zone/items": "workspace:*",
+    "@gray-zone/loot": "workspace:*",
+    "hullyeah-3d": "0.4.0",
+    "sculta-3d": "0.5.1",
+    "vitest": "^3.0.5"
+  }
+}

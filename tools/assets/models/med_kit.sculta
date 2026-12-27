@@ -1,0 +1,7 @@
+# 医疗包
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+bagbody = box(0.5, 0.3, 0.32, at=(0, 0, 0.16)) | bevel(all, 0.04, segs=2) | mat("medbagred", color=(0.8, 0.16, 0.16), metallic=0.06, roughness=0.72)
+piping = box(0.505, 0.306, 0.028, at=(0, 0, 0.159)) | mat("whiteclean", color=(0.88, 0.89, 0.86), metallic=0.06, roughness=0.58)
+crossfront = add([box(0.15, 0.008, 0.051, at=(0, 0.158, 0.19)), box(0.051, 0.008, 0.15, at=(0, 0.158, 0.19))]) | mat("whiteclean", color=(0.88, 0.89, 0.86), metallic=0.06, roughness=0.58)
+crosstop = add([box(0.15, 0.051, 0.006, at=(0, 0, 0.327)), box(0.051, 0.15, 0.006, at=(0, 0, 0.327))]) | mat("whiteclean", color=(0.88, 0.89, 0.86), metallic=0.06, roughness=0.58)
+handle = add([box(0.022, 0.028, 0.06, at=(-0.069, 0, 0.35)), box(0.022, 0.028, 0.06, at=(0.069, 0, 0.35)), box(0.16, 0.028, 0.024, at=(0, 0, 0.378))]) | mat("rubber", color=(0.1, 0.1, 0.11), metallic=0.02, roughness=0.86)

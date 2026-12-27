@@ -1,0 +1,7 @@
+# 油样罐
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+rackbase = box(0.92, 0.54, 0.06, at=(0, 0, 0.03)) | mat("racksteel", color=(0.3, 0.32, 0.34), metallic=0.5, roughness=0.45)
+samplecans = add([cyl(0.095, 0.34, segs=16, axis=z, at=(-0.28, 0.08, 0.23)), cyl(0.095, 0.34, segs=16, axis=z, at=(-0.08, 0.08, 0.23)), cyl(0.095, 0.34, segs=16, axis=z, at=(0.12, 0.08, 0.23))]) | mat("ambercan", color=(0.58, 0.36, 0.12), metallic=0.45, roughness=0.38)
+canlids = add([cyl(0.1, 0.03, segs=16, axis=z, at=(-0.28, 0.08, 0.415)), cyl(0.1, 0.03, segs=16, axis=z, at=(-0.08, 0.08, 0.415)), cyl(0.1, 0.03, segs=16, axis=z, at=(0.12, 0.08, 0.415))]) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+jerrycan = add([box(0.2, 0.3, 0.44, at=(0.3, -0.1, 0.28)), box(0.08, 0.16, 0.05, at=(0.3, -0.06, 0.525))]) | mat("fuelred", color=(0.72, 0.2, 0.14), metallic=0.35, roughness=0.5)
+labelstrip = box(0.8, 0.01, 0.035, at=(0, 0.274, 0.0275)) | mat("hazardyellow", color=(0.88, 0.68, 0.16), metallic=0.2, roughness=0.5)

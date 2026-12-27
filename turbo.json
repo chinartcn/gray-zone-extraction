@@ -1,0 +1,40 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    },
+    "@gray-zone/assets#build": {
+      "dependsOn": [],
+      "outputs": [
+        "../../apps/game/public/assets/generated/**"
+      ]
+    },
+    "@gray-zone/game#build": {
+      "dependsOn": [
+        "@gray-zone/assets#build"
+      ],
+      "outputs": [
+        "dist/**"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "@gray-zone/assets#test": {
+      "dependsOn": [
+        "build"
+      ]
+    }
+  }
+}

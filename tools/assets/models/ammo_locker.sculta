@@ -1,0 +1,8 @@
+# 弹药铁柜
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+lockerbody = box(0.84, 0.46, 1.44, at=(0, 0, 0.72)) | bevel(all, 0.008, segs=1) | mat("ammogreen", color=(0.24, 0.32, 0.2), metallic=0.4, roughness=0.5)
+doorleaves = add([box(0.38, 0.016, 1.34, at=(-0.2, 0.235, 0.71)), box(0.38, 0.016, 1.34, at=(0.2, 0.235, 0.71))]) | mat("ammogreen2", color=(0.28, 0.36, 0.24), metallic=0.4, roughness=0.5)
+lockingbar = box(0.04, 0.03, 0.86, at=(0.05, 0.26, 0.73)) | mat("chrome", color=(0.78, 0.8, 0.82), metallic=0.88, roughness=0.22)
+padlock = box(0.08, 0.04, 0.1, at=(0.05, 0.28, 0.67)) | mat("brass", color=(0.78, 0.6, 0.25), metallic=0.8, roughness=0.28)
+louvers = add([box(0.26, 0.012, 0.014, at=(-0.2, 0.251, 0.167)), box(0.26, 0.012, 0.014, at=(-0.2, 0.251, 0.212)), box(0.26, 0.012, 0.014, at=(-0.2, 0.251, 0.257)), box(0.26, 0.012, 0.014, at=(-0.2, 0.251, 0.302)), box(0.26, 0.012, 0.014, at=(0.2, 0.251, 0.167)), box(0.26, 0.012, 0.014, at=(0.2, 0.251, 0.212)), box(0.26, 0.012, 0.014, at=(0.2, 0.251, 0.257)), box(0.26, 0.012, 0.014, at=(0.2, 0.251, 0.302))]) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+yellowstrip = box(0.76, 0.01, 0.08, at=(0, 0.247, 1.24)) | mat("hazardyellow", color=(0.88, 0.68, 0.16), metallic=0.2, roughness=0.5)

@@ -1,0 +1,3 @@
+# 军粮罐头
+boxM = box(0.14, 0.21, 0.09, at=(0, 0, 0.045)) | bevel(all, 0.008, segs=1) | mat("tanbox", color=(0.58, 0.48, 0.3), roughness=0.85)
+labelBand = box(0.142, 0.06, 0.092, at=(0, 0, 0.045)) | mat("band", color=(0.2, 0.3, 0.16), roughness=0.8)

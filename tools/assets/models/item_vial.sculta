@@ -1,0 +1,5 @@
+# 灰潮血清样本
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+glassvial = cyl(0.022, 0.11, segs=18, axis=z, at=(0, 0, 0.055)) | mat("vialcyan", color=(0.3, 0.86, 0.86), metallic=0.1, roughness=0.18)
+cap = cyl(0.024, 0.026, segs=16, axis=z, at=(0, 0, 0.123)) | mat("capblue", color=(0.16, 0.34, 0.72), metallic=0.3, roughness=0.4)
+labelband = cyl(0.0226, 0.036, segs=18, axis=z, at=(0, 0, 0.053)) | mat("whiteclean", color=(0.88, 0.89, 0.86), metallic=0.06, roughness=0.58)

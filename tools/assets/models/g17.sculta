@@ -1,0 +1,10 @@
+# 格洛克 17 手枪
+slide = box(0.03, 0.19, 0.033, at=(0, 0.035, 0.036)) | bevel(all, 0.003, segs=2) | mat("slide", color=(0.13, 0.13, 0.14), metallic=0.8, roughness=0.3)
+_frame_poly = [(-0.06, 0.006), (0.13, 0.006), (0.13, 0.022), (-0.06, 0.022)]
+_frame = extrude2d(_frame_poly, -0.014, 0.014, plane="yz")
+_grip = extrude2d([(-0.065, 0.008), (-0.012, 0.008), (0.008, -0.095), (-0.045, -0.098)], -0.013, 0.013, plane="yz")
+_guard1 = box(0.022, 0.062, 0.008, at=(0, 0.062, -0.032))
+_guard2 = box(0.022, 0.008, 0.03, at=(0, 0.089, -0.02))
+frame = _frame | add(_grip) | add(_guard1) | add(_guard2) | mat("polyframe", color=(0.1, 0.1, 0.11), roughness=0.65)
+barrelTip = cyl(0.007, 0.012, segs=12, axis=y, at=(0, 0.132, 0.036)) | mat("muzzlesteel", color=(0.3, 0.3, 0.32), metallic=0.9, roughness=0.25)
+sights = box(0.022, 0.01, 0.007, at=(0, -0.05, 0.056)) | mat("sights", color=(0.08, 0.08, 0.08), roughness=0.5)

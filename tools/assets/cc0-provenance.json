@@ -1,0 +1,95 @@
+[
+  {
+    "id": "concrete_floor_worn_001",
+    "name": "Concrete Floor Worn 001",
+    "authors": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "sourcePageUrl": "https://polyhaven.com/a/concrete_floor_worn_001",
+    "apiUrl": "https://api.polyhaven.com/info/concrete_floor_worn_001",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseSnapshotFile": "docs/licenses/CC0-1.0.txt",
+    "providerLicenseSnapshotFile": "docs/licenses/polyhaven-license-snapshot.txt",
+    "files": {
+      "albedo": "assets/cc0/concrete_floor_worn_001_albedo_1k.jpg",
+      "normal": "assets/cc0/concrete_floor_worn_001_normal_1k.jpg",
+      "roughness": "assets/cc0/concrete_floor_worn_001_roughness_1k.jpg"
+    }
+  },
+  {
+    "id": "asphalt_02",
+    "name": "Asphalt 02",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sourcePageUrl": "https://polyhaven.com/a/asphalt_02",
+    "apiUrl": "https://api.polyhaven.com/info/asphalt_02",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseSnapshotFile": "docs/licenses/CC0-1.0.txt",
+    "providerLicenseSnapshotFile": "docs/licenses/polyhaven-license-snapshot.txt",
+    "files": {
+      "albedo": "assets/cc0/asphalt_02_albedo_1k.jpg",
+      "normal": "assets/cc0/asphalt_02_normal_1k.jpg",
+      "roughness": "assets/cc0/asphalt_02_roughness_1k.jpg"
+    }
+  },
+  {
+    "id": "concrete_wall_007",
+    "name": "Concrete Wall 007",
+    "authors": [
+      "Dario Barresi",
+      "Rico Cilliers",
+      "Charlotte Baglioni"
+    ],
+    "sourcePageUrl": "https://polyhaven.com/a/concrete_wall_007",
+    "apiUrl": "https://api.polyhaven.com/info/concrete_wall_007",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseSnapshotFile": "docs/licenses/CC0-1.0.txt",
+    "providerLicenseSnapshotFile": "docs/licenses/polyhaven-license-snapshot.txt",
+    "files": {
+      "albedo": "assets/cc0/concrete_wall_007_albedo_1k.jpg",
+      "normal": "assets/cc0/concrete_wall_007_normal_1k.jpg",
+      "roughness": "assets/cc0/concrete_wall_007_roughness_1k.jpg"
+    }
+  },
+  {
+    "id": "blue_metal_plate",
+    "name": "Blue Metal Plate",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sourcePageUrl": "https://polyhaven.com/a/blue_metal_plate",
+    "apiUrl": "https://api.polyhaven.com/info/blue_metal_plate",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseSnapshotFile": "docs/licenses/CC0-1.0.txt",
+    "providerLicenseSnapshotFile": "docs/licenses/polyhaven-license-snapshot.txt",
+    "files": {
+      "albedo": "assets/cc0/blue_metal_plate_albedo_1k.jpg",
+      "normal": "assets/cc0/blue_metal_plate_normal_1k.jpg",
+      "roughness": "assets/cc0/blue_metal_plate_roughness_1k.jpg"
+    }
+  },
+  {
+    "id": "wood_planks_grey",
+    "name": "Wood Planks Grey",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sourcePageUrl": "https://polyhaven.com/a/wood_planks_grey",
+    "apiUrl": "https://api.polyhaven.com/info/wood_planks_grey",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseSnapshotFile": "docs/licenses/CC0-1.0.txt",
+    "providerLicenseSnapshotFile": "docs/licenses/polyhaven-license-snapshot.txt",
+    "files": {
+      "albedo": "assets/cc0/wood_planks_grey_albedo_1k.jpg",
+      "normal": "assets/cc0/wood_planks_grey_normal_1k.jpg",
+      "roughness": "assets/cc0/wood_planks_grey_roughness_1k.jpg"
+    }
+  }
+]

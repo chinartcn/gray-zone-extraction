@@ -1,0 +1,4 @@
+# 军用电池块
+body = box(0.09, 0.16, 0.12, at=(0, 0, 0.06)) | bevel(all, 0.006, segs=1) | mat("battolive", color=(0.24, 0.27, 0.18), metallic=0.3, roughness=0.55)
+stripe = box(0.092, 0.04, 0.122, at=(0, 0, 0.06)) | mat("yellow", color=(0.85, 0.68, 0.12), roughness=0.5)
+terms = add([cyl(0.011, 0.02, segs=12, axis=z, at=(x, 0.04, 0.13)) for x in [-0.025, 0.025]]) | mat("brass", color=(0.78, 0.6, 0.25), metallic=0.9, roughness=0.25)

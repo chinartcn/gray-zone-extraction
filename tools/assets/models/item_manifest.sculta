@@ -1,0 +1,6 @@
+# 港务机密舱单
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+clipboard = box(0.2, 0.28, 0.01, at=(0, 0, 0.005)) | bevel(all, 0.004, segs=1) | mat("boardbrown", color=(0.46, 0.3, 0.18), metallic=0.05, roughness=0.75)
+papersheet = box(0.18, 0.24, 0.006, at=(0, -0.01, 0.013)) | mat("paper", color=(0.92, 0.9, 0.82), metallic=0, roughness=0.88)
+clip = box(0.08, 0.03, 0.014, at=(0, 0.11, 0.023)) | mat("chrome", color=(0.78, 0.8, 0.82), metallic=0.88, roughness=0.22)
+lines = add([box(0.14, 0.008, 0.002, at=(0, 0.06, 0.017)), box(0.14, 0.008, 0.002, at=(0, 0.02, 0.017)), box(0.14, 0.008, 0.002, at=(0, -0.02, 0.017)), box(0.14, 0.008, 0.002, at=(0, -0.06, 0.017))]) | mat("inkdark", color=(0.2, 0.24, 0.3), metallic=0, roughness=0.8)

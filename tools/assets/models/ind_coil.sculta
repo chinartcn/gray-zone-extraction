@@ -1,0 +1,5 @@
+# 无氧铜线圈
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+flanges = add([cyl(0.095, 0.018, segs=20, axis=z, at=(0, 0, 0.009)), cyl(0.095, 0.018, segs=20, axis=z, at=(0, 0, 0.119))]) | mat("wooddark", color=(0.38, 0.27, 0.15), metallic=0, roughness=0.86)
+coil = cyl(0.078, 0.092, segs=22, axis=z, at=(0, 0, 0.064)) | mat("copper", color=(0.78, 0.4, 0.2), metallic=0.82, roughness=0.3)
+core = cyl(0.042, 0.014, segs=16, axis=z, at=(0, 0, 0.135)) | mat("wooddark", color=(0.38, 0.27, 0.15), metallic=0, roughness=0.86)

@@ -1,0 +1,8 @@
+# 信号控制柜
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+cabinet = box(0.94, 0.58, 1.5, at=(0, 0, 0.75)) | mat("signalgray", color=(0.46, 0.48, 0.44), metallic=0.4, roughness=0.5)
+doorseam = box(0.84, 0.012, 1.36, at=(0, 0.292, 0.74)) | mat("signaldoor", color=(0.54, 0.56, 0.52), metallic=0.4, roughness=0.48)
+louvers = add([box(0.62, 0.012, 0.014, at=(0, 0.306, 0.187)), box(0.62, 0.012, 0.014, at=(0, 0.306, 0.242)), box(0.62, 0.012, 0.014, at=(0, 0.306, 0.297)), box(0.62, 0.012, 0.014, at=(0, 0.306, 0.352)), box(0.62, 0.012, 0.014, at=(0, 0.306, 0.407)), box(0.62, 0.012, 0.014, at=(0, 0.306, 0.462)), box(0.62, 0.012, 0.014, at=(0, 0.306, 0.517)), box(0.62, 0.012, 0.014, at=(0, 0.306, 0.572)), box(0.62, 0.012, 0.014, at=(0, 0.306, 0.627))]) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+signalpanel = box(0.66, 0.024, 0.24, at=(0, 0.3, 1.2)) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+signalleds = add([cyl(0.03, 0.016, segs=12, axis=y, at=(-0.2, 0.326, 1.2)), cyl(0.03, 0.016, segs=12, axis=y, at=(-0.06, 0.326, 1.2)), cyl(0.03, 0.016, segs=12, axis=y, at=(0.08, 0.326, 1.2)), cyl(0.03, 0.016, segs=12, axis=y, at=(0.22, 0.326, 1.2))]) | mat("ledamber", color=(0.96, 0.64, 0.16), metallic=0.1, roughness=0.3)
+rotaryswitch = add([cyl(0.04, 0.03, segs=12, axis=y, at=(-0.2, 0.32, 0.98)), box(0.12, 0.03, 0.16, at=(0.16, 0.315, 1.02))]) | mat("chrome", color=(0.78, 0.8, 0.82), metallic=0.88, roughness=0.22)

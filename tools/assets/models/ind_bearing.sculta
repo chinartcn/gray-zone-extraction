@@ -1,0 +1,5 @@
+# 精密轴承组
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+outerrace = (cyl(0.075, 0.034, segs=24, axis=z, at=(0, 0, 0.027)) | cut(cyl(0.054, 0.042, segs=20, axis=z, at=(0, 0, 0.027)))) | mat("chrome", color=(0.78, 0.8, 0.82), metallic=0.88, roughness=0.22)
+innerrace = (cyl(0.03, 0.034, segs=24, axis=z, at=(0, 0, 0.027)) | cut(cyl(0.018, 0.042, segs=20, axis=z, at=(0, 0, 0.027)))) | mat("chrome", color=(0.78, 0.8, 0.82), metallic=0.88, roughness=0.22)
+ballbearings = add([cyl(0.01, 0.018, segs=10, axis=z, at=(0.042, 0, 0.027)), cyl(0.01, 0.018, segs=10, axis=z, at=(0.0297, 0.0297, 0.027)), cyl(0.01, 0.018, segs=10, axis=z, at=(0, 0.042, 0.027)), cyl(0.01, 0.018, segs=10, axis=z, at=(-0.0297, 0.0297, 0.027)), cyl(0.01, 0.018, segs=10, axis=z, at=(-0.042, 0, 0.027)), cyl(0.01, 0.018, segs=10, axis=z, at=(-0.0297, -0.0297, 0.027)), cyl(0.01, 0.018, segs=10, axis=z, at=(0, -0.042, 0.027)), cyl(0.01, 0.018, segs=10, axis=z, at=(0.0297, -0.0297, 0.027))]) | mat("steel", color=(0.46, 0.49, 0.52), metallic=0.65, roughness=0.36)

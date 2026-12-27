@@ -1,0 +1,5 @@
+# 港务密钥
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+bow = (cyl(0.024, 0.006, segs=20, axis=z, at=(-0.048, 0, 0.006)) | cut(cyl(0.012, 0.012, segs=16, axis=z, at=(-0.048, 0, 0.006)))) | mat("brass", color=(0.78, 0.6, 0.25), metallic=0.8, roughness=0.28)
+shaft = box(0.096, 0.012, 0.006, at=(0.024, 0, 0.006)) | mat("brass", color=(0.78, 0.6, 0.25), metallic=0.8, roughness=0.28)
+teeth = add([box(0.012, 0.014, 0.006, at=(0.054, -0.009, 0.006)), box(0.01, 0.016, 0.006, at=(0.069, -0.01, 0.006)), box(0.008, 0.012, 0.006, at=(0.08, -0.008, 0.006))]) | mat("brass", color=(0.78, 0.6, 0.25), metallic=0.8, roughness=0.28)

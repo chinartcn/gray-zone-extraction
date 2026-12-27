@@ -1,0 +1,4 @@
+# CMS 手术包（蓝灰器械盒）
+caseBody = box(0.24, 0.1, 0.26, at=(0, 0, 0.13)) | bevel(all, 0.016, segs=2) | mat("cms", color=(0.24, 0.38, 0.46), roughness=0.5)
+band = box(0.244, 0.104, 0.045, at=(0, 0, 0.15)) | mat("band", color=(0.9, 0.9, 0.88), roughness=0.45)
+latch = box(0.06, 0.02, 0.035, at=(0, 0.055, 0.21)) | mat("latch", color=(0.6, 0.62, 0.64), metallic=0.85, roughness=0.25)

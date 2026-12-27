@@ -1,0 +1,8 @@
+# 灰岸核心舱
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+corebody = cyl(0.13, 0.3, segs=8, axis=z, at=(0, 0, 0.19)) | mat("coremetal", color=(0.24, 0.28, 0.32), metallic=0.65, roughness=0.34)
+corewindow = cyl(0.134, 0.11, segs=24, axis=z, at=(0, 0, 0.185)) | mat("coreglow", color=(0.24, 0.95, 0.88), metallic=0.2, roughness=0.2)
+topcap = cyl(0.15, 0.04, segs=8, axis=z, at=(0, 0, 0.36)) | mat("chrome", color=(0.78, 0.8, 0.82), metallic=0.88, roughness=0.22)
+bottomcap = cyl(0.15, 0.04, segs=8, axis=z, at=(0, 0, 0.02)) | mat("chrome", color=(0.78, 0.8, 0.82), metallic=0.88, roughness=0.22)
+yellowband = cyl(0.134, 0.035, segs=8, axis=z, at=(0, 0, 0.2775)) | mat("hazardyellow", color=(0.88, 0.68, 0.16), metallic=0.2, roughness=0.5)
+handles = add([box(0.02, 0.12, 0.04, at=(-0.14, 0, 0.19)), box(0.02, 0.12, 0.04, at=(0.14, 0, 0.19))]) | mat("brass", color=(0.78, 0.6, 0.25), metallic=0.8, roughness=0.28)

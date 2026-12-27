@@ -1,0 +1,6 @@
+# 旧权限密钥卡
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+cardbody = box(0.086, 0.054, 0.005, at=(0, 0, 0.0025)) | mat("keycardnavy", color=(0.16, 0.24, 0.4), metallic=0.2, roughness=0.42)
+chip = box(0.02, 0.016, 0.002, at=(-0.022, 0.008, 0.006)) | mat("gold", color=(0.92, 0.73, 0.26), metallic=0.88, roughness=0.24)
+magstripe = box(0.084, 0.01, 0.0015, at=(0, 0.02, 0.0058)) | mat("magstripe", color=(0.1, 0.1, 0.12), metallic=0.2, roughness=0.4)
+authband = box(0.03, 0.012, 0.0015, at=(0.02, -0.012, 0.0058)) | mat("ledgreen", color=(0.28, 0.92, 0.42), metallic=0.1, roughness=0.3)

@@ -1,0 +1,11 @@
+# 电脑机箱
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+chassis = box(0.25, 0.48, 0.465, at=(0, 0, 0.2475)) | bevel(all, 0.008, segs=1) | mat("pcmetal", color=(0.19, 0.21, 0.24), metallic=0.5, roughness=0.42)
+frontbezel = box(0.254, 0.018, 0.45, at=(0, 0.248, 0.245)) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+frontvents = add([box(0.16, 0.012, 0.014, at=(0, 0.272, 0.067)), box(0.16, 0.012, 0.014, at=(0, 0.272, 0.109)), box(0.16, 0.012, 0.014, at=(0, 0.272, 0.151)), box(0.16, 0.012, 0.014, at=(0, 0.272, 0.193)), box(0.16, 0.012, 0.014, at=(0, 0.272, 0.235)), box(0.16, 0.012, 0.014, at=(0, 0.272, 0.277)), box(0.16, 0.012, 0.014, at=(0, 0.272, 0.319))]) | mat("darksteel", color=(0.23, 0.25, 0.28), metallic=0.55, roughness=0.44)
+ledstrip = box(0.18, 0.008, 0.012, at=(0, 0.27, 0.426)) | mat("screenglow", color=(0.24, 0.84, 0.74), metallic=0.15, roughness=0.24)
+powerbtn = cyl(0.016, 0.01, segs=12, axis=y, at=(0, 0.27, 0.37)) | mat("ledgreen", color=(0.28, 0.92, 0.42), metallic=0.1, roughness=0.3)
+sideglass = box(0.008, 0.36, 0.38, at=(0.127, -0.01, 0.23)) | mat("glasspanel", color=(0.28, 0.42, 0.48), metallic=0.35, roughness=0.22)
+sidefans = add([cyl(0.065, 0.012, segs=16, axis=x, at=(0.133, -0.06, 0.34)), cyl(0.065, 0.012, segs=16, axis=x, at=(0.133, 0.12, 0.34))]) | mat("darksteel", color=(0.23, 0.25, 0.28), metallic=0.55, roughness=0.44)
+gpubar = box(0.012, 0.28, 0.05, at=(0.135, 0, 0.185)) | mat("gpuaccent", color=(0.76, 0.24, 0.18), metallic=0.4, roughness=0.4)
+feet = add([cyl(0.035, 0.028, segs=10, axis=x, at=(-0.065, -0.19, 0.035)), cyl(0.035, 0.028, segs=10, axis=x, at=(-0.065, 0.19, 0.035)), cyl(0.035, 0.028, segs=10, axis=x, at=(0.065, -0.19, 0.035)), cyl(0.035, 0.028, segs=10, axis=x, at=(0.065, 0.19, 0.035))]) | mat("rubber", color=(0.1, 0.1, 0.11), metallic=0.02, roughness=0.86)

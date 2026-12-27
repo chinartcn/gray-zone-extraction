@@ -1,0 +1,4 @@
+# 红色海关门禁卡
+card = box(0.086, 0.054, 0.003, at=(0, 0, 0.0015)) | bevel(all, 0.001, segs=1) | mat("redcard", color=(0.74, 0.12, 0.12), roughness=0.35)
+stripe = box(0.084, 0.01, 0.0008, at=(0, -0.015, 0.0032)) | mat("stripe", color=(0.1, 0.1, 0.12), roughness=0.5)
+chip = box(0.013, 0.011, 0.0015, at=(-0.022, 0.009, 0.0032)) | mat("chip", color=(0.85, 0.68, 0.28), metallic=0.85, roughness=0.25)

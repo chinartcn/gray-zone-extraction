@@ -1,0 +1,11 @@
+# 保险柜 0.75 x 0.62 x 0.95，门朝 +Y
+_body = box(0.75, 0.62, 0.95, at=(0, 0, 0.475)) | bevel(all, 0.012, segs=2) | mat("steelcase", color=(0.17, 0.18, 0.2), metallic=0.7, roughness=0.38)
+body = _body
+_door = box(0.64, 0.05, 0.82, at=(0, 0.318, 0.48)) | bevel(all, 0.006, segs=1) | mat("doorplate", color=(0.22, 0.23, 0.25), metallic=0.75, roughness=0.32)
+door = _door
+_hub = cyl(0.015, 0.055, segs=12, axis=y, at=(-0.13, 0.355, 0.46))
+# 转盘 + 把手横杆
+barAndDial = cyl(0.042, 0.04, segs=24, axis=y, at=(0, 0.355, 0.55)) | mat("chrome", color=(0.68, 0.69, 0.7), metallic=0.92, roughness=0.18)
+handleBar = cyl(0.01, 0.18, segs=12, axis=x, at=(-0.14, 0.368, 0.46)) | mat("chrome", color=(0.68, 0.69, 0.7), metallic=0.92, roughness=0.18)
+handleHub = _hub | mat("chrome", color=(0.68, 0.69, 0.7), metallic=0.92, roughness=0.18)
+keypad = box(0.09, 0.025, 0.11, at=(0.18, 0.35, 0.56)) | mat("keypad", color=(0.08, 0.08, 0.09), roughness=0.5)

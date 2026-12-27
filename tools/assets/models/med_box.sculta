@@ -1,0 +1,9 @@
+# 医疗箱：白箱红十字
+caseBox = box(0.5, 0.36, 0.28, at=(0, 0, 0.14)) | bevel(all, 0.012, segs=2) | mat("whitemed", color=(0.86, 0.87, 0.85), metallic=0.1, roughness=0.45)
+_crossV = box(0.045, 0.012, 0.15, at=(0, 0.182, 0.15))
+_crossH = box(0.15, 0.012, 0.045, at=(0, 0.182, 0.15))
+_lidCrossA = box(0.05, 0.15, 0.006, at=(0, 0, 0.282))
+_lidCrossB = box(0.15, 0.05, 0.006, at=(0, 0, 0.282))
+redCross = _crossV | add(_crossH) | add(_lidCrossA) | add(_lidCrossB) | mat("redcross", color=(0.78, 0.12, 0.12), roughness=0.4)
+_handle = tube([(-0.08, 0, 0.28), (-0.07, 0, 0.33), (0.07, 0, 0.33), (0.08, 0, 0.28)], r=0.01) | mat("handle", color=(0.2, 0.2, 0.2), roughness=0.6)
+handle = _handle

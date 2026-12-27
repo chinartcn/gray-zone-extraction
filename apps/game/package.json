@@ -1,0 +1,29 @@
+{
+  "name": "@gray-zone/game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "@gray-zone/combat": "workspace:*",
+    "@gray-zone/contracts": "workspace:*",
+    "@gray-zone/inventory": "workspace:*",
+    "@gray-zone/items": "workspace:*",
+    "@gray-zone/loot": "workspace:*",
+    "@gray-zone/raid": "workspace:*",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}

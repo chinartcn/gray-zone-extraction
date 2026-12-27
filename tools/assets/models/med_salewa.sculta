@@ -1,0 +1,6 @@
+# SALEWA 大急救包（红白硬盒软包）
+body = box(0.22, 0.09, 0.26, at=(0, 0, 0.13)) | bevel(all, 0.022, segs=2) | mat("salewa", color=(0.72, 0.2, 0.16), roughness=0.55)
+_crossA = box(0.032, 0.006, 0.11, at=(0, 0.047, 0.14))
+_crossB = box(0.11, 0.006, 0.032, at=(0, 0.047, 0.14))
+cross = _crossA | add(_crossB) | mat("white", color=(0.94, 0.94, 0.92), roughness=0.5)
+zip = box(0.21, 0.094, 0.012, at=(0, 0, 0.21)) | mat("zip", color=(0.12, 0.12, 0.12), roughness=0.6)

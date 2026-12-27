@@ -1,0 +1,6 @@
+# 走私违禁货盒
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+smugbox = box(0.28, 0.18, 0.12, at=(0, 0, 0.06)) | bevel(all, 0.008, segs=1) | mat("smugblack", color=(0.18, 0.18, 0.22), metallic=0.5, roughness=0.44)
+lidlip = box(0.284, 0.184, 0.024, at=(0, 0, 0.112)) | mat("darksteel", color=(0.23, 0.25, 0.28), metallic=0.55, roughness=0.44)
+goldclasp = box(0.04, 0.014, 0.045, at=(0, 0.09, 0.1025)) | mat("gold", color=(0.92, 0.73, 0.26), metallic=0.88, roughness=0.24)
+redseal = box(0.05, 0.01, 0.04, at=(-0.08, 0.09, 0.06)) | mat("medred", color=(0.82, 0.15, 0.14), metallic=0.12, roughness=0.55)

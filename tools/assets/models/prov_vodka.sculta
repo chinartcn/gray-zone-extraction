@@ -1,0 +1,5 @@
+# 伏特加瓶
+bottle = cyl(0.038, 0.2, segs=24, axis=z, at=(0, 0, 0.1)) | mat("glass", color=(0.82, 0.88, 0.92, 0.75), metallic=0.1, roughness=0.1, alpha=0.75)
+neck = cyl(0.015, 0.08, segs=16, axis=z, at=(0, 0, 0.235)) | mat("glassneck", color=(0.82, 0.88, 0.92), roughness=0.1)
+cap = cyl(0.017, 0.025, segs=16, axis=z, at=(0, 0, 0.28)) | mat("redcap", color=(0.72, 0.1, 0.1), metallic=0.5, roughness=0.3)
+label = cyl(0.0385, 0.08, segs=24, axis=z, at=(0, 0, 0.1)) | mat("label", color=(0.94, 0.94, 0.9), roughness=0.65)

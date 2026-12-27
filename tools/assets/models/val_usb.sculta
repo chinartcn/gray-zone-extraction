@@ -1,0 +1,3 @@
+# U 盘
+body = box(0.055, 0.022, 0.012, at=(0, -0.012, 0.006)) | bevel(all, 0.002, segs=1) | mat("usbbody", color=(0.1, 0.1, 0.12), metallic=0.4, roughness=0.4)
+plug = box(0.018, 0.024, 0.008, at=(0, 0.028, 0.006)) | mat("usbplug", color=(0.72, 0.73, 0.75), metallic=0.9, roughness=0.2)

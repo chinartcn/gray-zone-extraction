@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.turbo/
+*.tsbuildinfo
+coverage/
+apps/game/public/assets/generated/
+.codebuddy/
+.env
+.env.*
+*.log
+.DS_Store
+tools/assets/.cache/

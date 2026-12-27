@@ -1,0 +1,5 @@
+# 工具组盒
+caseBox = box(0.26, 0.18, 0.065, at=(0, 0, 0.0325)) | bevel(all, 0.008, segs=2) | mat("redbox", color=(0.62, 0.12, 0.1), roughness=0.5)
+_handle = tube([(-0.05, -0.095, 0.04), (-0.05, -0.11, 0.04), (0.05, -0.11, 0.04), (0.05, -0.095, 0.04)], r=0.007) | mat("handle", color=(0.15, 0.15, 0.15), metallic=0.7)
+handle = _handle
+latches = add([box(0.03, 0.012, 0.02, at=(x, -0.092, 0.045)) for x in [-0.07, 0.07]]) | mat("latch", color=(0.7, 0.7, 0.72), metallic=0.85)

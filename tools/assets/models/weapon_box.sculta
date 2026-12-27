@@ -1,0 +1,6 @@
+# 战术武器硬箱 1.25 x 0.42 x 0.26
+caseBody = box(1.25, 0.42, 0.26, at=(0, 0, 0.13)) | bevel(all, 0.016, segs=2) | mat("caseolive", color=(0.2, 0.23, 0.15), metallic=0.2, roughness=0.6)
+_latches = add([box(0.055, 0.024, 0.055, at=(x, 0.214, 0.17)) for x in [-0.45, -0.15, 0.15, 0.45]])
+latches = _latches | mat("latchmetal", color=(0.25, 0.26, 0.27), metallic=0.85, roughness=0.3)
+_lidribs = add([box(1.16, 0.02, 0.014, at=(0, y, 0.258)) for y in [-0.13, -0.06, 0, 0.06, 0.13]])
+lidRibs = _lidribs | mat("lidrib", color=(0.15, 0.18, 0.11), roughness=0.65)

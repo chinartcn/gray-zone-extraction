@@ -1,0 +1,9 @@
+# 收银台
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+cashdrawer = box(0.46, 0.4, 0.13, at=(0, 0, 0.065)) | bevel(all, 0.008, segs=1) | mat("drawermetal", color=(0.34, 0.36, 0.38), metallic=0.5, roughness=0.45)
+slot = box(0.4, 0.008, 0.022, at=(0, 0.202, 0.051)) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+neck = box(0.12, 0.1, 0.12, at=(0, -0.07, 0.19)) | mat("darksteel", color=(0.23, 0.25, 0.28), metallic=0.55, roughness=0.44)
+monitor = box(0.4, 0.08, 0.2, at=(0, -0.05, 0.33)) | bevel(all, 0.01, segs=1) | mat("monitorcase", color=(0.2, 0.22, 0.24), metallic=0.2, roughness=0.5)
+screen = box(0.34, 0.008, 0.14, at=(0, -0.006, 0.33)) | mat("screenglow", color=(0.24, 0.84, 0.74), metallic=0.15, roughness=0.24)
+keypad = add([box(0.28, 0.09, 0.02, at=(0, 0.14, 0.14)), box(0.05, 0.02, 0.008, at=(-0.1, 0.11, 0.156)), box(0.05, 0.02, 0.008, at=(0, 0.11, 0.156)), box(0.05, 0.02, 0.008, at=(0.1, 0.11, 0.156)), box(0.05, 0.02, 0.008, at=(-0.1, 0.136, 0.156)), box(0.05, 0.02, 0.008, at=(0, 0.136, 0.156)), box(0.05, 0.02, 0.008, at=(0.1, 0.136, 0.156)), box(0.05, 0.02, 0.008, at=(-0.1, 0.162, 0.156)), box(0.05, 0.02, 0.008, at=(0, 0.162, 0.156)), box(0.05, 0.02, 0.008, at=(0.1, 0.162, 0.156))]) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+printerlip = box(0.1, 0.16, 0.03, at=(-0.16, -0.06, 0.145)) | mat("steel", color=(0.46, 0.49, 0.52), metallic=0.65, roughness=0.36)

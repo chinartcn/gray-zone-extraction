@@ -1,0 +1,7 @@
+# 手提箱
+# 自动由 tools/assets/scripts/gen-sculta.mjs 生成（源 Z-up，底面 z=0，正面 +Y）
+casebody = box(0.62, 0.2, 0.44, at=(0, 0, 0.22)) | bevel(all, 0.018, segs=2) | mat("suitcaseleather", color=(0.42, 0.27, 0.16), metallic=0.05, roughness=0.72)
+lidseam = box(0.628, 0.208, 0.018, at=(0, 0, 0.2378)) | mat("blacktrim", color=(0.13, 0.14, 0.16), metallic=0.12, roughness=0.6)
+cornertrims = add([box(0.04, 0.208, 0.44, at=(-0.29, 0, 0.22)), box(0.04, 0.208, 0.44, at=(0.29, 0, 0.22))]) | mat("cornertrim", color=(0.56, 0.5, 0.4), metallic=0.45, roughness=0.45)
+topHandle = add([box(0.022, 0.024, 0.06, at=(-0.089, 0, 0.47)), box(0.022, 0.024, 0.06, at=(0.089, 0, 0.47)), box(0.2, 0.024, 0.022, at=(0, 0, 0.497))]) | mat("rubber", color=(0.1, 0.1, 0.11), metallic=0.02, roughness=0.86)
+latches = add([box(0.06, 0.02, 0.055, at=(-0.17, 0.108, 0.2313)), box(0.06, 0.02, 0.055, at=(0.17, 0.108, 0.2313))]) | mat("chrome", color=(0.78, 0.8, 0.82), metallic=0.88, roughness=0.22)

@@ -1,0 +1,16 @@
+# 莫辛纳甘 M91/30 栓动步枪 + 瞄准镜
+_stock_poly = [(-0.38, 0.012), (0.42, 0.012), (0.42, -0.03), (-0.34, -0.095), (-0.38, -0.1)]
+stock = extrude2d(_stock_poly, -0.021, 0.021, plane="yz") | mat("woodstock", color=(0.36, 0.2, 0.09), roughness=0.55)
+_bar = cyl(0.01, 0.72, segs=12, axis=y, at=(0, 0.41, 0.028))
+_band1 = cyl(0.014, 0.022, segs=12, axis=y, at=(0, 0.48, 0.028))
+_band2 = cyl(0.014, 0.022, segs=12, axis=y, at=(0, 0.66, 0.028))
+barrel = _bar | add(_band1) | add(_band2) | mat("mosinsteel", color=(0.14, 0.14, 0.15), metallic=0.82, roughness=0.3)
+receiver = box(0.032, 0.15, 0.036, at=(0, -0.01, 0.028)) | mat("mosinrecv", color=(0.12, 0.12, 0.13), metallic=0.8, roughness=0.32)
+magBox = box(0.028, 0.09, 0.03, at=(0, 0.015, -0.028)) | mat("floorplate", color=(0.12, 0.12, 0.13), metallic=0.7, roughness=0.38)
+_bolt = cyl(0.005, 0.06, segs=10, axis=x, at=(0.04, -0.04, 0.03)) | rot(0, 0, 0)
+_knob = sphere(0.011, segs=12, rings=8) | move(0.072, -0.04, 0.024)
+boltHandle = _bolt | add(_knob) | mat("boltsteel", color=(0.32, 0.32, 0.34), metallic=0.9, roughness=0.22)
+_scope_tube = cyl(0.017, 0.18, segs=20, axis=y, at=(0, 0.01, 0.088))
+_scope_bell = cyl(0.022, 0.035, segs=20, axis=y, at=(0, 0.1, 0.088))
+scopeBody = _scope_tube | add(_scope_bell) | mat("scopeblack", color=(0.09, 0.09, 0.1), metallic=0.75, roughness=0.28)
+scopeLens = cyl(0.019, 0.004, segs=20, axis=y, at=(0, 0.116, 0.088)) | mat("lens", color=(0.2, 0.6, 0.55), metallic=0.3, roughness=0.05, alpha=0.6)
