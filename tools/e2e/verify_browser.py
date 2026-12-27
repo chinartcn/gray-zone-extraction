@@ -482,6 +482,9 @@ def main():
         assert ext_result["afterSwitch"] is True and ext_result["status"] == "extracted"
         page.wait_for_timeout(300)
         snap(page, f"{SHOTS}/09-extract-summary.png")
+        page.click('[data-testid="summary-next-btn"]')
+        page.wait_for_timeout(280)
+        snap(page, f"{SHOTS}/09b-extract-summary-full.png")
         page.click('[data-testid="return-hideout-btn"]')
         page.wait_for_timeout(500)
 
@@ -503,6 +506,8 @@ def main():
         assert mia["status"] == "mia" and mia["success"] is False and mia["lostHasVodka"]
         assert "key_customs" in mia["carried"], "安全箱里的红卡应在 MIA 后保留在 carriedOut"
 
+        page.wait_for_selector('[data-testid="summary-next-btn"]', timeout=5000)
+        page.click('[data-testid="summary-next-btn"]')
         page.wait_for_selector('[data-testid="return-hideout-btn"]', timeout=5000)
         page.click('[data-testid="return-hideout-btn"]')
         page.wait_for_timeout(500)

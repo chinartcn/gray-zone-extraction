@@ -1,0 +1,328 @@
+/* ==========================================================================
+   示例视觉体系（大厅 / 地图选择 / 快捷配装 / 个人主页 / 勋章 / 名片 / CAT / 段位 / 结算两页）
+   深绿黑渐变 + 斜向光束 + 水平荧光绿光带 + 金边三角勋章 + 右下角固定 CTA
+   ========================================================================== */
+.rf-screen {
+  --rf-bg: #0A1712;
+  --rf-deep: #08130E;
+  --rf-panel: #102018;
+  --rf-panel-2: #13251C;
+  --rf-line: #1F3A2C;
+  --rf-line-soft: #1B3327;
+  --rf-accent: #6BE38B;
+  --rf-green: #52E68C;
+  --rf-gold: #E8B84B;
+  --rf-text: #D8E8DC;
+  --rf-muted: #7E9A88;
+  position: absolute; inset: 0; z-index: 20; pointer-events: auto;
+  overflow: hidden; color: var(--rf-text);
+  font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+.rf-screen * { box-sizing: border-box; }
+.rf-screen button { font-family: inherit; cursor: pointer; }
+.rf-screen button:focus-visible { outline: 1px solid var(--rf-accent); outline-offset: 2px; }
+
+/* ── 背景层 ───────────────────────────────────────────────────────────── */
+.rf-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: linear-gradient(135deg, #0A1712 0%, #0C1D17 55%, #060D0A 100%); }
+.rf-bg .rf-beam-a { position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(42, 75, 58, 0.55), rgba(42, 75, 58, 0));
+  clip-path: polygon(0 17%, 59% 0, 77% 0, 0 65%); }
+.rf-bg .rf-beam-b { position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(42, 75, 58, 0.5), rgba(42, 75, 58, 0));
+  clip-path: polygon(64% 100%, 100% 60%, 100% 100%); }
+.rf-bg .rf-sheen { position: absolute; left: 0; right: 0; top: 42%; height: 16.7%;
+  background: linear-gradient(90deg, rgba(107, 227, 139, 0), rgba(107, 227, 139, 0.10) 50%, rgba(107, 227, 139, 0)); }
+.rf-bg .rf-grain { position: absolute; inset: 0; opacity: 0.35;
+  background-image:
+    radial-gradient(circle at 9% 22%, #6BE38B 0 1px, transparent 1.5px),
+    radial-gradient(circle at 26% 12%, #6BE38B 0 1px, transparent 1.5px),
+    radial-gradient(circle at 44% 25%, #6BE38B 0 1.4px, transparent 2px),
+    radial-gradient(circle at 59% 15%, #6BE38B 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 35%, #6BE38B 0 1.4px, transparent 2px),
+    radial-gradient(circle at 87% 19%, #6BE38B 0 1px, transparent 1.5px),
+    radial-gradient(circle at 17% 67%, #6BE38B 0 1px, transparent 1.5px),
+    radial-gradient(circle at 54% 72%, #6BE38B 0 1.4px, transparent 2px),
+    radial-gradient(circle at 79% 60%, #6BE38B 0 1px, transparent 1.5px),
+    radial-gradient(circle at 33% 86%, #6BE38B 0 1px, transparent 1.5px),
+    radial-gradient(circle at 92% 82%, #6BE38B 0 1.4px, transparent 2px),
+    radial-gradient(circle at 5% 46%, #6BE38B 0 1px, transparent 1.5px); }
+.rf-bg .rf-line-top { position: absolute; left: 0; right: 0; top: 7.8%; height: 1px; background: var(--rf-line-soft); }
+.rf-bg .rf-line-bottom { position: absolute; left: 0; right: 0; bottom: 10%; height: 1px; background: var(--rf-line-soft); }
+.rf-bg.summary-bg { background: radial-gradient(circle at 50% 42%, #121E1A, #050807 72%); }
+.rf-bg.summary-bg .rf-sheen { top: 34.7%; height: 25%; background: linear-gradient(90deg, rgba(10,20,17,0), rgba(30,51,41,0.55) 50%, rgba(10,20,17,0)); }
+.rf-bg.summary-bg .rf-beam-a, .rf-bg.summary-bg .rf-beam-b,
+.rf-bg.summary-bg .rf-line-top, .rf-bg.summary-bg .rf-line-bottom { display: none; }
+
+/* ── 顶栏（4 标识 + 10 图标行） ──────────────────────────────────────── */
+.rf-top {
+  position: absolute; left: 0; right: 0; top: 0; height: 7.8%; min-height: 44px; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 clamp(10px, 1.9vw, 24px);
+  background: rgba(8, 19, 14, 0.82); border-bottom: 1px solid var(--rf-line-soft);
+}
+.rf-top-left { display: flex; align-items: center; gap: clamp(5px, 0.8vw, 11px); }
+.rf-brand-box { width: clamp(22px, 2.2vw, 28px); height: clamp(22px, 2.2vw, 28px);
+  border: 2px solid var(--rf-accent); border-radius: 4px; background: transparent; color: var(--rf-accent);
+  display: grid; place-items: center; padding: 0; }
+.rf-brand-box:hover { background: rgba(107, 227, 139, 0.1); }
+.rf-bar-pill { display: block; width: clamp(28px, 4.7vw, 60px); height: clamp(7px, 1vw, 12px);
+  border-radius: 3px; background: #1E3B2C; }
+.rf-top-right { display: flex; align-items: center; gap: clamp(3px, 0.55vw, 7px); }
+.rf-top-ic { width: clamp(22px, 2.2vw, 28px); height: clamp(22px, 2.2vw, 28px);
+  border: 1px solid #274534; border-radius: 4px; background: #15271E; color: #5F846C;
+  display: grid; place-items: center; padding: 0; transition: border-color .15s, color .15s; }
+.rf-top-ic:hover { border-color: var(--rf-accent); color: var(--rf-accent); }
+.rf-top-ic.active { border-color: var(--rf-accent); color: var(--rf-accent); box-shadow: 0 0 0 1px rgba(107,227,139,.25); }
+.rf-top-ic:last-child { width: clamp(42px, 6.2vw, 80px); }
+
+/* ── 底部标签条 + 右下角 CTA ─────────────────────────────────────────── */
+.rf-bottom {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 10%; min-height: 52px; z-index: 5;
+  display: flex; align-items: center; gap: 14px; padding: 0 clamp(10px, 1.9vw, 24px);
+  border-top: 1px solid var(--rf-line-soft); background: rgba(8, 19, 14, 0.45);
+}
+.rf-tabs { display: flex; align-items: center; gap: clamp(4px, 0.9vw, 12px); }
+.rf-tab { min-width: clamp(52px, 7vw, 90px); height: clamp(24px, 3.3vw, 38px);
+  border: 1px solid #274234; border-radius: 5px; background: #112018; color: #779481;
+  font-size: clamp(10px, 0.9vw, 13px); letter-spacing: .04em; padding: 0 8px; }
+.rf-tab:hover { border-color: #456D54; color: var(--rf-text); }
+.rf-tab.active { border-color: var(--rf-accent); color: var(--rf-accent); box-shadow: 0 0 0 1px rgba(107,227,139,.2); }
+.rf-tab-note { margin-left: auto; font-size: 11px; color: #607D6B; letter-spacing: .08em; }
+.rf-cta {
+  position: absolute; right: clamp(14px, 2.7vw, 34px); bottom: clamp(12px, 2.1vh, 20px); z-index: 7;
+  width: clamp(150px, 16.9vw, 216px); height: clamp(40px, 7.2vh, 52px);
+  border: 1px solid #A0F7C0; border-radius: 6px; padding: 3px;
+  background: linear-gradient(135deg, #5AE891, #37CE78); color: #04170C;
+  font-size: clamp(13px, 1.3vw, 17px); font-weight: 900; letter-spacing: .18em;
+  box-shadow: 0 0 26px rgba(82, 230, 140, 0.28), inset 0 0 0 1px rgba(255,255,255,.18);
+  transition: filter .15s, transform .08s;
+}
+.rf-cta span { display: grid; place-items: center; width: 100%; height: 100%;
+  border: 1px solid rgba(4, 40, 20, 0.35); border-radius: 4px; }
+.rf-cta:hover { filter: brightness(1.08); }
+.rf-cta:active { transform: scale(.98); }
+.rf-cta.launching { animation: rf-cta-pulse .26s ease-out; }
+@keyframes rf-cta-pulse { 50% { filter: brightness(1.35); transform: scale(1.02); } }
+.rf-watermark { position: absolute; right: clamp(14px, 2.7vw, 34px); bottom: calc(clamp(12px, 2.1vh, 20px) + clamp(40px, 7.2vh, 52px) + 5px);
+  font-size: 9px; color: #5C7968; letter-spacing: .1em; z-index: 6; pointer-events: none; white-space: nowrap; }
+
+/* ── 通用卡片 / 文本占位条 / 进度条 ──────────────────────────────────── */
+.rf-area { position: absolute; left: 0; right: 0; top: 7.8%; bottom: 10%; z-index: 2; overflow: hidden; }
+.rf-card { background: rgba(16, 32, 24, 0.72); border: 1px solid var(--rf-line); border-radius: 8px; }
+.rf-card.active { border-color: var(--rf-accent); box-shadow: 0 0 0 1px rgba(107,227,139,.25); }
+.rf-title { font-size: clamp(12px, 1.15vw, 15px); font-weight: 700; color: var(--rf-accent);
+  letter-spacing: .12em; margin: 0 0 6px; }
+.rf-sub { font-size: clamp(10px, .85vw, 12px); color: var(--rf-muted); line-height: 1.6; }
+.rf-pill { display: inline-block; font-size: 10px; color: var(--rf-accent);
+  border: 1px solid rgba(107,227,139,.4); border-radius: 3px; padding: 2px 7px; letter-spacing: .08em; }
+.rf-pill.gold { color: var(--rf-gold); border-color: rgba(232,184,75,.5); }
+.rf-bar { height: 6px; border-radius: 3px; background: #1C3327; overflow: hidden; }
+.rf-bar > i { display: block; height: 100%; border-radius: 3px; background: var(--rf-green); }
+.rf-bar.gold > i { background: var(--rf-gold); }
+.rf-skel-line { height: 8px; border-radius: 3px; background: #1C382A; }
+.rf-metric { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--rf-text); }
+.rf-metric.big { font-size: clamp(28px, 4.2vw, 54px); letter-spacing: .04em; line-height: 1; }
+.rf-metric.green { color: var(--rf-green); }
+.rf-metric.gold { color: var(--rf-gold); }
+.rf-k { font-size: 10px; color: var(--rf-muted); letter-spacing: .06em; }
+.rf-figure { position: absolute; bottom: 0; pointer-events: none; }
+.rf-figure svg { width: 100%; height: 100%; display: block; }
+.rf-scroll { overflow-y: auto; scrollbar-width: thin; }
+
+/* ── 大厅（按大厅参考.png） ──────────────────────────────────────────── */
+.rf-lobby .rf-hero { position: absolute; left: 27%; top: 4%; width: 38%; height: 90%;
+  background: linear-gradient(135deg, rgba(107,227,139,.09), rgba(16,32,24,.2));
+  clip-path: polygon(0 18%, 100% 0, 100% 100%, 0 100%);
+  border-top: 3px solid rgba(107,227,139,.25); }
+.rf-lobby .rf-hero .rf-figure { left: 6%; width: 88%; height: 92%; opacity: .95; }
+.rf-lobby .rf-left { position: absolute; left: 3.1%; top: 21%; width: 23.4%; }
+.rf-lobby .rf-banner { padding: 14px; display: flex; gap: 12px; }
+.rf-lobby .rf-banner-art { width: 38%; aspect-ratio: 1/1.18; background: linear-gradient(135deg, #254534 0 45%, #14281E 45%);
+  border: 1px solid var(--rf-line); border-radius: 4px; flex-shrink: 0; display: grid; place-items: center; }
+.rf-lobby .rf-banner-art svg { width: 78%; height: 78%; }
+.rf-lobby .rf-banner-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+.rf-lobby .rf-banner-btn { margin-top: 4px; border: 1px solid var(--rf-accent); border-radius: 4px;
+  background: transparent; color: var(--rf-accent); font-size: 11px; padding: 5px 8px; letter-spacing: .12em; }
+.rf-lobby .rf-banner-btn:hover { background: rgba(107,227,139,.1); }
+.rf-lobby .rf-info { padding: 12px 14px; margin-top: 12px; }
+.rf-lobby .rf-right { position: absolute; right: 3.1%; top: 10.5%; width: 20.8%; display: flex; flex-direction: column; gap: 10px; }
+.rf-lobby .rf-op-card { display: flex; gap: 12px; padding: 12px; align-items: center; }
+.rf-lobby .rf-op-circle { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(107,227,139,.55);
+  background: #152A20; flex-shrink: 0; display: grid; place-items: center; color: var(--rf-accent); font-size: 13px; font-weight: 800; }
+.rf-lobby .rf-op-lines { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.rf-lobby .rf-list-item { display: flex; gap: 10px; align-items: center; padding: 10px 12px; cursor: pointer; transition: border-color .15s; }
+.rf-lobby .rf-list-item:hover { border-color: var(--rf-accent); }
+.rf-lobby .rf-list-ic { width: 18px; height: 22px; background: #1D3B2B; border-radius: 3px; flex-shrink: 0; display: grid; place-items: center; color: var(--rf-accent); }
+.rf-lobby .rf-list-lines { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.rf-lobby .rf-log-card { padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+
+/* ── 通用子页标题（地图选择 / 快捷配装 / 个人主页） ──────────────────── */
+.rf-page-head { position: absolute; left: 3%; top: 10.2%; z-index: 3; }
+.rf-page-head h2 { margin: 0; font-size: clamp(15px, 1.5vw, 20px); color: var(--rf-accent); letter-spacing: .1em; }
+.rf-page-head .rf-underline { width: 140px; height: 1px; background: var(--rf-accent); margin-top: 5px; }
+
+/* ── 地图选择（按地图选择页.png） ────────────────────────────────────── */
+.rf-maps .rf-map-grid { position: absolute; left: 3%; top: 17.5%; width: 51%; height: 79%;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 1.4%; }
+.rf-map-tile { display: flex; flex-direction: column; padding: 8px 10px; gap: 6px; text-align: left;
+  border: 1px solid var(--rf-line); border-radius: 7px; background: rgba(16,32,24,.72); color: var(--rf-text);
+  transition: border-color .15s, transform .15s; min-height: 0; }
+.rf-map-tile:hover:not(.locked) { border-color: #4D7A5D; transform: translateY(-1px); }
+.rf-map-tile.selected { border: 2px solid var(--rf-accent); box-shadow: 0 0 14px rgba(107,227,139,.22); }
+.rf-map-tile.locked { opacity: .48; cursor: not-allowed; }
+.rf-map-tile .rf-map-thumb { flex: 1; min-height: 0; border: 1px solid var(--rf-line-soft); border-radius: 4px; overflow: hidden; position: relative; }
+.rf-map-tile .rf-map-thumb svg { width: 100%; height: 100%; display: block; }
+.rf-map-tile .rf-map-check { position: absolute; right: 6px; bottom: 6px; width: 22px; height: 22px;
+  border: 1px solid var(--rf-accent); border-radius: 4px; background: rgba(8,19,14,.8); color: var(--rf-accent);
+  display: grid; place-items: center; font-size: 12px; }
+.rf-map-tile .rf-map-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.rf-map-tile .rf-map-name { font-size: clamp(11px, 1vw, 14px); font-weight: 700; }
+.rf-map-tile .rf-map-sub { font-size: 10px; color: var(--rf-muted); }
+.rf-maps .rf-detail { position: absolute; right: 3%; top: 17.5%; width: 41%; height: 79%;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+.rf-maps .rf-detail-map { height: 46%; border: 1px solid var(--rf-line-soft); border-radius: 5px; overflow: hidden; position: relative; }
+.rf-maps .rf-detail-map svg { width: 100%; height: 100%; }
+.rf-maps .rf-detail-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rf-maps .rf-detail-stat { border: 1px solid var(--rf-line-soft); border-radius: 5px; padding: 7px; background: #12231A; }
+.rf-maps .rf-modes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+.rf-maps .rf-mode { height: 30px; border: 1px solid var(--rf-line); border-radius: 5px; background: #112018;
+  color: var(--rf-muted); font-size: 11px; }
+.rf-maps .rf-mode.active { border-color: var(--rf-accent); color: var(--rf-accent); }
+
+/* ── 快捷配装（按快捷配装.png） ──────────────────────────────────────── */
+.rf-kit .rf-col { position: absolute; top: 17.5%; bottom: 17.5%; border: 1px solid var(--rf-line); border-radius: 8px;
+  background: rgba(16,32,24,.7); padding: 10px; }
+.rf-kit .rf-col-a { left: 3%; width: 32%; }
+.rf-kit .rf-col-b { left: 36.4%; width: 25%; }
+.rf-kit .rf-col-c { left: 62.8%; width: 34.2%; }
+.rf-kit .rf-gear-body { position: relative; height: calc(100% - 30px); display: flex; justify-content: space-between; }
+.rf-kit .rf-gear-side { display: flex; flex-direction: column; gap: 8px; width: 27%; }
+.rf-kit .rf-slot-tile { flex: 1; border: 1px solid var(--rf-line); border-radius: 5px; background: #13251C;
+  padding: 6px; display: flex; flex-direction: column; gap: 4px; min-height: 0; cursor: pointer; }
+.rf-kit .rf-slot-tile:hover { border-color: var(--rf-accent); }
+.rf-kit .rf-slot-tile .rf-slot-name { font-size: clamp(8px, .7vw, 10px); color: var(--rf-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rf-kit .rf-gear-fig { width: 42%; position: relative; }
+.rf-kit .rf-gear-fig .rf-figure { left: 0; bottom: 0; width: 100%; height: 96%; }
+.rf-kit .rf-kit-list { display: flex; flex-direction: column; gap: 8px; height: calc(100% - 30px); }
+.rf-kit .rf-kit-item { flex: 1; display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border: 1px solid var(--rf-line); border-radius: 6px; background: #12231A; color: var(--rf-text); text-align: left; min-height: 0; }
+.rf-kit .rf-kit-item:hover { border-color: #4D7A5D; }
+.rf-kit .rf-kit-item.selected { border: 2px solid var(--rf-accent); box-shadow: 0 0 12px rgba(107,227,139,.2); }
+.rf-kit .rf-kit-medal { width: 44px; height: 44px; flex-shrink: 0; border: 1px solid rgba(232,184,75,.45);
+  border-radius: 4px; background: #16271F; display: grid; place-items: center; }
+.rf-kit .rf-kit-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.rf-kit .rf-kit-meta b { font-size: clamp(11px, 1vw, 13px); }
+.rf-kit .rf-kit-meta small { font-size: 10px; color: var(--rf-muted); }
+.rf-kit .rf-weapon-preview { height: 34%; border: 1px solid var(--rf-line-soft); border-radius: 5px; overflow: hidden; position: relative; }
+.rf-kit .rf-inv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; height: 58%; }
+.rf-kit .rf-inv-cell { border: 1px solid var(--rf-line-soft); border-radius: 4px; background: #13251C;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 3px;
+  font-size: 9px; color: var(--rf-muted); text-align: center; overflow: hidden; }
+.rf-kit .rf-inv-cell.filled { color: var(--rf-text); border-color: #2E4D3A; }
+.rf-kit .rf-foot-strip { position: absolute; left: 3%; bottom: 11%; display: flex; gap: 10px; }
+.rf-kit .rf-foot-box { width: clamp(100px, 12vw, 160px); height: 42px; border: 1px solid var(--rf-line);
+  border-radius: 6px; background: #112018; display: grid; place-items: center; font-size: 11px; color: var(--rf-muted); }
+
+/* ── 个人主页 / 勋章 / 名片 / CAT / 段位 共用布局 ───────────────────── */
+.rf-profile .rf-side-tabs { position: absolute; left: 1.2%; top: 13%; display: flex; flex-direction: column; gap: 8px; }
+.rf-profile .rf-side-tab { width: 32px; height: 44px; border: 1px solid var(--rf-line); border-radius: 5px;
+  background: #112018; color: #6D8E79; display: grid; place-items: center; padding: 0; }
+.rf-profile .rf-side-tab.active { border-color: var(--rf-accent); color: var(--rf-accent); box-shadow: 0 0 0 1px rgba(107,227,139,.25); }
+.rf-profile .rf-left-col { position: absolute; left: 5.6%; top: 13%; width: 45.5%; bottom: 13%;
+  display: flex; flex-direction: column; gap: 1.6%; }
+.rf-profile .rf-hero-card { display: flex; gap: 14px; padding: 14px 16px; flex: 0 0 30%; }
+.rf-profile .rf-crest { flex-shrink: 0; display: grid; place-items: center; }
+.rf-profile .rf-stat-cols { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rf-profile .rf-stat-col { display: flex; flex-direction: column; gap: 7px; }
+.rf-profile .rf-stat-col b { font-size: clamp(12px, 1.05vw, 15px); color: var(--rf-text); }
+.rf-profile .rf-equip-card { flex: 0 0 28%; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.rf-profile .rf-equip-row { flex: 1; display: flex; align-items: center; gap: 12px; }
+.rf-profile .rf-weapon-glyph { flex: 1; height: 34px; }
+.rf-profile .rf-tri-slot { width: 58px; height: 58px; border: 1px solid rgba(232,184,75,.45); border-radius: 5px;
+  background: #13241C; display: grid; place-items: center; flex-shrink: 0; }
+.rf-profile .rf-mini-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; flex: 0 0 16%; }
+.rf-profile .rf-mini-box { border: 1px solid var(--rf-line); border-radius: 6px; background: #13251C;
+  display: grid; place-items: center; font-size: 10px; color: var(--rf-muted); }
+.rf-profile .rf-right-fig { position: absolute; right: 4%; bottom: 0; width: 41%; height: 84%; }
+.rf-profile .rf-right-fig .rf-figure { left: 0; bottom: 0; width: 100%; height: 100%; }
+.rf-profile .rf-round-medal { position: absolute; right: 3.2%; bottom: 14%; width: 54px; height: 54px;
+  border-radius: 50%; border: 1px solid rgba(232,184,75,.55); background: rgba(16,32,24,.7);
+  display: grid; place-items: center; z-index: 3; }
+.rf-profile .rf-bottom-tabs { position: absolute; left: 5.6%; bottom: 12%; display: flex; gap: 8px; z-index: 3; }
+.rf-profile .rf-bottom-tabs .rf-tab { min-width: 62px; height: 28px; }
+
+/* 勋章展厅 / 名片库 / CAT / 段位 的网格化衍生页面 */
+.rf-grid-page .rf-body { position: absolute; left: 3%; right: 3%; top: 16.5%; bottom: 12%; z-index: 3;
+  display: grid; gap: 1.4%; overflow-y: auto; }
+.rf-medal-card { border: 1px solid var(--rf-line); border-radius: 8px; background: rgba(16,32,24,.72);
+  padding: 12px; display: flex; flex-direction: column; gap: 7px; align-items: flex-start; justify-content: space-between; }
+.rf-medal-card.unlocked { border-color: rgba(232,184,75,.5); }
+.rf-medal-card h4 { margin: 0; font-size: clamp(11px, 1vw, 14px); color: var(--rf-text); }
+.rf-medal-card p { margin: 0; font-size: 10px; color: var(--rf-muted); line-height: 1.5; flex: 1; }
+.rf-medal-card .rf-medal-top { display: flex; align-items: center; gap: 10px; width: 100%; }
+.rf-card-preview { border: 1px solid var(--rf-line); border-radius: 10px; background: linear-gradient(160deg, #182722, #0C1612);
+  padding: 14px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; box-shadow: 10px 12px 22px rgba(0,0,0,.35); }
+.rf-card-preview.selected { border-color: var(--rf-accent); box-shadow: 0 0 0 1px rgba(107,227,139,.35), 10px 12px 22px rgba(0,0,0,.35); }
+.rf-card-preview.locked { opacity: .55; cursor: not-allowed; }
+.rf-card-preview .rf-card-art { flex: 1; min-height: 0; border: 1px solid var(--rf-line); border-radius: 6px; position: relative; overflow: hidden; }
+.rf-card-preview .rf-card-art .rf-figure { left: 18%; width: 64%; height: 95%; opacity: .85; }
+.rf-card-preview .rf-medals-row { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; gap: 10px; }
+.rf-operator-card { border: 1px solid var(--rf-line); border-radius: 8px; padding: 14px; background: rgba(16,32,24,.72);
+  display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
+.rf-operator-card.selected { border-color: var(--rf-accent); }
+.rf-operator-card.locked { opacity: .5; cursor: not-allowed; }
+.rf-rank-hero { border: 1px solid var(--rf-line); border-radius: 10px; background: rgba(16,32,24,.72);
+  padding: 20px 26px; display: flex; align-items: center; gap: 28px; }
+.rf-rank-hero .rf-rank-crest { width: 130px; height: 130px; display: grid; place-items: center; }
+
+/* ── 结算流程两页 ────────────────────────────────────────────────────── */
+.rf-summary { position: absolute; inset: 0; z-index: 90; pointer-events: auto; overflow: hidden; color: var(--rf-text); }
+.rf-summary * { box-sizing: border-box; }
+.rf-summary .rf-s1-title { position: absolute; left: 0; right: 0; top: 33%; text-align: center;
+  font-size: clamp(42px, 6vw, 78px); font-weight: 900; letter-spacing: .28em; color: var(--rf-green);
+  text-shadow: 0 0 28px rgba(82,230,140,.55); opacity: 0; animation: rf-fade-in .3s ease-out .07s forwards; }
+.rf-summary .rf-s1-title.fail { color: #F08B8B; text-shadow: 0 0 26px rgba(240,139,139,.45); }
+.rf-summary .rf-s1-band { position: absolute; left: 0; right: 0; top: 34%; height: 25%;
+  background: linear-gradient(90deg, rgba(10,20,17,0), rgba(30,51,41,.55) 50%, rgba(10,20,17,0));
+  transform-origin: 50% 50%; transform: scaleX(0); animation: rf-band-in .22s ease-out forwards; }
+.rf-summary .rf-s1-box { position: absolute; left: 50%; top: 52%; transform: translateX(-50%);
+  width: 172px; padding: 14px 12px; text-align: center; border: 1px solid var(--rf-line);
+  border-radius: 7px; background: rgba(13, 24, 19, .86); opacity: 0;
+  animation: rf-fade-in .3s ease-out .08s forwards; }
+.rf-summary .rf-s1-box .rf-time { font-size: 26px; font-weight: 800; margin: 6px 0; color: #fff; font-variant-numeric: tabular-nums; }
+@keyframes rf-band-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rf-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.rf-summary .rf-s2-left { position: absolute; left: 4%; top: 6.5%; width: 56%; height: 86%;
+  border: 1px solid var(--rf-line); border-radius: 10px; background: rgba(12, 24, 19, .78);
+  padding: clamp(16px, 2.2vw, 30px); display: flex; flex-direction: column; }
+.rf-summary .rf-s2-left h2 { margin: 0 0 6px; font-size: clamp(24px, 3.3vw, 42px); color: var(--rf-green);
+  letter-spacing: .14em; text-shadow: 0 0 18px rgba(82,230,140,.4); }
+.rf-summary .rf-s2-left h2.fail { color: #F08B8B; text-shadow: none; }
+.rf-summary .rf-s2-value { font-size: clamp(44px, 6.5vw, 82px); font-weight: 900; color: #F2F6F3;
+  letter-spacing: .02em; line-height: 1.1; margin: 12px 0 4px; font-variant-numeric: tabular-nums; }
+.rf-summary .rf-s2-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  padding: 14px 0; margin: 10px 0; border-top: 1px solid var(--rf-line); border-bottom: 1px solid var(--rf-line); }
+.rf-summary .rf-s2-medals { display: flex; gap: 12px; margin-top: auto; }
+.rf-summary .rf-s2-medal-slot { width: 66px; height: 66px; border: 1px solid rgba(232,184,75,.55);
+  border-radius: 6px; background: #13241C; display: grid; place-items: center; }
+.rf-summary .rf-s2-card { position: absolute; right: 5%; top: 6%; width: 32%; height: 84%;
+  border: 1px solid rgba(107,227,139,.35); border-radius: 12px;
+  background: linear-gradient(160deg, #182722, #0C1612); padding: 10px;
+  transform: rotate(7deg); box-shadow: 16px 20px 34px rgba(0,0,0,.6); display: flex; flex-direction: column; }
+.rf-summary .rf-s2-card-inner { flex: 1; border: 1px solid var(--rf-line); border-radius: 7px; position: relative; overflow: hidden; }
+.rf-summary .rf-s2-card-inner .rf-s2-fig { left: 14%; width: 72%; height: 82%; opacity: .85; }
+.rf-summary .rf-s2-card-inner .rf-medals-row { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; gap: 12px; }
+.rf-summary .rf-s2-card-foot { padding: 10px 8px 4px; }
+.rf-summary .rf-s2-extra { position: absolute; left: 4.5%; bottom: 2%; font-size: 11px; color: var(--rf-muted); z-index: 3; }
+
+/* ── 小屏适配 ───────────────────────────────────────────────────────── */
+@media (max-width: 900px), (max-height: 540px) {
+  .rf-top { min-height: 38px; }
+  .rf-top-right { gap: 3px; }
+  .rf-top-ic { width: 22px; height: 22px; }
+  .rf-bottom { min-height: 42px; }
+  .rf-tab { min-width: 46px; height: 26px; }
+  .rf-s2-card { transform: rotate(4deg); right: 2%; width: 34%; }
+}

@@ -1,5 +1,6 @@
 import './styles.css'
 import './ui/grid/grid.css'
+import './ui/meta/meta.css'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { dist3, norm3, sub3, type Vec3 } from '@gray-zone/contracts'
@@ -39,6 +40,7 @@ import { RaidHud } from './ui/hud'
 import { ModalManager } from './ui/modals'
 import { HideoutScreen } from './ui/hideout'
 import { showSummaryModal } from './ui/summary'
+import { loadMeta, syncMetaWithProfile } from './ui/meta/metaStore'
 import { quickMedMap, setIconProvider } from './ui/format'
 import { toastHtml } from './ui/components'
 import { TouchControls, type TouchAction } from './ui/touchControls'
@@ -948,6 +950,15 @@ class GrayZoneApp {
     if (success) this.sound.extractWin()
     else this.sound.death()
 
+    const synced = syncMetaWithProfile(loadMeta(), profile, {
+      success,
+      lootValue: summary.extractedLootValue,
+      damageDealt: summary.damageDealt,
+      kills: summary.kills,
+      redCard: success && summary.result.carriedOut.includes('key_customs'),
+    })
+    if (synced.newMedals.length) this.notify(`解锁新勋章：${synced.newMedals.join('、')}`)
+
     this.summaryData = { summary, elapsedSec: st.elapsedSec }
     showSummaryModal(
       this.uiRoot,
@@ -959,6 +970,7 @@ class GrayZoneApp {
         this.summaryData = null
         this.returnToHideout()
       },
+      { meta: synced.state, newMedals: synced.newMedals },
     )
   }
 
