@@ -1,0 +1,4629 @@
+{
+  "version": 1,
+  "coordinateConvention": {
+    "scultaSource": "Z-up, meters, right-handed (源 +Y 为枪管/道具正前，源 +Z 为上)",
+    "exportedGlb": "Y-up, meters, right-handed（GLB 内源 Z -> +Y，源 +Y -> -Z；转换在导出时已发生一次）",
+    "threeRuntime": "直接加载 GLB，无二次旋转；世界坐标 Y-up，相机正前 -Z"
+  },
+  "licenseCategories": {
+    "CC0-1.0": [
+      {
+        "assetId": "concrete_floor_worn_001",
+        "kind": "pbr-texture-set",
+        "name": "Concrete Floor Worn 001",
+        "authors": [
+          "Dimitrios Savva",
+          "Rico Cilliers"
+        ],
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePageUrl": "https://polyhaven.com/a/concrete_floor_worn_001",
+        "apiUrl": "https://api.polyhaven.com/info/concrete_floor_worn_001",
+        "licenseSnapshotFile": "docs/licenses/CC0-1.0.txt",
+        "providerLicenseSnapshotFile": "docs/licenses/polyhaven-license-snapshot.txt",
+        "files": {
+          "albedo": {
+            "url": "assets/cc0/concrete_floor_worn_001_albedo_1k.jpg",
+            "sizeBytes": 118806,
+            "sha256": "6e40c0fc908f4d66431836f5abe203f3a4eb064e88824378a91a46a26e2f464c"
+          },
+          "normal": {
+            "url": "assets/cc0/concrete_floor_worn_001_normal_1k.jpg",
+            "sizeBytes": 110906,
+            "sha256": "523bd94a1be5dd2f11c2ae2b7d7c77445cf5bd9e41604db515a7c8364dcba067"
+          },
+          "roughness": {
+            "url": "assets/cc0/concrete_floor_worn_001_roughness_1k.jpg",
+            "sizeBytes": 181942,
+            "sha256": "069efe4ca018e0ef61fd8cc9964395ba8272284ae239da68d7f87988e2e9f488"
+          }
+        }
+      },
+      {
+        "assetId": "asphalt_02",
+        "kind": "pbr-texture-set",
+        "name": "Asphalt 02",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePageUrl": "https://polyhaven.com/a/asphalt_02",
+        "apiUrl": "https://api.polyhaven.com/info/asphalt_02",
+        "licenseSnapshotFile": "docs/licenses/CC0-1.0.txt",
+        "providerLicenseSnapshotFile": "docs/licenses/polyhaven-license-snapshot.txt",
+        "files": {
+          "albedo": {
+            "url": "assets/cc0/asphalt_02_albedo_1k.jpg",
+            "sizeBytes": 731707,
+            "sha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed"
+          },
+          "normal": {
+            "url": "assets/cc0/asphalt_02_normal_1k.jpg",
+            "sizeBytes": 1240122,
+            "sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3"
+          },
+          "roughness": {
+            "url": "assets/cc0/asphalt_02_roughness_1k.jpg",
+            "sizeBytes": 544032,
+            "sha256": "70ba3edc65525eb4dc366cf010ca7ae0bd34e0251ff0225c2dad627a873d0712"
+          }
+        }
+      },
+      {
+        "assetId": "concrete_wall_007",
+        "kind": "pbr-texture-set",
+        "name": "Concrete Wall 007",
+        "authors": [
+          "Dario Barresi",
+          "Rico Cilliers",
+          "Charlotte Baglioni"
+        ],
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePageUrl": "https://polyhaven.com/a/concrete_wall_007",
+        "apiUrl": "https://api.polyhaven.com/info/concrete_wall_007",
+        "licenseSnapshotFile": "docs/licenses/CC0-1.0.txt",
+        "providerLicenseSnapshotFile": "docs/licenses/polyhaven-license-snapshot.txt",
+        "files": {
+          "albedo": {
+            "url": "assets/cc0/concrete_wall_007_albedo_1k.jpg",
+            "sizeBytes": 654485,
+            "sha256": "1a5ff668a66e147d9fb795d8407ca67a144a1ca010779a5b8386137a4917a086"
+          },
+          "normal": {
+            "url": "assets/cc0/concrete_wall_007_normal_1k.jpg",
+            "sizeBytes": 602349,
+            "sha256": "cccb1841908ced8b89b65b5de97c1926f717dab63a14559264703a99639c291f"
+          },
+          "roughness": {
+            "url": "assets/cc0/concrete_wall_007_roughness_1k.jpg",
+            "sizeBytes": 563812,
+            "sha256": "5de46a478cbcb4cf4851be9b1dc4a58609c580e498fe758a6959119d45e7a5cb"
+          }
+        }
+      },
+      {
+        "assetId": "blue_metal_plate",
+        "kind": "pbr-texture-set",
+        "name": "Blue Metal Plate",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePageUrl": "https://polyhaven.com/a/blue_metal_plate",
+        "apiUrl": "https://api.polyhaven.com/info/blue_metal_plate",
+        "licenseSnapshotFile": "docs/licenses/CC0-1.0.txt",
+        "providerLicenseSnapshotFile": "docs/licenses/polyhaven-license-snapshot.txt",
+        "files": {
+          "albedo": {
+            "url": "assets/cc0/blue_metal_plate_albedo_1k.jpg",
+            "sizeBytes": 395923,
+            "sha256": "a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750"
+          },
+          "normal": {
+            "url": "assets/cc0/blue_metal_plate_normal_1k.jpg",
+            "sizeBytes": 238025,
+            "sha256": "970f0273c9e2e3b4fc8338bfd58a28c413b70ac4d1734d9dc8a136724bde56e6"
+          },
+          "roughness": {
+            "url": "assets/cc0/blue_metal_plate_roughness_1k.jpg",
+            "sizeBytes": 402450,
+            "sha256": "37168cf57144db28dd0743dab47fbebc09147fac919d5e2b5610b069c0b13a46"
+          }
+        }
+      },
+      {
+        "assetId": "wood_planks_grey",
+        "kind": "pbr-texture-set",
+        "name": "Wood Planks Grey",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePageUrl": "https://polyhaven.com/a/wood_planks_grey",
+        "apiUrl": "https://api.polyhaven.com/info/wood_planks_grey",
+        "licenseSnapshotFile": "docs/licenses/CC0-1.0.txt",
+        "providerLicenseSnapshotFile": "docs/licenses/polyhaven-license-snapshot.txt",
+        "files": {
+          "albedo": {
+            "url": "assets/cc0/wood_planks_grey_albedo_1k.jpg",
+            "sizeBytes": 228279,
+            "sha256": "d758be23e8fe7bfbd73bc4ab257cfd59406e1835f6557c12a67cd4fdb15de0d8"
+          },
+          "normal": {
+            "url": "assets/cc0/wood_planks_grey_normal_1k.jpg",
+            "sizeBytes": 157419,
+            "sha256": "5e570e57d688b016b217b9e8e0592f9a8b3364406e22bf6cd775da990452bdb6"
+          },
+          "roughness": {
+            "url": "assets/cc0/wood_planks_grey_roughness_1k.jpg",
+            "sizeBytes": 186804,
+            "sha256": "ef640502cec94bd2b6500e252891a778a7a721be16b5536d4efc9fe4d99b12aa"
+          }
+        }
+      }
+    ],
+    "built-with-GPL-toolchain": [
+      {
+        "modelKey": "weapon/m4a1",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/m4a1.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/weapon/m4a1.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "8fcb1d2783f78cf9879bb18c6449fad08cd9c2bc5dadc0e6899c35e564c61fb7",
+        "sizeBytes": 108300,
+        "triangles": 1374,
+        "bbox": {
+          "min": [
+            -0.025,
+            -0.1747,
+            -0.615
+          ],
+          "max": [
+            0.025,
+            0.096,
+            0.33
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "weapon/ak74",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/ak74.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/weapon/ak74.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "3ad2d588edd5b85aacd69d89847bd2606f5d56da796ba274c63edcd417444c06",
+        "sizeBytes": 47016,
+        "triangles": 400,
+        "bbox": {
+          "min": [
+            -0.025,
+            -0.198,
+            -0.511
+          ],
+          "max": [
+            0.025,
+            0.056,
+            0.4
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "weapon/mp5",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/mp5.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/weapon/mp5.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "0c64bf9eb0c1acbc10d12cb022fb0d33c17e4b3f74eba9cc223adcc0174761eb",
+        "sizeBytes": 79308,
+        "triangles": 872,
+        "bbox": {
+          "min": [
+            -0.024,
+            -0.205,
+            -0.355
+          ],
+          "max": [
+            0.024,
+            0.066,
+            0.305
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "weapon/mosin",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/mosin.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/weapon/mosin.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "183b760399c4243953aaaecdec29f35cf2f733c772aea7998036a9f5ef649b7f",
+        "sizeBytes": 43960,
+        "triangles": 728,
+        "bbox": {
+          "min": [
+            -0.022,
+            -0.1,
+            -0.77
+          ],
+          "max": [
+            0.083,
+            0.11,
+            0.38
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "weapon/g17",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/g17.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/weapon/g17.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "aeee4f8f8f615de0fead35c2ab6a75816a6fe25ea3cf3dbb85e81174b145dae5",
+        "sizeBytes": 27836,
+        "triangles": 214,
+        "bbox": {
+          "min": [
+            -0.015,
+            -0.098,
+            -0.138
+          ],
+          "max": [
+            0.015,
+            0.0595,
+            0.065
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "loot/military_crate",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/military_crate.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/military_crate.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "4889cc6df0f16b7283b4025264ec0ffc5b4f2eea110fb0b197f36a14da0778ee",
+        "sizeBytes": 21276,
+        "triangles": 152,
+        "bbox": {
+          "min": [
+            -0.555,
+            -0.005,
+            -0.325
+          ],
+          "max": [
+            0.555,
+            0.455,
+            0.3175
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/wood_crate",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/wood_crate.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/wood_crate.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "7086235b0032488e69e3f45bde23ba20752b81852d6aa71ce4cb634ba14a5e32",
+        "sizeBytes": 12828,
+        "triangles": 108,
+        "bbox": {
+          "min": [
+            -0.4375,
+            -0.005,
+            -0.438
+          ],
+          "max": [
+            0.4375,
+            0.855,
+            0.438
+          ]
+        },
+        "colliderHullCount": 4
+      },
+      {
+        "modelKey": "loot/weapon_box",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/weapon_box.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/weapon_box.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "460114d7d8122b72ef3ed1c9980f069d4757fe5192134f9d7b12da4408e527ae",
+        "sizeBytes": 25112,
+        "triangles": 200,
+        "bbox": {
+          "min": [
+            -0.625,
+            0,
+            -0.226
+          ],
+          "max": [
+            0.625,
+            0.265,
+            0.21
+          ]
+        },
+        "colliderHullCount": 4
+      },
+      {
+        "modelKey": "loot/duffel",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/duffel.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/duffel.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "3ff8bdbe778d582d2e4d3bd34ee9d85a5781f0fb8de13b163c1a33d5610275a2",
+        "sizeBytes": 34376,
+        "triangles": 296,
+        "bbox": {
+          "min": [
+            -0.36,
+            0.005,
+            -0.175
+          ],
+          "max": [
+            0.36,
+            0.4224,
+            0.175
+          ]
+        },
+        "colliderHullCount": 4
+      },
+      {
+        "modelKey": "loot/safe",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/safe.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/safe.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "16a018aba1c60f181933a7c9396d920d5b9c15fb25c800243b5b17b1472cbc49",
+        "sizeBytes": 31572,
+        "triangles": 328,
+        "bbox": {
+          "min": [
+            -0.375,
+            0,
+            -0.3825
+          ],
+          "max": [
+            0.375,
+            0.95,
+            0.31
+          ]
+        },
+        "colliderHullCount": 6
+      },
+      {
+        "modelKey": "loot/med_box",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/med_box.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/med_box.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "2dc181b223bbb69662a0dec8f7fb021ea923f094d9c18fe9784b8989f9de21e4",
+        "sizeBytes": 26052,
+        "triangles": 284,
+        "bbox": {
+          "min": [
+            -0.25,
+            0,
+            -0.188
+          ],
+          "max": [
+            0.25,
+            0.34,
+            0.18
+          ]
+        },
+        "colliderHullCount": 4
+      },
+      {
+        "modelKey": "loot/body_bag",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/body_bag.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/body_bag.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "e73e3bdb1b07f33183b55e50516e6256ad5319f6704159815d27ab2e57f1cb33",
+        "sizeBytes": 29292,
+        "triangles": 180,
+        "bbox": {
+          "min": [
+            -0.475,
+            0,
+            -0.19
+          ],
+          "max": [
+            0.475,
+            0.2685,
+            0.19
+          ]
+        },
+        "colliderHullCount": 3
+      },
+      {
+        "modelKey": "world/container",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/container.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/world/container.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "2f3158a6f3d9864d7f85a4fa7e5fbc89bf0460ea3c411a2f1b1d6eb1b3bb98d1",
+        "sizeBytes": 64436,
+        "triangles": 652,
+        "bbox": {
+          "min": [
+            -3.03,
+            0,
+            -1.24
+          ],
+          "max": [
+            3.053,
+            2.6,
+            1.24
+          ]
+        },
+        "colliderHullCount": 6
+      },
+      {
+        "modelKey": "world/jersey_barrier",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/jersey_barrier.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/world/jersey_barrier.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "4fcb10086c94fb6515697398b9ce673a59fb5da0179e78593c223fa2c9e656c7",
+        "sizeBytes": 7732,
+        "triangles": 64,
+        "bbox": {
+          "min": [
+            -1.2,
+            0,
+            -0.32
+          ],
+          "max": [
+            1.2,
+            0.86,
+            0.32
+          ]
+        },
+        "colliderHullCount": 3
+      },
+      {
+        "modelKey": "world/barrel",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/barrel.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/world/barrel.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "8ff37ab00502d5e70130892d3597156b7c882955c1c0641df0a8ecce1eb35d55",
+        "sizeBytes": 63776,
+        "triangles": 1944,
+        "bbox": {
+          "min": [
+            -0.303,
+            0,
+            -0.303
+          ],
+          "max": [
+            0.303,
+            0.8925,
+            0.303
+          ]
+        },
+        "colliderHullCount": 3
+      },
+      {
+        "modelKey": "world/car_wreck",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/car_wreck.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/world/car_wreck.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "e49fba203cb933789f8995f26f5dcec11c5deba2ab8e8318a4011538652a9221",
+        "sizeBytes": 44720,
+        "triangles": 628,
+        "bbox": {
+          "min": [
+            -1.0075,
+            0,
+            -2.18
+          ],
+          "max": [
+            1.0075,
+            1.415,
+            2.18
+          ]
+        },
+        "colliderHullCount": 8
+      },
+      {
+        "modelKey": "world/sandbag_wall",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/sandbag_wall.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/world/sandbag_wall.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "f09bf78017ca5fb97039ffe37cae4d25f306d066ab006d4df84f14341b51e82f",
+        "sizeBytes": 19596,
+        "triangles": 502,
+        "bbox": {
+          "min": [
+            -1.16,
+            0.0005,
+            -0.16
+          ],
+          "max": [
+            1.16,
+            0.7555,
+            0.16
+          ]
+        },
+        "colliderHullCount": 1
+      },
+      {
+        "modelKey": "armor/paca",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/vest_soft.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/armor/paca.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "51a1cb0ee1d5349f042b5a6863ab21a82984acbd5ac03365774893e26299bab5",
+        "sizeBytes": 31920,
+        "triangles": 232,
+        "bbox": {
+          "min": [
+            -0.235,
+            0.03,
+            -0.08
+          ],
+          "max": [
+            0.235,
+            0.58,
+            0.08
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "armor/6b23",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/vest_tac.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/armor/6b23.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "eb9c4a58ae872f3957f51d7129c3fa3fefe67e78fb1eb6ab803d1d3c799d0078",
+        "sizeBytes": 37444,
+        "triangles": 244,
+        "bbox": {
+          "min": [
+            -0.2,
+            0.03,
+            -0.125
+          ],
+          "max": [
+            0.2,
+            0.605,
+            0.09
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "armor/zhuk",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/vest_zhuk.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/armor/zhuk.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "ae16ddfae8f2858f904580309b89079c273e55c33db922e4b75e5d92e3a59d74",
+        "sizeBytes": 44764,
+        "triangles": 552,
+        "bbox": {
+          "min": [
+            -0.22,
+            0.03,
+            -0.162
+          ],
+          "max": [
+            0.22,
+            0.592,
+            0.162
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "helmet/ssh68",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/helmet_ssh68.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/helmet/ssh68.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "6ce8ab8d8f511a1442b0fc1436d42a97a494bc361b3b0be8eda33e6d2bffe9ce",
+        "sizeBytes": 24664,
+        "triangles": 894,
+        "bbox": {
+          "min": [
+            -0.143,
+            0.071,
+            -0.143
+          ],
+          "max": [
+            0.143,
+            0.215,
+            0.143
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "helmet/fast",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/helmet_fast.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/helmet/fast.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "f1fa5b29658e2ab8608d28b46039b34aa0421303dbad81f00e155cef1e6a7748",
+        "sizeBytes": 15200,
+        "triangles": 482,
+        "bbox": {
+          "min": [
+            -0.135,
+            0.0825,
+            -0.1575
+          ],
+          "max": [
+            0.135,
+            0.2096,
+            0.1456
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "backpack/sling",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/pack_sling.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/backpack/sling.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "96f7d501a22ea0414f16089eea9e2aa86e804ae01b33235dc99edce50d7d4ea7",
+        "sizeBytes": 38600,
+        "triangles": 472,
+        "bbox": {
+          "min": [
+            -0.212,
+            0,
+            -0.11
+          ],
+          "max": [
+            0.212,
+            0.31,
+            0.08
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "backpack/assault",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/pack_assault.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/backpack/assault.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "0b9022792ba07883ac4e9d15a9f39bb02423a82c6351d027906e511a5b0a1a12",
+        "sizeBytes": 57752,
+        "triangles": 364,
+        "bbox": {
+          "min": [
+            -0.245,
+            0,
+            -0.18
+          ],
+          "max": [
+            0.245,
+            0.525,
+            0.125
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "backpack/field",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/pack_field.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/backpack/field.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "6102ddba2884209f41cd790072d518b1c4ce0d200edb82061aa8e88e93bde3e3",
+        "sizeBytes": 46292,
+        "triangles": 308,
+        "bbox": {
+          "min": [
+            -0.305,
+            0,
+            -0.205
+          ],
+          "max": [
+            0.305,
+            0.705,
+            0.155
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "med/bandage",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/med_bandage.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/med/bandage.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "d2459c26f3882b3c63ebcf481191287e43b25c8dd373fa71b53064c62455ec35",
+        "sizeBytes": 7648,
+        "triangles": 152,
+        "bbox": {
+          "min": [
+            -0.0375,
+            -0.001,
+            -0.046
+          ],
+          "max": [
+            0.0375,
+            0.091,
+            0.046
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "med/ifak",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/med_ifak.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/med/ifak.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "d416804a8dfb8cc318e057960c95add80d693c8d0b59eb96728ae32a8bf510e3",
+        "sizeBytes": 21056,
+        "triangles": 148,
+        "bbox": {
+          "min": [
+            -0.08,
+            0,
+            -0.045
+          ],
+          "max": [
+            0.08,
+            0.2,
+            0.04
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "med/salewa",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/med_salewa.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/med/salewa.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "6a41e8051b16b7e593323b665d850bd3e716fbf2b29104f8451b24aa0cab2f14",
+        "sizeBytes": 20804,
+        "triangles": 148,
+        "bbox": {
+          "min": [
+            -0.11,
+            0,
+            -0.05
+          ],
+          "max": [
+            0.11,
+            0.26,
+            0.047
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "med/cms",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/med_cms.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/med/cms.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "565b3a752da9dd87a6927b66106d43bda5558b6a633408496418e1da0962bc05",
+        "sizeBytes": 17464,
+        "triangles": 116,
+        "bbox": {
+          "min": [
+            -0.122,
+            0,
+            -0.065
+          ],
+          "max": [
+            0.122,
+            0.26,
+            0.052
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "med/painkiller",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/med_pain.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/med/painkiller.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "b5d4d7be93ee2829b27769b408aa28029a6eb6f18225572cc2a0180ac564a535",
+        "sizeBytes": 9944,
+        "triangles": 228,
+        "bbox": {
+          "min": [
+            -0.029,
+            0,
+            -0.029
+          ],
+          "max": [
+            0.029,
+            0.1,
+            0.029
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/usb",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/val_usb.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/usb.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "93aa7797b8a32f7ecbce745deb4c6262b361a7fad6b15813302ccfcc8c45b1d7",
+        "sizeBytes": 9184,
+        "triangles": 56,
+        "bbox": {
+          "min": [
+            -0.0275,
+            0,
+            -0.04
+          ],
+          "max": [
+            0.0275,
+            0.012,
+            0.023
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/chain",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/val_chain.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/chain.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "94ab12038d68b221cd4b662a6b4f1d3c210dd8173be1bf60d36fd5ce821f857a",
+        "sizeBytes": 20872,
+        "triangles": 652,
+        "bbox": {
+          "min": [
+            -0.0475,
+            -0.0044,
+            -0.007
+          ],
+          "max": [
+            0.0475,
+            0.1144,
+            0.0052
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/watch",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/val_watch.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/watch.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "69ebe07f59f3f91fc8276fbb3a218279a6141eee745cc4a6736c1e427336d059",
+        "sizeBytes": 24144,
+        "triangles": 664,
+        "bbox": {
+          "min": [
+            -0.042,
+            0.002,
+            -0.0088
+          ],
+          "max": [
+            0.042,
+            0.092,
+            0.0088
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/tool",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/bar_tool.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/tool.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "adfa9e5690c28445ce49f5d32055cb924e4e026025973733720e495148f50f1d",
+        "sizeBytes": 22076,
+        "triangles": 208,
+        "bbox": {
+          "min": [
+            -0.13,
+            0,
+            -0.09
+          ],
+          "max": [
+            0.13,
+            0.065,
+            0.117
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/battery",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/bar_batt.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/battery.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "b69ef39ec99c2156623ece3af784bacf98bc0026fea0afb95ae929d6cb2cf8fd",
+        "sizeBytes": 16020,
+        "triangles": 144,
+        "bbox": {
+          "min": [
+            -0.046,
+            -0.001,
+            -0.08
+          ],
+          "max": [
+            0.046,
+            0.14,
+            0.08
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/filter",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/bar_filter.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/filter.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "ad179cc100891e6b57daa50901968c1a3d7fd93d67e4c8f1cbdd17a448649bee",
+        "sizeBytes": 71808,
+        "triangles": 2264,
+        "bbox": {
+          "min": [
+            -0.116,
+            0,
+            -0.116
+          ],
+          "max": [
+            0.116,
+            0.126,
+            0.116
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/mre",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/prov_mre.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/mre.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "ed79c9af4a56201e0f5ace6b406b3a5e6013abe39dec813d73b1c8012c1d8c5c",
+        "sizeBytes": 9260,
+        "triangles": 56,
+        "bbox": {
+          "min": [
+            -0.071,
+            -0.001,
+            -0.105
+          ],
+          "max": [
+            0.071,
+            0.091,
+            0.105
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/vodka",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/prov_vodka.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/vodka.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "21c0f78e307b179f948e3e12549b0d8ea831421e2e9967b39b73d74a7722b0eb",
+        "sizeBytes": 13616,
+        "triangles": 304,
+        "bbox": {
+          "min": [
+            -0.0385,
+            0,
+            -0.0385
+          ],
+          "max": [
+            0.0385,
+            0.2925,
+            0.0385
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/intel",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/val_intel.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/intel.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "76adc20cd769c48c9c08d5d92b41b122898ae86b20fa3fbc9fb5c2385515c367",
+        "sizeBytes": 5348,
+        "triangles": 36,
+        "bbox": {
+          "min": [
+            -0.12,
+            0,
+            -0.1625
+          ],
+          "max": [
+            0.12,
+            0.034,
+            0.1625
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/statue",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/val_statue.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/statue.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "c8e9a567f28b094b6dfb6038044cbe8dce08457a55ebe4ba6e70d96c1b317eb2",
+        "sizeBytes": 55788,
+        "triangles": 1516,
+        "bbox": {
+          "min": [
+            -0.08,
+            0,
+            -0.0825
+          ],
+          "max": [
+            0.08,
+            0.284,
+            0.08
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/gpu",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/val_gpu.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/gpu.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "60c011407768b5ecbf193acd843eb804e34fa15c6af3d9fcf65cbd93c1753c21",
+        "sizeBytes": 19812,
+        "triangles": 264,
+        "bbox": {
+          "min": [
+            -0.13,
+            -0.004,
+            -0.028
+          ],
+          "max": [
+            0.13,
+            0.12,
+            0.0215
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/bitcoin",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/val_bitcoin.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/bitcoin.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "898f352a4a1172e657cead25e1ebb4438d3be772d7907ae83969514c3d5eb6ff",
+        "sizeBytes": 70404,
+        "triangles": 1090,
+        "bbox": {
+          "min": [
+            -0.0349,
+            0,
+            -0.0349
+          ],
+          "max": [
+            0.0349,
+            0.009,
+            0.0349
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "key/card",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/key_customs.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/key/card.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "a5eb01d85743f47d25c7b00d87656d863d87baf8551b59eec39372b2bd302485",
+        "sizeBytes": 10612,
+        "triangles": 68,
+        "bbox": {
+          "min": [
+            -0.043,
+            0,
+            -0.027
+          ],
+          "max": [
+            0.043,
+            0.0039,
+            0.027
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "ammo/box",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/ammo_box.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/ammo/box.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "18425dd740e59716c1ce4a3faf03cf758648a65491c9aa8fc615c23d44ef41ff",
+        "sizeBytes": 43072,
+        "triangles": 380,
+        "bbox": {
+          "min": [
+            -0.06,
+            0,
+            -0.035
+          ],
+          "max": [
+            0.06,
+            0.1035,
+            0.0966
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "loot/safe_large",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/safe_large.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/safe_large.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "f6d78bb73c7b620c74bf4221ae080bd635a441d75ea35a17879c0cd05f5f6fbc",
+        "sizeBytes": 42832,
+        "triangles": 480,
+        "bbox": {
+          "min": [
+            -0.483,
+            0,
+            -0.4475
+          ],
+          "max": [
+            0.483,
+            1.15,
+            0.363
+          ]
+        },
+        "colliderHullCount": 7
+      },
+      {
+        "modelKey": "loot/safe_small",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/safe_small.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/safe_small.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "717f4c31bcb5b169790dc0a888e44d5416dff0bfdf370b3b418929c758628767",
+        "sizeBytes": 31628,
+        "triangles": 364,
+        "bbox": {
+          "min": [
+            -0.263,
+            0,
+            -0.2975
+          ],
+          "max": [
+            0.263,
+            0.44,
+            0.213
+          ]
+        },
+        "colliderHullCount": 6
+      },
+      {
+        "modelKey": "loot/quarantine_safe",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/quarantine_safe.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/quarantine_safe.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "5bf1ca4593fee2696b85ba1c7ae5264c28e5f515cd4f85545a96ada608c8134d",
+        "sizeBytes": 56900,
+        "triangles": 636,
+        "bbox": {
+          "min": [
+            -0.543,
+            0,
+            -0.4975
+          ],
+          "max": [
+            0.543,
+            1.3,
+            0.413
+          ]
+        },
+        "colliderHullCount": 10
+      },
+      {
+        "modelKey": "loot/drawer_cabinet",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/drawer_cabinet.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/drawer_cabinet.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "57ce8ccb0a63c88fea50d05e286b0b1acef86fc5a0125fbe41dbff857a493833",
+        "sizeBytes": 31548,
+        "triangles": 360,
+        "bbox": {
+          "min": [
+            -0.3,
+            0,
+            -0.368
+          ],
+          "max": [
+            0.3,
+            1.05,
+            0.23
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/suitcase",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/suitcase.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/suitcase.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "00de7b93255dc8f69c72c891d2a5a955c593dd938ac8b0b722ce5ead42072b7d",
+        "sizeBytes": 25436,
+        "triangles": 204,
+        "bbox": {
+          "min": [
+            -0.314,
+            0,
+            -0.118
+          ],
+          "max": [
+            0.314,
+            0.508,
+            0.104
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/lab_coat",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/lab_coat.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/lab_coat.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "ddd111e9af148f8d7a237a947f95c42eb70dd8e06eef3bd0471bf596ea397ede",
+        "sizeBytes": 71652,
+        "triangles": 614,
+        "bbox": {
+          "min": [
+            -0.31,
+            0,
+            -0.1667
+          ],
+          "max": [
+            0.31,
+            1.668,
+            0.2667
+          ]
+        },
+        "colliderHullCount": 7
+      },
+      {
+        "modelKey": "loot/hiking_pack",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/hiking_pack.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/hiking_pack.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "c1cd66e09266453d2f9cba7a73820c965ad3f940a4fb6fd4a4951d98534a212c",
+        "sizeBytes": 47196,
+        "triangles": 356,
+        "bbox": {
+          "min": [
+            -0.31,
+            0.04,
+            -0.197
+          ],
+          "max": [
+            0.31,
+            0.965,
+            0.205
+          ]
+        },
+        "colliderHullCount": 7
+      },
+      {
+        "modelKey": "loot/med_kit",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/med_kit.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/med_kit.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "9cb82ca12564a2f679d8b9aa05cea361c402797a01e0520e8f231c81067df3f0",
+        "sizeBytes": 27972,
+        "triangles": 244,
+        "bbox": {
+          "min": [
+            -0.2525,
+            0,
+            -0.162
+          ],
+          "max": [
+            0.2525,
+            0.39,
+            0.153
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/pc_case",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/pc_case.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/pc_case.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "482d95326085332bfc4494500ab66d15f6bf77d6c8ddc3f221fb985d440849a7",
+        "sizeBytes": 47540,
+        "triangles": 484,
+        "bbox": {
+          "min": [
+            -0.127,
+            0,
+            -0.278
+          ],
+          "max": [
+            0.141,
+            0.48,
+            0.24
+          ]
+        },
+        "colliderHullCount": 9
+      },
+      {
+        "modelKey": "loot/cash_register",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/cash_register.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/cash_register.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "2c9c73749c3c71457a22bde11658482df67605afdd8437e32547dd64c927b9ce",
+        "sizeBytes": 30516,
+        "triangles": 256,
+        "bbox": {
+          "min": [
+            -0.23,
+            0,
+            -0.206
+          ],
+          "max": [
+            0.23,
+            0.43,
+            0.2
+          ]
+        },
+        "colliderHullCount": 7
+      },
+      {
+        "modelKey": "loot/plank_crate",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/plank_crate.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/plank_crate.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "bcb08068d9db35555f1fe2730eae7efc2433f90b296fe8eb73a9bc82e39e10e7",
+        "sizeBytes": 34912,
+        "triangles": 344,
+        "bbox": {
+          "min": [
+            -0.42,
+            0,
+            -0.425
+          ],
+          "max": [
+            0.42,
+            0.64,
+            0.42
+          ]
+        },
+        "colliderHullCount": 6
+      },
+      {
+        "modelKey": "loot/sea_container_loot",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/sea_container_loot.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/sea_container_loot.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "a74acc72367b63e36246ed2e90b0c5713025cc4d5e50673c1b1f428c3e22be65",
+        "sizeBytes": 71836,
+        "triangles": 708,
+        "bbox": {
+          "min": [
+            -3.03,
+            0,
+            -1.25
+          ],
+          "max": [
+            3.102,
+            2.59,
+            1.25
+          ]
+        },
+        "colliderHullCount": 6
+      },
+      {
+        "modelKey": "loot/customs_lockbox",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/customs_lockbox.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/customs_lockbox.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "636925050d3c06e78d0787b17c338dfa62829d3c52b7feb171c31a92c3aac287",
+        "sizeBytes": 35396,
+        "triangles": 332,
+        "bbox": {
+          "min": [
+            -0.48,
+            0,
+            -0.36
+          ],
+          "max": [
+            0.48,
+            0.68,
+            0.31
+          ]
+        },
+        "colliderHullCount": 9
+      },
+      {
+        "modelKey": "loot/crane_control_box",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/crane_control_box.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/crane_control_box.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "55e40c741618c47f829c795fa71e098258696be9fd484e2a584d72b718291bda",
+        "sizeBytes": 50240,
+        "triangles": 492,
+        "bbox": {
+          "min": [
+            -0.35,
+            0,
+            -0.27
+          ],
+          "max": [
+            0.35,
+            1.26,
+            0.22
+          ]
+        },
+        "colliderHullCount": 8
+      },
+      {
+        "modelKey": "loot/luggage_locker",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/luggage_locker.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/luggage_locker.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "f97b81f86a382aeb68dfb7672ac29e6a21c315280468ff1f05222a53c7dd9f8c",
+        "sizeBytes": 26528,
+        "triangles": 300,
+        "bbox": {
+          "min": [
+            -0.72,
+            0,
+            -0.306
+          ],
+          "max": [
+            0.6,
+            1.62,
+            0.27
+          ]
+        },
+        "colliderHullCount": 4
+      },
+      {
+        "modelKey": "loot/metro_locker",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/metro_locker.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/metro_locker.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "0f22b947df01f25cfab1043ab7110ad919d5b0cfdf60d323e8e30f325ffb35a8",
+        "sizeBytes": 28116,
+        "triangles": 264,
+        "bbox": {
+          "min": [
+            -0.45,
+            0,
+            -0.29
+          ],
+          "max": [
+            0.45,
+            1.84,
+            0.25
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/signal_cabinet",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/signal_cabinet.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/signal_cabinet.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "d21adb3d10a9a271c2cb0ccfdf5a984b375d008f3b405da8186be07951fc826c",
+        "sizeBytes": 36512,
+        "triangles": 376,
+        "bbox": {
+          "min": [
+            -0.47,
+            0,
+            -0.335
+          ],
+          "max": [
+            0.47,
+            1.5,
+            0.29
+          ]
+        },
+        "colliderHullCount": 6
+      },
+      {
+        "modelKey": "loot/ticket_machine",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/ticket_machine.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/ticket_machine.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "302c6caf36e6977b9673d2c6ff8c7ec300bfcaa35b1db4e9190e0495a93cd123",
+        "sizeBytes": 20616,
+        "triangles": 148,
+        "bbox": {
+          "min": [
+            -0.33,
+            0,
+            -0.37
+          ],
+          "max": [
+            0.33,
+            1.68,
+            0.32
+          ]
+        },
+        "colliderHullCount": 6
+      },
+      {
+        "modelKey": "loot/lead_shield_box",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/lead_shield_box.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/lead_shield_box.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "4dd2f59a6ced60bc90efcc2d725f6f3190b59144d6858aa9e96f6535a4e1d235",
+        "sizeBytes": 32552,
+        "triangles": 352,
+        "bbox": {
+          "min": [
+            -0.54,
+            0,
+            -0.418
+          ],
+          "max": [
+            0.54,
+            0.6,
+            0.38
+          ]
+        },
+        "colliderHullCount": 7
+      },
+      {
+        "modelKey": "loot/nuclear_canister",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/nuclear_canister.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/nuclear_canister.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "37f0ed72151ed48c1f73f966c520e70d4c2f4c48a5b6433221e295a556785142",
+        "sizeBytes": 40380,
+        "triangles": 944,
+        "bbox": {
+          "min": [
+            -0.434,
+            0,
+            -0.38
+          ],
+          "max": [
+            0.434,
+            1.245,
+            0.38
+          ]
+        },
+        "colliderHullCount": 6
+      },
+      {
+        "modelKey": "loot/reactor_service_box",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/reactor_service_box.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/reactor_service_box.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "b53864660a87024226bf696dadc27bde670969cbdbd6d37f4a57704bce66b1f1",
+        "sizeBytes": 35516,
+        "triangles": 460,
+        "bbox": {
+          "min": [
+            -0.47,
+            0,
+            -0.338
+          ],
+          "max": [
+            0.47,
+            0.765,
+            0.29
+          ]
+        },
+        "colliderHullCount": 7
+      },
+      {
+        "modelKey": "loot/power_dist_cabinet",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/power_dist_cabinet.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/power_dist_cabinet.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "3628332319480ce242fb1bd38b942472227b352cb5b7fb3940c5ac7f652c9b71",
+        "sizeBytes": 51888,
+        "triangles": 644,
+        "bbox": {
+          "min": [
+            -0.44,
+            0,
+            -0.277
+          ],
+          "max": [
+            0.44,
+            1.72,
+            0.24
+          ]
+        },
+        "colliderHullCount": 7
+      },
+      {
+        "modelKey": "loot/cryo_sample_cabinet",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/cryo_sample_cabinet.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/cryo_sample_cabinet.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "9a8512ea0f57b35355955a94962033961b3bd85ef9bad7722c1ed16b640a2828",
+        "sizeBytes": 28504,
+        "triangles": 232,
+        "bbox": {
+          "min": [
+            -0.36,
+            0,
+            -0.394
+          ],
+          "max": [
+            0.36,
+            1.7,
+            0.33
+          ]
+        },
+        "colliderHullCount": 7
+      },
+      {
+        "modelKey": "loot/cooler_box",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/cooler_box.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/cooler_box.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "76dcbbef3bffbfaf3aa41e001b991b811fcd445aaa46ad4dfac8d9792a9a4a92",
+        "sizeBytes": 33856,
+        "triangles": 232,
+        "bbox": {
+          "min": [
+            -0.45,
+            0,
+            -0.28
+          ],
+          "max": [
+            0.45,
+            0.48,
+            0.26
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/server_rack",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/server_rack.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/server_rack.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "e2ad4cfcaa4c5f4f2468627df7cb67f971d8b2dd2eec7523cd98adc6f454e5ca",
+        "sizeBytes": 87508,
+        "triangles": 892,
+        "bbox": {
+          "min": [
+            -0.33,
+            0,
+            -0.456
+          ],
+          "max": [
+            0.33,
+            2.16,
+            0.42
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/heavy_tool_cabinet",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/heavy_tool_cabinet.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/heavy_tool_cabinet.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "158df733c9efbaf18dae204acddbac21e73cd19267a6bb942c2b872062d00157",
+        "sizeBytes": 58968,
+        "triangles": 676,
+        "bbox": {
+          "min": [
+            -0.48,
+            0,
+            -0.288
+          ],
+          "max": [
+            0.53,
+            0.955,
+            0.25
+          ]
+        },
+        "colliderHullCount": 8
+      },
+      {
+        "modelKey": "loot/machine_tool_box",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/machine_tool_box.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/machine_tool_box.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "7e7c98f5c714cf37a58cfc3732780cd2ea5c5eb03e21e555f7e6a8a3c49c8857",
+        "sizeBytes": 24572,
+        "triangles": 216,
+        "bbox": {
+          "min": [
+            -0.6,
+            0,
+            -0.348
+          ],
+          "max": [
+            0.6,
+            0.67,
+            0.31
+          ]
+        },
+        "colliderHullCount": 6
+      },
+      {
+        "modelKey": "loot/frozen_hiking_pack",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/frozen_hiking_pack.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/frozen_hiking_pack.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "130e86f6251034d4cc58297a0315daeae13b3c33541be9503baae7e80b02871f",
+        "sizeBytes": 58132,
+        "triangles": 412,
+        "bbox": {
+          "min": [
+            -0.28,
+            0.02,
+            -0.2
+          ],
+          "max": [
+            0.28,
+            0.84,
+            0.18
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/victim_belongings",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/victim_belongings.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/victim_belongings.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "33dbee4446693c8cb2bdf9783b9ed48d71d9671bfdb10775984be579ab850a5a",
+        "sizeBytes": 31212,
+        "triangles": 296,
+        "bbox": {
+          "min": [
+            -0.475,
+            0,
+            -0.39
+          ],
+          "max": [
+            0.48,
+            0.32,
+            0.37
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/mona_armory_crate",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/mona_armory_crate.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/mona_armory_crate.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "24ecb94c81ccd90286617e76afc63cce9ceb367ef7297a97e4b4da46fd9b848e",
+        "sizeBytes": 24444,
+        "triangles": 232,
+        "bbox": {
+          "min": [
+            -0.65,
+            0,
+            -0.368
+          ],
+          "max": [
+            0.65,
+            0.53,
+            0.34
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/ammo_locker",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/ammo_locker.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/ammo_locker.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "7906391784e20d0fd6a555567b7dfe021f3ce5597a01726d368f08f4cefdb2fc",
+        "sizeBytes": 25116,
+        "triangles": 200,
+        "bbox": {
+          "min": [
+            -0.42,
+            0,
+            -0.3
+          ],
+          "max": [
+            0.42,
+            1.44,
+            0.23
+          ]
+        },
+        "colliderHullCount": 6
+      },
+      {
+        "modelKey": "loot/oil_sample_can",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/oil_sample_can.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/oil_sample_can.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "28250f1a38841d8decfe9a38e4e373eb4393f5c33a2903d473c6a1b6172d0e9e",
+        "sizeBytes": 22892,
+        "triangles": 428,
+        "bbox": {
+          "min": [
+            -0.46,
+            0,
+            -0.279
+          ],
+          "max": [
+            0.46,
+            0.55,
+            0.27
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "loot/smuggler_stash",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/smuggler_stash.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/loot/smuggler_stash.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "hullyeah-3d@0.4.0 (构建期凸包分解，产物为几何数据)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "9ac8d908faed5dbd6c68eadb16fa605b6b7f30bb8e177de0ef15cbfbf4eb5363",
+        "sizeBytes": 21980,
+        "triangles": 224,
+        "bbox": {
+          "min": [
+            -0.45,
+            0,
+            -0.358
+          ],
+          "max": [
+            0.54,
+            0.5,
+            0.5
+          ]
+        },
+        "colliderHullCount": 5
+      },
+      {
+        "modelKey": "key/old_auth",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/key_old_auth.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/key/old_auth.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "7185ec8be83785a346a916a5667ba9d2d737aba059a241a098bc82af1cb297c5",
+        "sizeBytes": 7192,
+        "triangles": 48,
+        "bbox": {
+          "min": [
+            -0.043,
+            0,
+            -0.027
+          ],
+          "max": [
+            0.043,
+            0.007,
+            0.027
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "key/harbor",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/key_harbor.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/key/harbor.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "d30b71f4e5e58526f386be9e3a5c8a1de77371fc824cc6179bef9cee5762b592",
+        "sizeBytes": 12516,
+        "triangles": 192,
+        "bbox": {
+          "min": [
+            -0.072,
+            0.003,
+            -0.024
+          ],
+          "max": [
+            0.084,
+            0.009,
+            0.024
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "industrial/bearing",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/ind_bearing.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/industrial/bearing.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "79e398c1f23e118a897dc14744962eb1f528fb1bc43d504565d9de449491df12",
+        "sizeBytes": 42132,
+        "triangles": 640,
+        "bbox": {
+          "min": [
+            -0.075,
+            0.01,
+            -0.075
+          ],
+          "max": [
+            0.075,
+            0.044,
+            0.075
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "industrial/coil",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/ind_coil.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/industrial/coil.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "4172a6f90b33fc2c65709bd6e33db0e3a92c784f6bd7cdd4475ca79b181319dc",
+        "sizeBytes": 13248,
+        "triangles": 296,
+        "bbox": {
+          "min": [
+            -0.095,
+            0,
+            -0.095
+          ],
+          "max": [
+            0.095,
+            0.142,
+            0.095
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "fuel/canister",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/item_fuel_can.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/fuel/canister.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "d0065de8edee27e8530fe38235d01caee85b40c6fdc9c77907d72f11e15ed547",
+        "sizeBytes": 20648,
+        "triangles": 200,
+        "bbox": {
+          "min": [
+            -0.15,
+            0,
+            -0.095
+          ],
+          "max": [
+            0.15,
+            0.488,
+            0.09
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "tech/hdd",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/item_hdd.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/tech/hdd.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "9e5d3e9418d9fcfef966974a0fa6d8213d2398e3963469a9a88bfd14c481f175",
+        "sizeBytes": 14480,
+        "triangles": 144,
+        "bbox": {
+          "min": [
+            -0.06,
+            0,
+            -0.08
+          ],
+          "max": [
+            0.06,
+            0.026,
+            0.081
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "tech/board",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/item_pcb.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/tech/board.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "fbabb4453f63b446df622f29d1a0e9661c790aae739c14096e8d43899aed9799",
+        "sizeBytes": 25928,
+        "triangles": 240,
+        "bbox": {
+          "min": [
+            -0.1,
+            0,
+            -0.081
+          ],
+          "max": [
+            0.1,
+            0.034,
+            0.08
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "tech/radio",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/item_radio.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/tech/radio.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "aab2e8094bd0f25fdb96b2f3e9ec2d9a4a2523c3a74084b49d442c4fedd951f1",
+        "sizeBytes": 22620,
+        "triangles": 184,
+        "bbox": {
+          "min": [
+            -0.1,
+            0,
+            -0.076
+          ],
+          "max": [
+            0.1,
+            0.52,
+            0.06
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "bio/vial",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/item_vial.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/bio/vial.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "3a9b2417e3821723666ee25f74097e15b7a395552a7df43b5d782b6228fb0e08",
+        "sizeBytes": 8756,
+        "triangles": 196,
+        "bbox": {
+          "min": [
+            -0.024,
+            0,
+            -0.024
+          ],
+          "max": [
+            0.024,
+            0.136,
+            0.024
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "bio/culture",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/item_culture.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/bio/culture.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "3c1a87693196ba48f23f6b84b9ae01ef582ca8ff6ed59891dc45d5762c0faab1",
+        "sizeBytes": 22044,
+        "triangles": 540,
+        "bbox": {
+          "min": [
+            -0.13,
+            0,
+            -0.13
+          ],
+          "max": [
+            0.13,
+            0.118,
+            0.13
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "valuable/ashcoast_core",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/item_ashcoast_core.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/valuable/ashcoast_core.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "a5048841682ca065e937cb4435088d7aff14546b6d7667d5cc7cd08de7382cad",
+        "sizeBytes": 16408,
+        "triangles": 228,
+        "bbox": {
+          "min": [
+            -0.15,
+            0,
+            -0.15
+          ],
+          "max": [
+            0.15,
+            0.38,
+            0.15
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "smug/box",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/item_smug_box.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/smug/box.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "8a3294be7ddd21ac95f6bb996dd542327cbe05dd25b546e43da418976de80ccc",
+        "sizeBytes": 12376,
+        "triangles": 80,
+        "bbox": {
+          "min": [
+            -0.142,
+            0,
+            -0.097
+          ],
+          "max": [
+            0.142,
+            0.125,
+            0.092
+          ]
+        },
+        "colliderHullCount": 0
+      },
+      {
+        "modelKey": "info/manifest",
+        "kind": "3d-model-glb",
+        "sourceFile": "tools/assets/models/item_manifest.sculta",
+        "sourceAuthor": "Gray Zone 项目内原创文本建模源",
+        "outputFile": "apps/game/public/assets/generated/models/info/manifest.glb",
+        "licenseClassification": "built-with-GPL-toolchain",
+        "licenseNote": "由项目自有的 .sculta 文本源经 Sculta (GPL-3.0-or-later) 构建导出；Hullyeah 仅作离线碰撞凸包计算；GPL WASM 不进客户端运行时。",
+        "toolchain": [
+          "sculta-3d@0.5.1 (GPL-3.0-or-later)",
+          "@gltf-transform/* (MIT)"
+        ],
+        "sha256": "5bc2fcbfd6b5bd94858726106fe411606c76a301fdbf33bfb663afb6dc791553",
+        "sizeBytes": 15780,
+        "triangles": 116,
+        "bbox": {
+          "min": [
+            -0.1,
+            0,
+            -0.14
+          ],
+          "max": [
+            0.1,
+            0.03,
+            0.14
+          ]
+        },
+        "colliderHullCount": 0
+      }
+    ]
+  },
+  "models": {
+    "weapon/m4a1": {
+      "url": "assets/generated/models/weapon/m4a1.glb",
+      "bbox": {
+        "min": [
+          -0.025,
+          -0.1747,
+          -0.615
+        ],
+        "max": [
+          0.025,
+          0.096,
+          0.33
+        ]
+      },
+      "triangles": 1374,
+      "vertices": 1917,
+      "sizeBytes": 108300,
+      "colliderHullCount": 0,
+      "sha256": "8fcb1d2783f78cf9879bb18c6449fad08cd9c2bc5dadc0e6899c35e564c61fb7"
+    },
+    "weapon/ak74": {
+      "url": "assets/generated/models/weapon/ak74.glb",
+      "bbox": {
+        "min": [
+          -0.025,
+          -0.198,
+          -0.511
+        ],
+        "max": [
+          0.025,
+          0.056,
+          0.4
+        ]
+      },
+      "triangles": 400,
+      "vertices": 560,
+      "sizeBytes": 47016,
+      "colliderHullCount": 0,
+      "sha256": "3ad2d588edd5b85aacd69d89847bd2606f5d56da796ba274c63edcd417444c06"
+    },
+    "weapon/mp5": {
+      "url": "assets/generated/models/weapon/mp5.glb",
+      "bbox": {
+        "min": [
+          -0.024,
+          -0.205,
+          -0.355
+        ],
+        "max": [
+          0.024,
+          0.066,
+          0.305
+        ]
+      },
+      "triangles": 872,
+      "vertices": 1000,
+      "sizeBytes": 79308,
+      "colliderHullCount": 0,
+      "sha256": "0c64bf9eb0c1acbc10d12cb022fb0d33c17e4b3f74eba9cc223adcc0174761eb"
+    },
+    "weapon/mosin": {
+      "url": "assets/generated/models/weapon/mosin.glb",
+      "bbox": {
+        "min": [
+          -0.022,
+          -0.1,
+          -0.77
+        ],
+        "max": [
+          0.083,
+          0.11,
+          0.38
+        ]
+      },
+      "triangles": 728,
+      "vertices": 822,
+      "sizeBytes": 43960,
+      "colliderHullCount": 0,
+      "sha256": "183b760399c4243953aaaecdec29f35cf2f733c772aea7998036a9f5ef649b7f"
+    },
+    "weapon/g17": {
+      "url": "assets/generated/models/weapon/g17.glb",
+      "bbox": {
+        "min": [
+          -0.015,
+          -0.098,
+          -0.138
+        ],
+        "max": [
+          0.015,
+          0.0595,
+          0.065
+        ]
+      },
+      "triangles": 214,
+      "vertices": 303,
+      "sizeBytes": 27836,
+      "colliderHullCount": 0,
+      "sha256": "aeee4f8f8f615de0fead35c2ab6a75816a6fe25ea3cf3dbb85e81174b145dae5"
+    },
+    "loot/military_crate": {
+      "url": "assets/generated/models/loot/military_crate.glb",
+      "bbox": {
+        "min": [
+          -0.555,
+          -0.005,
+          -0.325
+        ],
+        "max": [
+          0.555,
+          0.455,
+          0.3175
+        ]
+      },
+      "triangles": 152,
+      "vertices": 216,
+      "sizeBytes": 21276,
+      "colliderHullCount": 5,
+      "sha256": "4889cc6df0f16b7283b4025264ec0ffc5b4f2eea110fb0b197f36a14da0778ee"
+    },
+    "loot/wood_crate": {
+      "url": "assets/generated/models/loot/wood_crate.glb",
+      "bbox": {
+        "min": [
+          -0.4375,
+          -0.005,
+          -0.438
+        ],
+        "max": [
+          0.4375,
+          0.855,
+          0.438
+        ]
+      },
+      "triangles": 108,
+      "vertices": 216,
+      "sizeBytes": 12828,
+      "colliderHullCount": 4,
+      "sha256": "7086235b0032488e69e3f45bde23ba20752b81852d6aa71ce4cb634ba14a5e32"
+    },
+    "loot/weapon_box": {
+      "url": "assets/generated/models/loot/weapon_box.glb",
+      "bbox": {
+        "min": [
+          -0.625,
+          0,
+          -0.226
+        ],
+        "max": [
+          0.625,
+          0.265,
+          0.21
+        ]
+      },
+      "triangles": 200,
+      "vertices": 312,
+      "sizeBytes": 25112,
+      "colliderHullCount": 4,
+      "sha256": "460114d7d8122b72ef3ed1c9980f069d4757fe5192134f9d7b12da4408e527ae"
+    },
+    "loot/duffel": {
+      "url": "assets/generated/models/loot/duffel.glb",
+      "bbox": {
+        "min": [
+          -0.36,
+          0.005,
+          -0.175
+        ],
+        "max": [
+          0.36,
+          0.4224,
+          0.175
+        ]
+      },
+      "triangles": 296,
+      "vertices": 346,
+      "sizeBytes": 34376,
+      "colliderHullCount": 4,
+      "sha256": "3ff8bdbe778d582d2e4d3bd34ee9d85a5781f0fb8de13b163c1a33d5610275a2"
+    },
+    "loot/safe": {
+      "url": "assets/generated/models/loot/safe.glb",
+      "bbox": {
+        "min": [
+          -0.375,
+          0,
+          -0.3825
+        ],
+        "max": [
+          0.375,
+          0.95,
+          0.31
+        ]
+      },
+      "triangles": 328,
+      "vertices": 408,
+      "sizeBytes": 31572,
+      "colliderHullCount": 6,
+      "sha256": "16a018aba1c60f181933a7c9396d920d5b9c15fb25c800243b5b17b1472cbc49"
+    },
+    "loot/med_box": {
+      "url": "assets/generated/models/loot/med_box.glb",
+      "bbox": {
+        "min": [
+          -0.25,
+          0,
+          -0.188
+        ],
+        "max": [
+          0.25,
+          0.34,
+          0.18
+        ]
+      },
+      "triangles": 284,
+      "vertices": 354,
+      "sizeBytes": 26052,
+      "colliderHullCount": 4,
+      "sha256": "2dc181b223bbb69662a0dec8f7fb021ea923f094d9c18fe9784b8989f9de21e4"
+    },
+    "loot/body_bag": {
+      "url": "assets/generated/models/loot/body_bag.glb",
+      "bbox": {
+        "min": [
+          -0.475,
+          0,
+          -0.19
+        ],
+        "max": [
+          0.475,
+          0.2685,
+          0.19
+        ]
+      },
+      "triangles": 180,
+      "vertices": 208,
+      "sizeBytes": 29292,
+      "colliderHullCount": 3,
+      "sha256": "e73e3bdb1b07f33183b55e50516e6256ad5319f6704159815d27ab2e57f1cb33"
+    },
+    "world/container": {
+      "url": "assets/generated/models/world/container.glb",
+      "bbox": {
+        "min": [
+          -3.03,
+          0,
+          -1.24
+        ],
+        "max": [
+          3.053,
+          2.6,
+          1.24
+        ]
+      },
+      "triangles": 652,
+      "vertices": 1272,
+      "sizeBytes": 64436,
+      "colliderHullCount": 6,
+      "sha256": "2f3158a6f3d9864d7f85a4fa7e5fbc89bf0460ea3c411a2f1b1d6eb1b3bb98d1"
+    },
+    "world/jersey_barrier": {
+      "url": "assets/generated/models/world/jersey_barrier.glb",
+      "bbox": {
+        "min": [
+          -1.2,
+          0,
+          -0.32
+        ],
+        "max": [
+          1.2,
+          0.86,
+          0.32
+        ]
+      },
+      "triangles": 64,
+      "vertices": 112,
+      "sizeBytes": 7732,
+      "colliderHullCount": 3,
+      "sha256": "4fcb10086c94fb6515697398b9ce673a59fb5da0179e78593c223fa2c9e656c7"
+    },
+    "world/barrel": {
+      "url": "assets/generated/models/world/barrel.glb",
+      "bbox": {
+        "min": [
+          -0.303,
+          0,
+          -0.303
+        ],
+        "max": [
+          0.303,
+          0.8925,
+          0.303
+        ]
+      },
+      "triangles": 1944,
+      "vertices": 1952,
+      "sizeBytes": 63776,
+      "colliderHullCount": 3,
+      "sha256": "8ff37ab00502d5e70130892d3597156b7c882955c1c0641df0a8ecce1eb35d55"
+    },
+    "world/car_wreck": {
+      "url": "assets/generated/models/world/car_wreck.glb",
+      "bbox": {
+        "min": [
+          -1.0075,
+          0,
+          -2.18
+        ],
+        "max": [
+          1.0075,
+          1.415,
+          2.18
+        ]
+      },
+      "triangles": 628,
+      "vertices": 766,
+      "sizeBytes": 44720,
+      "colliderHullCount": 8,
+      "sha256": "e49fba203cb933789f8995f26f5dcec11c5deba2ab8e8318a4011538652a9221"
+    },
+    "world/sandbag_wall": {
+      "url": "assets/generated/models/world/sandbag_wall.glb",
+      "bbox": {
+        "min": [
+          -1.16,
+          0.0005,
+          -0.16
+        ],
+        "max": [
+          1.16,
+          0.7555,
+          0.16
+        ]
+      },
+      "triangles": 502,
+      "vertices": 349,
+      "sizeBytes": 19596,
+      "colliderHullCount": 1,
+      "sha256": "f09bf78017ca5fb97039ffe37cae4d25f306d066ab006d4df84f14341b51e82f"
+    },
+    "armor/paca": {
+      "url": "assets/generated/models/armor/paca.glb",
+      "bbox": {
+        "min": [
+          -0.235,
+          0.03,
+          -0.08
+        ],
+        "max": [
+          0.235,
+          0.58,
+          0.08
+        ]
+      },
+      "triangles": 232,
+      "vertices": 320,
+      "sizeBytes": 31920,
+      "colliderHullCount": 0,
+      "sha256": "51a1cb0ee1d5349f042b5a6863ab21a82984acbd5ac03365774893e26299bab5"
+    },
+    "armor/6b23": {
+      "url": "assets/generated/models/armor/6b23.glb",
+      "bbox": {
+        "min": [
+          -0.2,
+          0.03,
+          -0.125
+        ],
+        "max": [
+          0.2,
+          0.605,
+          0.09
+        ]
+      },
+      "triangles": 244,
+      "vertices": 344,
+      "sizeBytes": 37444,
+      "colliderHullCount": 0,
+      "sha256": "eb9c4a58ae872f3957f51d7129c3fa3fefe67e78fb1eb6ab803d1d3c799d0078"
+    },
+    "armor/zhuk": {
+      "url": "assets/generated/models/armor/zhuk.glb",
+      "bbox": {
+        "min": [
+          -0.22,
+          0.03,
+          -0.162
+        ],
+        "max": [
+          0.22,
+          0.592,
+          0.162
+        ]
+      },
+      "triangles": 552,
+      "vertices": 640,
+      "sizeBytes": 44764,
+      "colliderHullCount": 0,
+      "sha256": "ae16ddfae8f2858f904580309b89079c273e55c33db922e4b75e5d92e3a59d74"
+    },
+    "helmet/ssh68": {
+      "url": "assets/generated/models/helmet/ssh68.glb",
+      "bbox": {
+        "min": [
+          -0.143,
+          0.071,
+          -0.143
+        ],
+        "max": [
+          0.143,
+          0.215,
+          0.143
+        ]
+      },
+      "triangles": 894,
+      "vertices": 701,
+      "sizeBytes": 24664,
+      "colliderHullCount": 0,
+      "sha256": "6ce8ab8d8f511a1442b0fc1436d42a97a494bc361b3b0be8eda33e6d2bffe9ce"
+    },
+    "helmet/fast": {
+      "url": "assets/generated/models/helmet/fast.glb",
+      "bbox": {
+        "min": [
+          -0.135,
+          0.0825,
+          -0.1575
+        ],
+        "max": [
+          0.135,
+          0.2096,
+          0.1456
+        ]
+      },
+      "triangles": 482,
+      "vertices": 325,
+      "sizeBytes": 15200,
+      "colliderHullCount": 0,
+      "sha256": "f1fa5b29658e2ab8608d28b46039b34aa0421303dbad81f00e155cef1e6a7748"
+    },
+    "backpack/sling": {
+      "url": "assets/generated/models/backpack/sling.glb",
+      "bbox": {
+        "min": [
+          -0.212,
+          0,
+          -0.11
+        ],
+        "max": [
+          0.212,
+          0.31,
+          0.08
+        ]
+      },
+      "triangles": 472,
+      "vertices": 524,
+      "sizeBytes": 38600,
+      "colliderHullCount": 0,
+      "sha256": "96f7d501a22ea0414f16089eea9e2aa86e804ae01b33235dc99edce50d7d4ea7"
+    },
+    "backpack/assault": {
+      "url": "assets/generated/models/backpack/assault.glb",
+      "bbox": {
+        "min": [
+          -0.245,
+          0,
+          -0.18
+        ],
+        "max": [
+          0.245,
+          0.525,
+          0.125
+        ]
+      },
+      "triangles": 364,
+      "vertices": 448,
+      "sizeBytes": 57752,
+      "colliderHullCount": 0,
+      "sha256": "0b9022792ba07883ac4e9d15a9f39bb02423a82c6351d027906e511a5b0a1a12"
+    },
+    "backpack/field": {
+      "url": "assets/generated/models/backpack/field.glb",
+      "bbox": {
+        "min": [
+          -0.305,
+          0,
+          -0.205
+        ],
+        "max": [
+          0.305,
+          0.705,
+          0.155
+        ]
+      },
+      "triangles": 308,
+      "vertices": 376,
+      "sizeBytes": 46292,
+      "colliderHullCount": 0,
+      "sha256": "6102ddba2884209f41cd790072d518b1c4ce0d200edb82061aa8e88e93bde3e3"
+    },
+    "med/bandage": {
+      "url": "assets/generated/models/med/bandage.glb",
+      "bbox": {
+        "min": [
+          -0.0375,
+          -0.001,
+          -0.046
+        ],
+        "max": [
+          0.0375,
+          0.091,
+          0.046
+        ]
+      },
+      "triangles": 152,
+      "vertices": 160,
+      "sizeBytes": 7648,
+      "colliderHullCount": 0,
+      "sha256": "d2459c26f3882b3c63ebcf481191287e43b25c8dd373fa71b53064c62455ec35"
+    },
+    "med/ifak": {
+      "url": "assets/generated/models/med/ifak.glb",
+      "bbox": {
+        "min": [
+          -0.08,
+          0,
+          -0.045
+        ],
+        "max": [
+          0.08,
+          0.2,
+          0.04
+        ]
+      },
+      "triangles": 148,
+      "vertices": 224,
+      "sizeBytes": 21056,
+      "colliderHullCount": 0,
+      "sha256": "d416804a8dfb8cc318e057960c95add80d693c8d0b59eb96728ae32a8bf510e3"
+    },
+    "med/salewa": {
+      "url": "assets/generated/models/med/salewa.glb",
+      "bbox": {
+        "min": [
+          -0.11,
+          0,
+          -0.05
+        ],
+        "max": [
+          0.11,
+          0.26,
+          0.047
+        ]
+      },
+      "triangles": 148,
+      "vertices": 224,
+      "sizeBytes": 20804,
+      "colliderHullCount": 0,
+      "sha256": "6a41e8051b16b7e593323b665d850bd3e716fbf2b29104f8451b24aa0cab2f14"
+    },
+    "med/cms": {
+      "url": "assets/generated/models/med/cms.glb",
+      "bbox": {
+        "min": [
+          -0.122,
+          0,
+          -0.065
+        ],
+        "max": [
+          0.122,
+          0.26,
+          0.052
+        ]
+      },
+      "triangles": 116,
+      "vertices": 160,
+      "sizeBytes": 17464,
+      "colliderHullCount": 0,
+      "sha256": "565b3a752da9dd87a6927b66106d43bda5558b6a633408496418e1da0962bc05"
+    },
+    "med/painkiller": {
+      "url": "assets/generated/models/med/painkiller.glb",
+      "bbox": {
+        "min": [
+          -0.029,
+          0,
+          -0.029
+        ],
+        "max": [
+          0.029,
+          0.1,
+          0.029
+        ]
+      },
+      "triangles": 228,
+      "vertices": 240,
+      "sizeBytes": 9944,
+      "colliderHullCount": 0,
+      "sha256": "b5d4d7be93ee2829b27769b408aa28029a6eb6f18225572cc2a0180ac564a535"
+    },
+    "valuable/usb": {
+      "url": "assets/generated/models/valuable/usb.glb",
+      "bbox": {
+        "min": [
+          -0.0275,
+          0,
+          -0.04
+        ],
+        "max": [
+          0.0275,
+          0.012,
+          0.023
+        ]
+      },
+      "triangles": 56,
+      "vertices": 120,
+      "sizeBytes": 9184,
+      "colliderHullCount": 0,
+      "sha256": "93aa7797b8a32f7ecbce745deb4c6262b361a7fad6b15813302ccfcc8c45b1d7"
+    },
+    "valuable/chain": {
+      "url": "assets/generated/models/valuable/chain.glb",
+      "bbox": {
+        "min": [
+          -0.0475,
+          -0.0044,
+          -0.007
+        ],
+        "max": [
+          0.0475,
+          0.1144,
+          0.0052
+        ]
+      },
+      "triangles": 652,
+      "vertices": 592,
+      "sizeBytes": 20872,
+      "colliderHullCount": 0,
+      "sha256": "94ab12038d68b221cd4b662a6b4f1d3c210dd8173be1bf60d36fd5ce821f857a"
+    },
+    "valuable/watch": {
+      "url": "assets/generated/models/valuable/watch.glb",
+      "bbox": {
+        "min": [
+          -0.042,
+          0.002,
+          -0.0088
+        ],
+        "max": [
+          0.042,
+          0.092,
+          0.0088
+        ]
+      },
+      "triangles": 664,
+      "vertices": 672,
+      "sizeBytes": 24144,
+      "colliderHullCount": 0,
+      "sha256": "69ebe07f59f3f91fc8276fbb3a218279a6141eee745cc4a6736c1e427336d059"
+    },
+    "valuable/tool": {
+      "url": "assets/generated/models/valuable/tool.glb",
+      "bbox": {
+        "min": [
+          -0.13,
+          0,
+          -0.09
+        ],
+        "max": [
+          0.13,
+          0.065,
+          0.117
+        ]
+      },
+      "triangles": 208,
+      "vertices": 268,
+      "sizeBytes": 22076,
+      "colliderHullCount": 0,
+      "sha256": "adfa9e5690c28445ce49f5d32055cb924e4e026025973733720e495148f50f1d"
+    },
+    "valuable/battery": {
+      "url": "assets/generated/models/valuable/battery.glb",
+      "bbox": {
+        "min": [
+          -0.046,
+          -0.001,
+          -0.08
+        ],
+        "max": [
+          0.046,
+          0.14,
+          0.08
+        ]
+      },
+      "triangles": 144,
+      "vertices": 216,
+      "sizeBytes": 16020,
+      "colliderHullCount": 0,
+      "sha256": "b69ef39ec99c2156623ece3af784bacf98bc0026fea0afb95ae929d6cb2cf8fd"
+    },
+    "valuable/filter": {
+      "url": "assets/generated/models/valuable/filter.glb",
+      "bbox": {
+        "min": [
+          -0.116,
+          0,
+          -0.116
+        ],
+        "max": [
+          0.116,
+          0.126,
+          0.116
+        ]
+      },
+      "triangles": 2264,
+      "vertices": 2272,
+      "sizeBytes": 71808,
+      "colliderHullCount": 0,
+      "sha256": "ad179cc100891e6b57daa50901968c1a3d7fd93d67e4c8f1cbdd17a448649bee"
+    },
+    "valuable/mre": {
+      "url": "assets/generated/models/valuable/mre.glb",
+      "bbox": {
+        "min": [
+          -0.071,
+          -0.001,
+          -0.105
+        ],
+        "max": [
+          0.071,
+          0.091,
+          0.105
+        ]
+      },
+      "triangles": 56,
+      "vertices": 120,
+      "sizeBytes": 9260,
+      "colliderHullCount": 0,
+      "sha256": "ed79c9af4a56201e0f5ace6b406b3a5e6013abe39dec813d73b1c8012c1d8c5c"
+    },
+    "valuable/vodka": {
+      "url": "assets/generated/models/valuable/vodka.glb",
+      "bbox": {
+        "min": [
+          -0.0385,
+          0,
+          -0.0385
+        ],
+        "max": [
+          0.0385,
+          0.2925,
+          0.0385
+        ]
+      },
+      "triangles": 304,
+      "vertices": 320,
+      "sizeBytes": 13616,
+      "colliderHullCount": 0,
+      "sha256": "21c0f78e307b179f948e3e12549b0d8ea831421e2e9967b39b73d74a7722b0eb"
+    },
+    "valuable/intel": {
+      "url": "assets/generated/models/valuable/intel.glb",
+      "bbox": {
+        "min": [
+          -0.12,
+          0,
+          -0.1625
+        ],
+        "max": [
+          0.12,
+          0.034,
+          0.1625
+        ]
+      },
+      "triangles": 36,
+      "vertices": 72,
+      "sizeBytes": 5348,
+      "colliderHullCount": 0,
+      "sha256": "76adc20cd769c48c9c08d5d92b41b122898ae86b20fa3fbc9fb5c2385515c367"
+    },
+    "valuable/statue": {
+      "url": "assets/generated/models/valuable/statue.glb",
+      "bbox": {
+        "min": [
+          -0.08,
+          0,
+          -0.0825
+        ],
+        "max": [
+          0.08,
+          0.284,
+          0.08
+        ]
+      },
+      "triangles": 1516,
+      "vertices": 1112,
+      "sizeBytes": 55788,
+      "colliderHullCount": 0,
+      "sha256": "c8e9a567f28b094b6dfb6038044cbe8dce08457a55ebe4ba6e70d96c1b317eb2"
+    },
+    "valuable/gpu": {
+      "url": "assets/generated/models/valuable/gpu.glb",
+      "bbox": {
+        "min": [
+          -0.13,
+          -0.004,
+          -0.028
+        ],
+        "max": [
+          0.13,
+          0.12,
+          0.0215
+        ]
+      },
+      "triangles": 264,
+      "vertices": 360,
+      "sizeBytes": 19812,
+      "colliderHullCount": 0,
+      "sha256": "60c011407768b5ecbf193acd843eb804e34fa15c6af3d9fcf65cbd93c1753c21"
+    },
+    "valuable/bitcoin": {
+      "url": "assets/generated/models/valuable/bitcoin.glb",
+      "bbox": {
+        "min": [
+          -0.0349,
+          0,
+          -0.0349
+        ],
+        "max": [
+          0.0349,
+          0.009,
+          0.0349
+        ]
+      },
+      "triangles": 1090,
+      "vertices": 1133,
+      "sizeBytes": 70404,
+      "colliderHullCount": 0,
+      "sha256": "898f352a4a1172e657cead25e1ebb4438d3be772d7907ae83969514c3d5eb6ff"
+    },
+    "key/card": {
+      "url": "assets/generated/models/key/card.glb",
+      "bbox": {
+        "min": [
+          -0.043,
+          0,
+          -0.027
+        ],
+        "max": [
+          0.043,
+          0.0039,
+          0.027
+        ]
+      },
+      "triangles": 68,
+      "vertices": 144,
+      "sizeBytes": 10612,
+      "colliderHullCount": 0,
+      "sha256": "a5eb01d85743f47d25c7b00d87656d863d87baf8551b59eec39372b2bd302485"
+    },
+    "ammo/box": {
+      "url": "assets/generated/models/ammo/box.glb",
+      "bbox": {
+        "min": [
+          -0.06,
+          0,
+          -0.035
+        ],
+        "max": [
+          0.06,
+          0.1035,
+          0.0966
+        ]
+      },
+      "triangles": 380,
+      "vertices": 660,
+      "sizeBytes": 43072,
+      "colliderHullCount": 0,
+      "sha256": "18425dd740e59716c1ce4a3faf03cf758648a65491c9aa8fc615c23d44ef41ff"
+    },
+    "loot/safe_large": {
+      "url": "assets/generated/models/loot/safe_large.glb",
+      "bbox": {
+        "min": [
+          -0.483,
+          0,
+          -0.4475
+        ],
+        "max": [
+          0.483,
+          1.15,
+          0.363
+        ]
+      },
+      "triangles": 480,
+      "vertices": 748,
+      "sizeBytes": 42832,
+      "colliderHullCount": 7,
+      "sha256": "f6d78bb73c7b620c74bf4221ae080bd635a441d75ea35a17879c0cd05f5f6fbc"
+    },
+    "loot/safe_small": {
+      "url": "assets/generated/models/loot/safe_small.glb",
+      "bbox": {
+        "min": [
+          -0.263,
+          0,
+          -0.2975
+        ],
+        "max": [
+          0.263,
+          0.44,
+          0.213
+        ]
+      },
+      "triangles": 364,
+      "vertices": 496,
+      "sizeBytes": 31628,
+      "colliderHullCount": 6,
+      "sha256": "717f4c31bcb5b169790dc0a888e44d5416dff0bfdf370b3b418929c758628767"
+    },
+    "loot/quarantine_safe": {
+      "url": "assets/generated/models/loot/quarantine_safe.glb",
+      "bbox": {
+        "min": [
+          -0.543,
+          0,
+          -0.4975
+        ],
+        "max": [
+          0.543,
+          1.3,
+          0.413
+        ]
+      },
+      "triangles": 636,
+      "vertices": 1060,
+      "sizeBytes": 56900,
+      "colliderHullCount": 10,
+      "sha256": "5bf1ca4593fee2696b85ba1c7ae5264c28e5f515cd4f85545a96ada608c8134d"
+    },
+    "loot/drawer_cabinet": {
+      "url": "assets/generated/models/loot/drawer_cabinet.glb",
+      "bbox": {
+        "min": [
+          -0.3,
+          0,
+          -0.368
+        ],
+        "max": [
+          0.3,
+          1.05,
+          0.23
+        ]
+      },
+      "triangles": 360,
+      "vertices": 568,
+      "sizeBytes": 31548,
+      "colliderHullCount": 5,
+      "sha256": "57ce8ccb0a63c88fea50d05e286b0b1acef86fc5a0125fbe41dbff857a493833"
+    },
+    "loot/suitcase": {
+      "url": "assets/generated/models/loot/suitcase.glb",
+      "bbox": {
+        "min": [
+          -0.314,
+          0,
+          -0.118
+        ],
+        "max": [
+          0.314,
+          0.508,
+          0.104
+        ]
+      },
+      "triangles": 204,
+      "vertices": 280,
+      "sizeBytes": 25436,
+      "colliderHullCount": 5,
+      "sha256": "00de7b93255dc8f69c72c891d2a5a955c593dd938ac8b0b722ce5ead42072b7d"
+    },
+    "loot/lab_coat": {
+      "url": "assets/generated/models/loot/lab_coat.glb",
+      "bbox": {
+        "min": [
+          -0.31,
+          0,
+          -0.1667
+        ],
+        "max": [
+          0.31,
+          1.668,
+          0.2667
+        ]
+      },
+      "triangles": 614,
+      "vertices": 893,
+      "sizeBytes": 71652,
+      "colliderHullCount": 7,
+      "sha256": "ddd111e9af148f8d7a237a947f95c42eb70dd8e06eef3bd0471bf596ea397ede"
+    },
+    "loot/hiking_pack": {
+      "url": "assets/generated/models/loot/hiking_pack.glb",
+      "bbox": {
+        "min": [
+          -0.31,
+          0.04,
+          -0.197
+        ],
+        "max": [
+          0.31,
+          0.965,
+          0.205
+        ]
+      },
+      "triangles": 356,
+      "vertices": 552,
+      "sizeBytes": 47196,
+      "colliderHullCount": 7,
+      "sha256": "c1cd66e09266453d2f9cba7a73820c965ad3f940a4fb6fd4a4951d98534a212c"
+    },
+    "loot/med_kit": {
+      "url": "assets/generated/models/loot/med_kit.glb",
+      "bbox": {
+        "min": [
+          -0.2525,
+          0,
+          -0.162
+        ],
+        "max": [
+          0.2525,
+          0.39,
+          0.153
+        ]
+      },
+      "triangles": 244,
+      "vertices": 360,
+      "sizeBytes": 27972,
+      "colliderHullCount": 5,
+      "sha256": "9cb82ca12564a2f679d8b9aa05cea361c402797a01e0520e8f231c81067df3f0"
+    },
+    "loot/pc_case": {
+      "url": "assets/generated/models/loot/pc_case.glb",
+      "bbox": {
+        "min": [
+          -0.127,
+          0,
+          -0.278
+        ],
+        "max": [
+          0.141,
+          0.48,
+          0.24
+        ]
+      },
+      "triangles": 484,
+      "vertices": 776,
+      "sizeBytes": 47540,
+      "colliderHullCount": 9,
+      "sha256": "482d95326085332bfc4494500ab66d15f6bf77d6c8ddc3f221fb985d440849a7"
+    },
+    "loot/cash_register": {
+      "url": "assets/generated/models/loot/cash_register.glb",
+      "bbox": {
+        "min": [
+          -0.23,
+          0,
+          -0.206
+        ],
+        "max": [
+          0.23,
+          0.43,
+          0.2
+        ]
+      },
+      "triangles": 256,
+      "vertices": 528,
+      "sizeBytes": 30516,
+      "colliderHullCount": 7,
+      "sha256": "2c9c73749c3c71457a22bde11658482df67605afdd8437e32547dd64c927b9ce"
+    },
+    "loot/plank_crate": {
+      "url": "assets/generated/models/loot/plank_crate.glb",
+      "bbox": {
+        "min": [
+          -0.42,
+          0,
+          -0.425
+        ],
+        "max": [
+          0.42,
+          0.64,
+          0.42
+        ]
+      },
+      "triangles": 344,
+      "vertices": 672,
+      "sizeBytes": 34912,
+      "colliderHullCount": 6,
+      "sha256": "bcb08068d9db35555f1fe2730eae7efc2433f90b296fe8eb73a9bc82e39e10e7"
+    },
+    "loot/sea_container_loot": {
+      "url": "assets/generated/models/loot/sea_container_loot.glb",
+      "bbox": {
+        "min": [
+          -3.03,
+          0,
+          -1.25
+        ],
+        "max": [
+          3.102,
+          2.59,
+          1.25
+        ]
+      },
+      "triangles": 708,
+      "vertices": 1392,
+      "sizeBytes": 71836,
+      "colliderHullCount": 6,
+      "sha256": "a74acc72367b63e36246ed2e90b0c5713025cc4d5e50673c1b1f428c3e22be65"
+    },
+    "loot/customs_lockbox": {
+      "url": "assets/generated/models/loot/customs_lockbox.glb",
+      "bbox": {
+        "min": [
+          -0.48,
+          0,
+          -0.36
+        ],
+        "max": [
+          0.48,
+          0.68,
+          0.31
+        ]
+      },
+      "triangles": 332,
+      "vertices": 640,
+      "sizeBytes": 35396,
+      "colliderHullCount": 9,
+      "sha256": "636925050d3c06e78d0787b17c338dfa62829d3c52b7feb171c31a92c3aac287"
+    },
+    "loot/crane_control_box": {
+      "url": "assets/generated/models/loot/crane_control_box.glb",
+      "bbox": {
+        "min": [
+          -0.35,
+          0,
+          -0.27
+        ],
+        "max": [
+          0.35,
+          1.26,
+          0.22
+        ]
+      },
+      "triangles": 492,
+      "vertices": 728,
+      "sizeBytes": 50240,
+      "colliderHullCount": 8,
+      "sha256": "55e40c741618c47f829c795fa71e098258696be9fd484e2a584d72b718291bda"
+    },
+    "loot/luggage_locker": {
+      "url": "assets/generated/models/loot/luggage_locker.glb",
+      "bbox": {
+        "min": [
+          -0.72,
+          0,
+          -0.306
+        ],
+        "max": [
+          0.6,
+          1.62,
+          0.27
+        ]
+      },
+      "triangles": 300,
+      "vertices": 600,
+      "sizeBytes": 26528,
+      "colliderHullCount": 4,
+      "sha256": "f97b81f86a382aeb68dfb7672ac29e6a21c315280468ff1f05222a53c7dd9f8c"
+    },
+    "loot/metro_locker": {
+      "url": "assets/generated/models/loot/metro_locker.glb",
+      "bbox": {
+        "min": [
+          -0.45,
+          0,
+          -0.29
+        ],
+        "max": [
+          0.45,
+          1.84,
+          0.25
+        ]
+      },
+      "triangles": 264,
+      "vertices": 528,
+      "sizeBytes": 28116,
+      "colliderHullCount": 5,
+      "sha256": "0f22b947df01f25cfab1043ab7110ad919d5b0cfdf60d323e8e30f325ffb35a8"
+    },
+    "loot/signal_cabinet": {
+      "url": "assets/generated/models/loot/signal_cabinet.glb",
+      "bbox": {
+        "min": [
+          -0.47,
+          0,
+          -0.335
+        ],
+        "max": [
+          0.47,
+          1.5,
+          0.29
+        ]
+      },
+      "triangles": 376,
+      "vertices": 552,
+      "sizeBytes": 36512,
+      "colliderHullCount": 6,
+      "sha256": "d21adb3d10a9a271c2cb0ccfdf5a984b375d008f3b405da8186be07951fc826c"
+    },
+    "loot/ticket_machine": {
+      "url": "assets/generated/models/loot/ticket_machine.glb",
+      "bbox": {
+        "min": [
+          -0.33,
+          0,
+          -0.37
+        ],
+        "max": [
+          0.33,
+          1.68,
+          0.32
+        ]
+      },
+      "triangles": 148,
+      "vertices": 312,
+      "sizeBytes": 20616,
+      "colliderHullCount": 6,
+      "sha256": "302c6caf36e6977b9673d2c6ff8c7ec300bfcaa35b1db4e9190e0495a93cd123"
+    },
+    "loot/lead_shield_box": {
+      "url": "assets/generated/models/loot/lead_shield_box.glb",
+      "bbox": {
+        "min": [
+          -0.54,
+          0,
+          -0.418
+        ],
+        "max": [
+          0.54,
+          0.6,
+          0.38
+        ]
+      },
+      "triangles": 352,
+      "vertices": 600,
+      "sizeBytes": 32552,
+      "colliderHullCount": 7,
+      "sha256": "4dd2f59a6ced60bc90efcc2d725f6f3190b59144d6858aa9e96f6535a4e1d235"
+    },
+    "loot/nuclear_canister": {
+      "url": "assets/generated/models/loot/nuclear_canister.glb",
+      "bbox": {
+        "min": [
+          -0.434,
+          0,
+          -0.38
+        ],
+        "max": [
+          0.434,
+          1.245,
+          0.38
+        ]
+      },
+      "triangles": 944,
+      "vertices": 1028,
+      "sizeBytes": 40380,
+      "colliderHullCount": 6,
+      "sha256": "37f0ed72151ed48c1f73f966c520e70d4c2f4c48a5b6433221e295a556785142"
+    },
+    "loot/reactor_service_box": {
+      "url": "assets/generated/models/loot/reactor_service_box.glb",
+      "bbox": {
+        "min": [
+          -0.47,
+          0,
+          -0.338
+        ],
+        "max": [
+          0.47,
+          0.765,
+          0.29
+        ]
+      },
+      "triangles": 460,
+      "vertices": 624,
+      "sizeBytes": 35516,
+      "colliderHullCount": 7,
+      "sha256": "b53864660a87024226bf696dadc27bde670969cbdbd6d37f4a57704bce66b1f1"
+    },
+    "loot/power_dist_cabinet": {
+      "url": "assets/generated/models/loot/power_dist_cabinet.glb",
+      "bbox": {
+        "min": [
+          -0.44,
+          0,
+          -0.277
+        ],
+        "max": [
+          0.44,
+          1.72,
+          0.24
+        ]
+      },
+      "triangles": 644,
+      "vertices": 964,
+      "sizeBytes": 51888,
+      "colliderHullCount": 7,
+      "sha256": "3628332319480ce242fb1bd38b942472227b352cb5b7fb3940c5ac7f652c9b71"
+    },
+    "loot/cryo_sample_cabinet": {
+      "url": "assets/generated/models/loot/cryo_sample_cabinet.glb",
+      "bbox": {
+        "min": [
+          -0.36,
+          0,
+          -0.394
+        ],
+        "max": [
+          0.36,
+          1.7,
+          0.33
+        ]
+      },
+      "triangles": 232,
+      "vertices": 448,
+      "sizeBytes": 28504,
+      "colliderHullCount": 7,
+      "sha256": "9a8512ea0f57b35355955a94962033961b3bd85ef9bad7722c1ed16b640a2828"
+    },
+    "loot/cooler_box": {
+      "url": "assets/generated/models/loot/cooler_box.glb",
+      "bbox": {
+        "min": [
+          -0.45,
+          0,
+          -0.28
+        ],
+        "max": [
+          0.45,
+          0.48,
+          0.26
+        ]
+      },
+      "triangles": 232,
+      "vertices": 304,
+      "sizeBytes": 33856,
+      "colliderHullCount": 5,
+      "sha256": "76dcbbef3bffbfaf3aa41e001b991b811fcd445aaa46ad4dfac8d9792a9a4a92"
+    },
+    "loot/server_rack": {
+      "url": "assets/generated/models/loot/server_rack.glb",
+      "bbox": {
+        "min": [
+          -0.33,
+          0,
+          -0.456
+        ],
+        "max": [
+          0.33,
+          2.16,
+          0.42
+        ]
+      },
+      "triangles": 892,
+      "vertices": 1776,
+      "sizeBytes": 87508,
+      "colliderHullCount": 5,
+      "sha256": "e2ad4cfcaa4c5f4f2468627df7cb67f971d8b2dd2eec7523cd98adc6f454e5ca"
+    },
+    "loot/heavy_tool_cabinet": {
+      "url": "assets/generated/models/loot/heavy_tool_cabinet.glb",
+      "bbox": {
+        "min": [
+          -0.48,
+          0,
+          -0.288
+        ],
+        "max": [
+          0.53,
+          0.955,
+          0.25
+        ]
+      },
+      "triangles": 676,
+      "vertices": 1056,
+      "sizeBytes": 58968,
+      "colliderHullCount": 8,
+      "sha256": "158df733c9efbaf18dae204acddbac21e73cd19267a6bb942c2b872062d00157"
+    },
+    "loot/machine_tool_box": {
+      "url": "assets/generated/models/loot/machine_tool_box.glb",
+      "bbox": {
+        "min": [
+          -0.6,
+          0,
+          -0.348
+        ],
+        "max": [
+          0.6,
+          0.67,
+          0.31
+        ]
+      },
+      "triangles": 216,
+      "vertices": 400,
+      "sizeBytes": 24572,
+      "colliderHullCount": 6,
+      "sha256": "7e7c98f5c714cf37a58cfc3732780cd2ea5c5eb03e21e555f7e6a8a3c49c8857"
+    },
+    "loot/frozen_hiking_pack": {
+      "url": "assets/generated/models/loot/frozen_hiking_pack.glb",
+      "bbox": {
+        "min": [
+          -0.28,
+          0.02,
+          -0.2
+        ],
+        "max": [
+          0.28,
+          0.84,
+          0.18
+        ]
+      },
+      "triangles": 412,
+      "vertices": 608,
+      "sizeBytes": 58132,
+      "colliderHullCount": 5,
+      "sha256": "130e86f6251034d4cc58297a0315daeae13b3c33541be9503baae7e80b02871f"
+    },
+    "loot/victim_belongings": {
+      "url": "assets/generated/models/loot/victim_belongings.glb",
+      "bbox": {
+        "min": [
+          -0.475,
+          0,
+          -0.39
+        ],
+        "max": [
+          0.48,
+          0.32,
+          0.37
+        ]
+      },
+      "triangles": 296,
+      "vertices": 416,
+      "sizeBytes": 31212,
+      "colliderHullCount": 5,
+      "sha256": "33dbee4446693c8cb2bdf9783b9ed48d71d9671bfdb10775984be579ab850a5a"
+    },
+    "loot/mona_armory_crate": {
+      "url": "assets/generated/models/loot/mona_armory_crate.glb",
+      "bbox": {
+        "min": [
+          -0.65,
+          0,
+          -0.368
+        ],
+        "max": [
+          0.65,
+          0.53,
+          0.34
+        ]
+      },
+      "triangles": 232,
+      "vertices": 392,
+      "sizeBytes": 24444,
+      "colliderHullCount": 5,
+      "sha256": "24ecb94c81ccd90286617e76afc63cce9ceb367ef7297a97e4b4da46fd9b848e"
+    },
+    "loot/ammo_locker": {
+      "url": "assets/generated/models/loot/ammo_locker.glb",
+      "bbox": {
+        "min": [
+          -0.42,
+          0,
+          -0.3
+        ],
+        "max": [
+          0.42,
+          1.44,
+          0.23
+        ]
+      },
+      "triangles": 200,
+      "vertices": 408,
+      "sizeBytes": 25116,
+      "colliderHullCount": 6,
+      "sha256": "7906391784e20d0fd6a555567b7dfe021f3ce5597a01726d368f08f4cefdb2fc"
+    },
+    "loot/oil_sample_can": {
+      "url": "assets/generated/models/loot/oil_sample_can.glb",
+      "bbox": {
+        "min": [
+          -0.46,
+          0,
+          -0.279
+        ],
+        "max": [
+          0.46,
+          0.55,
+          0.27
+        ]
+      },
+      "triangles": 428,
+      "vertices": 492,
+      "sizeBytes": 22892,
+      "colliderHullCount": 5,
+      "sha256": "28250f1a38841d8decfe9a38e4e373eb4393f5c33a2903d473c6a1b6172d0e9e"
+    },
+    "loot/smuggler_stash": {
+      "url": "assets/generated/models/loot/smuggler_stash.glb",
+      "bbox": {
+        "min": [
+          -0.45,
+          0,
+          -0.358
+        ],
+        "max": [
+          0.54,
+          0.5,
+          0.5
+        ]
+      },
+      "triangles": 224,
+      "vertices": 354,
+      "sizeBytes": 21980,
+      "colliderHullCount": 5,
+      "sha256": "9ac8d908faed5dbd6c68eadb16fa605b6b7f30bb8e177de0ef15cbfbf4eb5363"
+    },
+    "key/old_auth": {
+      "url": "assets/generated/models/key/old_auth.glb",
+      "bbox": {
+        "min": [
+          -0.043,
+          0,
+          -0.027
+        ],
+        "max": [
+          0.043,
+          0.007,
+          0.027
+        ]
+      },
+      "triangles": 48,
+      "vertices": 96,
+      "sizeBytes": 7192,
+      "colliderHullCount": 0,
+      "sha256": "7185ec8be83785a346a916a5667ba9d2d737aba059a241a098bc82af1cb297c5"
+    },
+    "key/harbor": {
+      "url": "assets/generated/models/key/harbor.glb",
+      "bbox": {
+        "min": [
+          -0.072,
+          0.003,
+          -0.024
+        ],
+        "max": [
+          0.084,
+          0.009,
+          0.024
+        ]
+      },
+      "triangles": 192,
+      "vertices": 240,
+      "sizeBytes": 12516,
+      "colliderHullCount": 0,
+      "sha256": "d30b71f4e5e58526f386be9e3a5c8a1de77371fc824cc6179bef9cee5762b592"
+    },
+    "industrial/bearing": {
+      "url": "assets/generated/models/industrial/bearing.glb",
+      "bbox": {
+        "min": [
+          -0.075,
+          0.01,
+          -0.075
+        ],
+        "max": [
+          0.075,
+          0.044,
+          0.075
+        ]
+      },
+      "triangles": 640,
+      "vertices": 832,
+      "sizeBytes": 42132,
+      "colliderHullCount": 0,
+      "sha256": "79e398c1f23e118a897dc14744962eb1f528fb1bc43d504565d9de449491df12"
+    },
+    "industrial/coil": {
+      "url": "assets/generated/models/industrial/coil.glb",
+      "bbox": {
+        "min": [
+          -0.095,
+          0,
+          -0.095
+        ],
+        "max": [
+          0.095,
+          0.142,
+          0.095
+        ]
+      },
+      "triangles": 296,
+      "vertices": 312,
+      "sizeBytes": 13248,
+      "colliderHullCount": 0,
+      "sha256": "4172a6f90b33fc2c65709bd6e33db0e3a92c784f6bd7cdd4475ca79b181319dc"
+    },
+    "fuel/canister": {
+      "url": "assets/generated/models/fuel/canister.glb",
+      "bbox": {
+        "min": [
+          -0.15,
+          0,
+          -0.095
+        ],
+        "max": [
+          0.15,
+          0.488,
+          0.09
+        ]
+      },
+      "triangles": 200,
+      "vertices": 280,
+      "sizeBytes": 20648,
+      "colliderHullCount": 0,
+      "sha256": "d0065de8edee27e8530fe38235d01caee85b40c6fdc9c77907d72f11e15ed547"
+    },
+    "tech/hdd": {
+      "url": "assets/generated/models/tech/hdd.glb",
+      "bbox": {
+        "min": [
+          -0.06,
+          0,
+          -0.08
+        ],
+        "max": [
+          0.06,
+          0.026,
+          0.081
+        ]
+      },
+      "triangles": 144,
+      "vertices": 224,
+      "sizeBytes": 14480,
+      "colliderHullCount": 0,
+      "sha256": "9e5d3e9418d9fcfef966974a0fa6d8213d2398e3963469a9a88bfd14c481f175"
+    },
+    "tech/board": {
+      "url": "assets/generated/models/tech/board.glb",
+      "bbox": {
+        "min": [
+          -0.1,
+          0,
+          -0.081
+        ],
+        "max": [
+          0.1,
+          0.034,
+          0.08
+        ]
+      },
+      "triangles": 240,
+      "vertices": 456,
+      "sizeBytes": 25928,
+      "colliderHullCount": 0,
+      "sha256": "fbabb4453f63b446df622f29d1a0e9661c790aae739c14096e8d43899aed9799"
+    },
+    "tech/radio": {
+      "url": "assets/generated/models/tech/radio.glb",
+      "bbox": {
+        "min": [
+          -0.1,
+          0,
+          -0.076
+        ],
+        "max": [
+          0.1,
+          0.52,
+          0.06
+        ]
+      },
+      "triangles": 184,
+      "vertices": 288,
+      "sizeBytes": 22620,
+      "colliderHullCount": 0,
+      "sha256": "aab2e8094bd0f25fdb96b2f3e9ec2d9a4a2523c3a74084b49d442c4fedd951f1"
+    },
+    "bio/vial": {
+      "url": "assets/generated/models/bio/vial.glb",
+      "bbox": {
+        "min": [
+          -0.024,
+          0,
+          -0.024
+        ],
+        "max": [
+          0.024,
+          0.136,
+          0.024
+        ]
+      },
+      "triangles": 196,
+      "vertices": 208,
+      "sizeBytes": 8756,
+      "colliderHullCount": 0,
+      "sha256": "3a9b2417e3821723666ee25f74097e15b7a395552a7df43b5d782b6228fb0e08"
+    },
+    "bio/culture": {
+      "url": "assets/generated/models/bio/culture.glb",
+      "bbox": {
+        "min": [
+          -0.13,
+          0,
+          -0.13
+        ],
+        "max": [
+          0.13,
+          0.118,
+          0.13
+        ]
+      },
+      "triangles": 540,
+      "vertices": 576,
+      "sizeBytes": 22044,
+      "colliderHullCount": 0,
+      "sha256": "3c1a87693196ba48f23f6b84b9ae01ef582ca8ff6ed59891dc45d5762c0faab1"
+    },
+    "valuable/ashcoast_core": {
+      "url": "assets/generated/models/valuable/ashcoast_core.glb",
+      "bbox": {
+        "min": [
+          -0.15,
+          0,
+          -0.15
+        ],
+        "max": [
+          0.15,
+          0.38,
+          0.15
+        ]
+      },
+      "triangles": 228,
+      "vertices": 336,
+      "sizeBytes": 16408,
+      "colliderHullCount": 0,
+      "sha256": "a5048841682ca065e937cb4435088d7aff14546b6d7667d5cc7cd08de7382cad"
+    },
+    "smug/box": {
+      "url": "assets/generated/models/smug/box.glb",
+      "bbox": {
+        "min": [
+          -0.142,
+          0,
+          -0.097
+        ],
+        "max": [
+          0.142,
+          0.125,
+          0.092
+        ]
+      },
+      "triangles": 80,
+      "vertices": 168,
+      "sizeBytes": 12376,
+      "colliderHullCount": 0,
+      "sha256": "8a3294be7ddd21ac95f6bb996dd542327cbe05dd25b546e43da418976de80ccc"
+    },
+    "info/manifest": {
+      "url": "assets/generated/models/info/manifest.glb",
+      "bbox": {
+        "min": [
+          -0.1,
+          0,
+          -0.14
+        ],
+        "max": [
+          0.1,
+          0.03,
+          0.14
+        ]
+      },
+      "triangles": 116,
+      "vertices": 240,
+      "sizeBytes": 15780,
+      "colliderHullCount": 0,
+      "sha256": "5bc2fcbfd6b5bd94858726106fe411606c76a301fdbf33bfb663afb6dc791553"
+    }
+  }
+}
