@@ -566,7 +566,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 .stash-screen .spanel {
-  position: relative; width: min(1160px, 98vw); height: 100%; max-height: 960px;
+  position: relative; width: min(1360px, 99vw); height: 100%; max-height: 960px;
   display: flex; flex-direction: column;
   background: #1D1D21; border: 1px solid #474F52; overflow: hidden;
 }
@@ -593,20 +593,24 @@
   width: 28px; height: 28px; display: grid; place-items: center; padding: 0; touch-action: manipulation;
 }
 
-.stash-screen .s-body { flex: 1 1 auto; display: flex; flex-direction: row; gap: 4px; padding: 4px; min-height: 0; min-width: 0; overflow: hidden; }
-.stash-screen .col-equipment {
-  flex: 0 0 210px; display: flex; flex-direction: column; gap: 6px; padding: 7px;
+.stash-screen .s-body { flex: 1 1 auto; display: flex; flex-direction: row; gap: 6px; padding: 4px; min-height: 0; min-width: 0; overflow: hidden; }
+/* 合并侧栏：装备槽 + 背包/口袋/安全箱全部放进同一条窄侧栏纵向排列 */
+.stash-screen .col-sidebar {
+  flex: 0 1 330px; min-width: 250px; max-width: 38%; display: flex; flex-direction: column; gap: 8px; padding: 7px;
   border: 1px solid var(--border); background: rgba(0, 0, 0, 0.2); min-height: 0; overflow-y: auto; touch-action: pan-y;
 }
-.stash-screen .col-equipment .slot { width: 190px !important; }
+.stash-screen .side-equip { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+.stash-screen .equip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; align-items: stretch; }
+.stash-screen .col-sidebar .slot { width: 100% !important; height: 78px !important; }
 .stash-screen .equip-subhead { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); letter-spacing: 0.12em; padding: 2px 2px 2px; }
 
-.stash-screen .col-containers {
-  flex: 1 1 0; width: auto; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start; gap: 6px; overflow-y: auto; min-height: 0; touch-action: pan-y;
-}
+/* 容器卡全部按竖向一列依次排列 */
+.stash-screen .side-containers { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 0; }
+.stash-screen .side-containers .cblock { width: 100%; }
+
+/* 仓库主区至少占 3/5 宽度 */
 .stash-screen .col-stash {
-  flex: 0 0 276px; width: 276px; min-width: 276px; display: flex; flex-direction: column;
+  flex: 1 1 62%; min-width: 60%; width: auto; display: flex; flex-direction: column;
   border: 1px solid var(--border); background: rgba(0, 0, 0, 0.2); min-height: 0; overflow: hidden;
 }
 .stash-screen .stash-head {
@@ -732,11 +736,12 @@
   .stash-screen .sp-head { min-height: 26px; padding: 2px 8px; }
   .stash-screen .head-hint { display: none; }
   .stash-screen .s-body { gap: 3px; padding: 3px; }
-  .stash-screen .col-equipment { flex: 0 0 94px; padding: 3px; gap: 3px; }
-  .stash-screen .col-equipment .slot { width: 82px !important; height: 56px !important; }
-  .stash-screen .col-equipment .grid-view { transform: scale(0.8); }
-  .stash-screen .col-containers { display: flex; flex-direction: column; flex: 1 1 auto; width: auto; min-width: 170px; gap: 3px; }
-  .stash-screen .col-stash { flex: 0 0 226px; width: 226px; min-width: 226px; }
+  .stash-screen .col-sidebar { flex: 0 1 32%; min-width: 210px; max-width: 38%; padding: 3px; gap: 4px; }
+  .stash-screen .side-equip { gap: 2px; }
+  .stash-screen .equip-grid { gap: 3px; }
+  .stash-screen .col-sidebar .slot { width: 100% !important; height: 52px !important; }
+  .stash-screen .side-containers { gap: 3px; }
+  .stash-screen .col-stash { flex: 1 1 68%; min-width: 60%; width: auto; }
   .stash-screen .stab { min-width: 30px; padding: 2px 5px; font-size: 10px; min-height: 22px; }
   .stash-screen .cb-head { min-height: 16px; padding: 1px 4px; }
   .stash-screen .cb-title, .stash-screen .cb-count { font-size: 9px; }
@@ -758,6 +763,8 @@
 @media (max-width: 640px) and (min-height: 521px) {
   .lobby .middle { display: flex; flex-direction: column; overflow-y: auto; }
   .lobby .center-panel { order: -1; flex: 0 0 auto; overflow: visible; }
+  .stash-screen .col-sidebar { min-width: 140px; flex-basis: 38%; }
+  .stash-screen .col-sidebar .slot { height: 60px !important; }
 }
 
 /* ── 大厅设置/操作说明弹窗（沿用 2D 暗色战术面板） ───────── */

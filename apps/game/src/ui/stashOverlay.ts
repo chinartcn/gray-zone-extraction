@@ -1,8 +1,7 @@
 /**
  * 仓库全屏面板：布局与交互移植自 2D 版 StashPanel.svelte。
- * - 左栏：5 个装备槽（EquipmentSlot 样式，可拖拽/点按/双击卸下，加宽侧栏比例）
- * - 中栏：背包、口袋、安全箱容器卡（完整 GridContainer 网格，可互拖、整理、拆分）
- * - 右栏：10×24 仓库大网格（拖动吸附、R 旋转、合并堆叠、整理、多选出售、分类筛选、搜索）
+ * - 左侧合并侧栏（窄栏纵向排列）：装备槽双列网格 + 背包、口袋、安全箱容器卡依次竖排
+ * - 右侧仓库主区（占宽度至少 3/5）：10×24 仓库大网格（拖动吸附、R 旋转、合并堆叠、整理、多选出售、分类筛选、搜索）
  * - 点按物品弹出 2D ItemActionPanel（可拖标题栏），「拆分」弹出 2D ItemSplitDialog。
  */
 import { type EquipSlot, type GridItem } from '@gray-zone/inventory'
@@ -150,15 +149,15 @@ export class StashOverlay {
     const eqCol = this.root.querySelector('[data-region="equip"]')
     if (eqCol) {
       eqCol.querySelectorAll('.slot').forEach((el) => el.remove())
-      const slotsHtml = EQUIP_SLOTS.map(({ slot, label }) => equipmentSlotHtml(slot, lo[slot], label, compact ? 78 : 188, compact ? 58 : 116)).join('')
+      const slotsHtml = EQUIP_SLOTS.map(({ slot, label }) => equipmentSlotHtml(slot, lo[slot], label, compact ? 110 : 150, compact ? 52 : 78)).join('')
       eqCol.insertAdjacentHTML('beforeend', slotsHtml)
     }
 
     const contCol = this.root.querySelector('[data-region="containers"]') as HTMLElement | null
     if (contCol) {
       contCol.innerHTML = [
-        containerCardHtml({ label: '口袋', containerId: 'pockets', grid: lo.pockets, cellSize: cellCarry }),
         containerCardHtml({ label: '背包', containerId: 'bag', itemId: lo.backpack?.itemId ?? null, grid: lo.bag, cellSize: cellCarry }),
+        containerCardHtml({ label: '口袋', containerId: 'pockets', grid: lo.pockets, cellSize: cellCarry }),
         containerCardHtml({ label: '安全箱', containerId: 'secure', fixedColor: '#FFC107', fixedGlyph: '🔒', grid: lo.secure, cellSize: cellCarry }),
       ].join('')
       // 给容器卡内的网格补上「整理」小按钮（2D GridContainer arrangeable）
@@ -175,7 +174,7 @@ export class StashOverlay {
 
     const stashBody = this.root.querySelector('[data-region="stash-body"]') as HTMLElement | null
     if (stashBody) {
-      // 仓库格子缩小（不再铺满右栏），把横向空间让给左侧装备/容器侧栏
+      // 仓库主区加宽到 ≥3/5，格子保持紧凑尺寸以便一屏看更多行
       const cell = compact ? 20 : 24
       const dimmed = new Set<string>()
       for (const it of p.stash.items) {
@@ -235,10 +234,13 @@ export class StashOverlay {
         </div>
       </header>
       <div class="s-body">
-        <aside class="col-equipment" data-region="equip">
-          <div class="equip-subhead">装备槽</div>
+        <aside class="col-sidebar" data-region="sidebar">
+          <section class="side-equip">
+            <div class="equip-subhead">装备槽</div>
+            <div class="equip-grid" data-region="equip"></div>
+          </section>
+          <div class="side-containers" data-region="containers"></div>
         </aside>
-        <main class="col-containers" data-region="containers"></main>
         <aside class="col-stash">
           <div class="stash-head">
             <span class="sh-title">仓库</span>
