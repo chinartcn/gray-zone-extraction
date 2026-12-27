@@ -33,23 +33,34 @@ def main():
         page.screenshot(path=f"{SHOTS}/01-hideout.png")
         print("hideout screenshot ok", flush=True)
 
-        # 商人购买测试：买一盒 5.45 弹
+        # 商人购买测试：主页干净布局 → 打开交易行 → 买一盒 5.45 弹 → 关闭
         money_before = page.evaluate("window.__GRAY_ZONE__.getProfile().money")
+        page.click('[data-testid="open-trader-btn"]')
+        page.wait_for_selector('[data-testid="trader-panel"]', state="visible", timeout=5000)
         page.click('[data-buy="ammo_545_bp"]')
         page.wait_for_timeout(200)
         money_after_buy = page.evaluate("window.__GRAY_ZONE__.getProfile().money")
         print(f"buy test money {money_before} -> {money_after_buy}", flush=True)
         assert money_after_buy < money_before, "商人购买扣款失败"
+        page.screenshot(path=f"{SHOTS}/01b-trader.png")
+        page.click('[data-testid="close-trader-btn"]')
+        page.wait_for_selector('[data-testid="trader-screen"]', state="hidden", timeout=5000)
 
-        # 红卡放入安全箱
+        # 打开独立仓库面板
+        page.click('[data-testid="open-stash-btn"]')
+        page.wait_for_selector('[data-testid="stash-panel"]', state="visible", timeout=5000)
+        page.wait_for_timeout(200)
+        page.screenshot(path=f"{SHOTS}/01c-stash.png")
+
+        # 红卡放入安全箱（2D 交互：单击稍候弹操作面板，或右键立即弹出）
         key_uid = page.evaluate("""() => {
             const p = window.__GRAY_ZONE__.getProfile();
             return p.stash.items.find(i => i.itemId === 'key_customs')?.uid ?? null;
         }""")
         page.click(f'.g-item[data-uid="{key_uid}"]')
-        page.wait_for_timeout(100)
+        page.wait_for_selector('[data-testid="item-action-panel"]', state="visible", timeout=5000)
         page.click('[data-act="to-secure"]')
-        page.wait_for_timeout(150)
+        page.wait_for_selector('[data-testid="item-action-panel"]', state="hidden", timeout=5000)
         secure_items = page.evaluate("window.__GRAY_ZONE__.getProfile().loadout.secure.items.map(i => i.itemId)")
         assert "key_customs" in secure_items
 
@@ -57,9 +68,12 @@ def main():
         ak_uid = page.evaluate("window.__GRAY_ZONE__.getProfile().stash.items.find(i => i.itemId === 'wpn_ak74')?.uid")
         if ak_uid:
             page.click(f'.g-item[data-uid="{ak_uid}"]')
-            page.wait_for_timeout(100)
+            page.wait_for_selector('[data-testid="item-action-panel"]', state="visible", timeout=5000)
             page.click('[data-act="equip-stash"]')
-            page.wait_for_timeout(150)
+            page.wait_for_selector('[data-testid="item-action-panel"]', state="hidden", timeout=5000)
+
+        page.click('[data-act="close-stash"]')
+        page.wait_for_selector('[data-testid="stash-screen"]', state="hidden", timeout=5000)
         eq_ids = page.evaluate("({p: window.__GRAY_ZONE__.getProfile().loadout.primary?.itemId, s: window.__GRAY_ZONE__.getProfile().loadout.secondary?.itemId})")
         print("equipped weapons:", eq_ids, flush=True)
 

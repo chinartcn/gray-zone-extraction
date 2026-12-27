@@ -6,8 +6,8 @@ import { getContainerDisplayName } from '@gray-zone/raid'
 import { drawMapCanvas } from '../world/mapCanvas'
 import type { MapDefinition } from '../world/mapLayout'
 import { equipCarriedItem, findCarriedGridOf, moveBetweenCarryGrids, unequipSlot, type CarryGridKey } from '../engine/loadoutOps'
-import { esc, iconFor, loadoutSummary, renderGridHtml, tooltipHtml } from './format'
-import { buttonHtml, emptyStateHtml, itemCardHtml, modalHtml } from './components'
+import { containerValue, esc, iconFor, loadoutSummary, renderGridHtml, tooltipHtml } from './format'
+import { buttonHtml, emptyStateHtml, gridZoneHtml, itemCardHtml, modalHtml } from './components'
 
 export interface ModalHost {
   getState: () => RaidState | null
@@ -153,32 +153,37 @@ export class ModalManager {
       const c = st.containers.find((x) => x.sourceId === (this.mode as { sourceId: string }).sourceId)
       if (!c) return ''
       const sum = loadoutSummary(lo)
-      const carryHtml = (['bag', 'pockets', 'secure'] as const)
-        .map((k) => {
-          const title = k === 'bag' ? `背包内格 (${lo.bag.width}×${lo.bag.height})` : k === 'pockets' ? '口袋' : '安全箱 (死亡保留)'
-          if (k === 'bag' && lo.bag.width === 0) return `<div class="m-col"><h5>${title}</h5>${emptyStateHtml('未装备背包')}</div>`
-          return `<div class="m-col"><h5>${title}<span>点击物品放入容器</span></h5>${renderGridHtml(lo[k], k, 34)}</div>`
-        })
-        .join('')
+      const bagZone = lo.bag.width === 0
+        ? gridZoneHtml('背包内格', emptyStateHtml('未装备背包'), { badge: '--' })
+        : gridZoneHtml('背包内格', renderGridHtml(lo.bag, 'bag', 32), { badge: `${lo.bag.width}×${lo.bag.height}`, sub: '点击放回容器' })
+      const smallZones = `<div class="inv-carry-row">
+        ${gridZoneHtml('口袋', renderGridHtml(lo.pockets, 'pockets', 32), { badge: `${lo.pockets.width}×${lo.pockets.height}`, tone: 'pockets' })}
+        ${gridZoneHtml('安全箱', renderGridHtml(lo.secure, 'secure', 32), { badge: `${lo.secure.width}×${lo.secure.height}`, sub: '阵亡保留', tone: 'secure' })}
+      </div>`
       const keyId = c.lockedByKeyId ?? getLootArchetype(c.archetypeId).lockedByKeyId
+      const cValue = containerValue(c.grid)
       return modalHtml(`搜刮 · ${getContainerDisplayName(c)}${keyId ? `（需 ${getItemDef(keyId).name}）` : ''}`, `
           <div class="loot-left-col">
-            <div class="m-col">
-              <h5>容器内物品<span>点击拿取单件</span></h5>
-              ${c.grid.width > 0 ? renderGridHtml(c.grid, 'container', 40) : ''}
+            ${gridZoneHtml('容器物资', `
+              ${c.grid.width > 0 ? renderGridHtml(c.grid, 'container', 38) : ''}
               ${c.grid.items.length === 0 ? emptyStateHtml('容器已被搜空') : ''}
-            </div>
+            `, { badge: `${c.grid.width}×${c.grid.height}`, sub: `估值 ₽${cValue.toLocaleString()}`, tone: 'container' })}
             <div class="loot-actions">
               ${buttonHtml('全部拿取', { act: 'take-all', testId: 'take-all-btn', variant: 'primary' })}
-              <span class="muted">容量不足时请整理右侧背包</span>
+              <span class="muted">点击单件拿取 · 点右侧放回</span>
             </div>
             ${itemCardHtml('把鼠标悬停在物品上查看属性；点击物品立即拿取。', '', 'hover-tip')}
           </div>
-          <div>
-            <h5 class="gz-subtitle">你的携带物资 <span class="muted">${sum.weight} · 总价值 ₽${sum.value.toLocaleString()}</span></h5>
-            ${carryHtml}
+          <div class="loot-body-right">
+            <div class="gz-subtitle">你的携带物资 <span class="muted">${sum.weight} · 价值 ₽${sum.value.toLocaleString()}</span></div>
+            ${bagZone}
+            ${smallZones}
           </div>
-      `, { testId: 'loot-modal', closeHint: '[F / Esc] 关闭 ✕', bodyStyle: 'min-width:960px' })
+      `, {
+        testId: 'loot-modal',
+        closeHint: '[F / Esc] 关闭 ✕',
+        footer: `<span>容器剩余 <b>${c.grid.items.length}</b> 组 · 估值 ₽${cValue.toLocaleString()}</span><span>随身负重 <b>${sum.weight}</b> · 背包价值 ₽${sum.value.toLocaleString()}</span>`,
+      })
     }
 
     // 局内背包 Tab
@@ -187,17 +192,17 @@ export class ModalManager {
       .map((slot) => {
         const it = lo[slot]
         const label = SLOT_LABELS[slot]
-        if (!it) return `<div class="slot-inline" data-slot="${slot}" style="opacity:0.6"><span class="sl-k">${label}</span><span style="color:#6d7c68">空</span></div>`
+        if (!it) return `<div class="slot-inline" data-slot="${slot}" style="opacity:0.55"><span class="sl-k">${label}</span><span style="color:#6d8c78">未装备</span></div>`
         return `<div class="slot-inline" data-slot="${slot}" data-testid="slot-${slot}" title="点击卸下该装备">
           <span class="sl-k">${label}</span>
           <img src="${esc(iconFor(it.itemId))}" alt=""/>
-          <span style="flex:1">${esc(getItemDef(it.itemId).name)}</span>
-          <span style="color:#9db295;font-size:11px">${it.durability !== undefined ? `耐久 ${Math.round(it.durability)}` : it.ammoLoaded !== undefined ? `弹量 ${it.ammoLoaded}` : ''}</span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(getItemDef(it.itemId).name)}</span>
+          <span style="color:#6ee7b7;font-size:10px">${it.durability !== undefined ? `${Math.round(it.durability)}` : it.ammoLoaded !== undefined ? `${it.ammoLoaded}发` : ''}</span>
         </div>`
       })
       .join('')
 
-    let selectedHtml = itemCardHtml('点击背包/口袋/安全箱中的物品查看详情并操作（装备、使用、转移安全箱）。<br/>提示：点击左侧装备栏可卸下装备；卸下背包前需清空背包内格。', '', 'hover-tip')
+    let selectedHtml = itemCardHtml('点击右侧物品查看详情与操作（装备、使用、转移安全箱）。<br/>点击上方装备栏可卸下装备；卸下背包前需清空背包内格。', '', 'hover-tip')
     if (this.selectedUid) {
       const found = findCarriedGridOf(lo, this.selectedUid)
       if (found) {
@@ -216,20 +221,29 @@ export class ModalManager {
       }
     }
 
-    return modalHtml(`战术背包与装备 · 负重 ${sum.weight} · 携带总价值 ₽${sum.value.toLocaleString()}`, `
+    const bagZone = lo.bag.width > 0
+      ? gridZoneHtml('背包内格', renderGridHtml(lo.bag, 'bag', 34, this.selectedUid ?? undefined), { badge: `${lo.bag.width}×${lo.bag.height}` })
+      : gridZoneHtml('背包内格', emptyStateHtml('未装备背包'), { badge: '--' })
+    const carryCount = lo.bag.items.length + lo.pockets.items.length + lo.secure.items.length
+
+    return modalHtml('战术背包与装备 · 整备界面', `
         <div class="inv-left-col">
-          <h5 class="gz-subtitle">装备栏位</h5>
+          <div class="gz-subtitle">装备栏位 <span class="muted">（点击卸下）</span></div>
           ${equipRows}
           ${selectedHtml}
         </div>
-        <div>
-          <div class="m-col"><h5>背包内格 <span>${lo.bag.width}×${lo.bag.height}</span></h5>${lo.bag.width > 0 ? renderGridHtml(lo.bag, 'bag', 36, this.selectedUid ?? undefined) : emptyStateHtml('未装备背包')}</div>
+        <div class="loot-body-right">
+          ${bagZone}
           <div class="inv-carry-row">
-            <div class="m-col"><h5>口袋</h5>${renderGridHtml(lo.pockets, 'pockets', 36, this.selectedUid ?? undefined)}</div>
-            <div class="m-col"><h5>安全箱 <span>阵亡也带回</span></h5>${renderGridHtml(lo.secure, 'secure', 36, this.selectedUid ?? undefined)}</div>
+            ${gridZoneHtml('口袋', renderGridHtml(lo.pockets, 'pockets', 34, this.selectedUid ?? undefined), { badge: `${lo.pockets.width}×${lo.pockets.height}`, tone: 'pockets' })}
+            ${gridZoneHtml('安全箱', renderGridHtml(lo.secure, 'secure', 34, this.selectedUid ?? undefined), { badge: `${lo.secure.width}×${lo.secure.height}`, sub: '阵亡也带回', tone: 'secure' })}
           </div>
         </div>
-    `, { testId: 'inventory-modal', closeHint: '[Tab / Esc] 关闭 ✕', bodyStyle: 'min-width:980px' })
+    `, {
+      testId: 'inventory-modal',
+      closeHint: '[Tab / Esc] 关闭 ✕',
+      footer: `<span>负重 <b>${sum.weight}</b> · 携行物品 <b>${carryCount}</b> 组</span><span>携带总价值 <b>₽${sum.value.toLocaleString()}</b></span>`,
+    })
   }
 
   private onClick(ev: MouseEvent): void {

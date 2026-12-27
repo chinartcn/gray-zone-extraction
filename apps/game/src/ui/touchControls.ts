@@ -11,6 +11,7 @@ export interface TouchHost {
   move: (x: number, y: number) => void
   look: (dx: number, dy: number) => void
   action: (a: TouchAction, down: boolean) => void
+  medWheel?: (phase: 'start' | 'move' | 'end' | 'cancel', x: number, y: number) => void
   interactReady?: () => boolean
   crouchActive?: () => boolean
 }
@@ -18,6 +19,7 @@ export interface TouchHost {
 interface ButtonDef {
   action: TouchAction
   label: string
+  sub?: string
   cls?: string
 }
 
@@ -26,7 +28,7 @@ const CORE_RIGHT: readonly ButtonDef[] = [
   { action: 'interact', label: '搜刮' },
   { action: 'jump', label: '跳跃' },
   { action: 'swap', label: '切枪' },
-  { action: 'med', label: '治疗' },
+  { action: 'med', label: '治疗', sub: '长按选药' },
   { action: 'fire', label: '开火', cls: 'primary' },
 ]
 
@@ -50,7 +52,7 @@ function captureSafe(el: HTMLElement, pointerId: number): void {
 
 function renderButtons(list: readonly ButtonDef[], extraClass = ''): string {
   return list.map((b) =>
-    `<button type="button" class="tc-btn ${b.cls ?? ''} ${extraClass}" data-tc="${b.action}">${b.label}</button>`).join('')
+    `<button type="button" class="tc-btn ${b.cls ?? ''} ${extraClass}" data-tc="${b.action}">${b.label}${b.sub ? `<small class="tc-sub">${b.sub}</small>` : ''}</button>`).join('')
 }
 
 export class TouchControls {
@@ -66,6 +68,12 @@ export class TouchControls {
   private pressed = new Set<TouchAction>()
   private adsOn = false
   private stickSprint = false
+  private medPointer: number | null = null
+  private medTimer: ReturnType<typeof setTimeout> | null = null
+  private medPos = { x: 0, y: 0 }
+  private medOrigin = { x: 0, y: 0 }
+  private medLong = false
+  private medCancel = false
 
   constructor(parent: HTMLElement, private host: TouchHost) {
     this.root = document.createElement('div')
@@ -121,6 +129,12 @@ export class TouchControls {
   }
 
   reset(): void {
+    if (this.medTimer !== null) clearTimeout(this.medTimer)
+    this.medTimer = null
+    if (this.medLong) this.host.medWheel?.('cancel', 0, 0)
+    this.medPointer = null
+    this.medLong = false
+    this.medCancel = false
     this.stickPointer = null
     this.lookPointer = null
     this.knob.style.transform = 'translate(0px, 0px)'
@@ -221,6 +235,57 @@ export class TouchControls {
     for (const btn of this.root.querySelectorAll<HTMLButtonElement>('.tc-btn')) {
       const action = btn.dataset['tc'] as TouchAction | undefined
       if (!action) continue
+
+      // 治疗键特殊手势：短按智能治疗，长按 ≥260ms 呼出药品轮盘并拖动选药
+      if (action === 'med') {
+        const clearMedTimer = () => {
+          if (this.medTimer !== null) clearTimeout(this.medTimer)
+          this.medTimer = null
+        }
+        btn.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault()
+          captureSafe(btn, ev.pointerId)
+          this.medPointer = ev.pointerId
+          this.medLong = false
+          this.medCancel = false
+          this.medPos = { x: ev.clientX, y: ev.clientY }
+          this.medOrigin = { x: ev.clientX, y: ev.clientY }
+          btn.classList.add('active')
+          clearMedTimer()
+          this.medTimer = setTimeout(() => {
+            this.medTimer = null
+            if (this.medPointer === null || this.medCancel) return
+            this.medLong = true
+            this.host.medWheel?.('start', this.medOrigin.x, this.medOrigin.y)
+          }, 260)
+        })
+        btn.addEventListener('pointermove', (ev) => {
+          if (ev.pointerId !== this.medPointer) return
+          this.medPos = { x: ev.clientX, y: ev.clientY }
+          if (this.medLong) {
+            this.host.medWheel?.('move', ev.clientX, ev.clientY)
+          } else if (Math.hypot(ev.clientX - this.medOrigin.x, ev.clientY - this.medOrigin.y) > 28) {
+            this.medCancel = true
+            clearMedTimer()
+          }
+        })
+        const medEnd = (ev: PointerEvent) => {
+          if (ev.pointerId !== this.medPointer) return
+          clearMedTimer()
+          btn.classList.remove('active')
+          const wasLong = this.medLong
+          const cancelled = this.medCancel || ev.type === 'pointercancel'
+          this.medPointer = null
+          this.medLong = false
+          this.medCancel = false
+          if (wasLong) this.host.medWheel?.(cancelled ? 'cancel' : 'end', ev.clientX, ev.clientY)
+          else if (!cancelled) this.host.action('med', true)
+        }
+        btn.addEventListener('pointerup', medEnd)
+        btn.addEventListener('pointercancel', medEnd)
+        continue
+      }
+
       btn.addEventListener('pointerdown', (ev) => {
         ev.preventDefault()
         captureSafe(btn, ev.pointerId)

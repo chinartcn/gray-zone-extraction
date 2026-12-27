@@ -2,7 +2,7 @@ import type { RaidState } from '@gray-zone/raid'
 import { getItemDef } from '@gray-zone/items'
 import { drawCompassCanvas, drawMapCanvas } from '../world/mapCanvas'
 import type { MapDefinition } from '../world/mapLayout'
-import { esc, quickMedMap, renderHealthPanel, reserveAmmoText, fireModeName } from './format'
+import { esc, iconFor, quickMedMap, renderHealthPanel, reserveAmmoText, fireModeName } from './format'
 import { progressBarHtml } from './components'
 
 export interface PromptInfo {
@@ -88,7 +88,7 @@ export class RaidHud {
       </div>
       <div class="extract-banner"><h3></h3><div class="ex-time"></div><div class="ex-sub"></div></div>
       <div class="pointer-hint">点击画面锁定鼠标视角 · 若未锁定可按方向键 ← → 转向</div>
-      <div class="hud-bottom-tips">WASD 移动 · Shift 冲刺 · C 蹲伏 · 空格 跳跃 · 右键 机瞄 · R 换弹 · 4-7 快捷医疗 · F 搜刮/互动 · Tab 背包 · M 地图</div>
+      <div class="hud-bottom-tips">WASD 移动 · Shift 冲刺 · C 蹲伏 · 空格 跳跃 · 右键 机瞄 · R 换弹 · 按住 H 药品轮盘 / 4-7 快捷医疗 · F 搜刮/互动 · Tab 背包 · M 地图</div>
     `
     parent.appendChild(this.root)
     this.compass = this.root.querySelector('.compass-canvas')!
@@ -171,15 +171,26 @@ export class RaidHud {
         ? 1 - p.medUse.remainingSec / p.medUse.totalSec
         : 0
     const progText = p.reloadTimerSec > 0 ? '换弹中…' : p.medUse ? '治疗中…' : ''
-    const wKey = `${wDef?.name}|${wItem?.ammoLoaded}|${p.activeSlot}|${p.reloadTimerSec > 0}|${p.medUse?.remainingSec.toFixed(0)}|${Object.values(qm).map((q) => q?.uid ?? '').join(',')}`
+    const hasSec = Boolean(p.loadout.secondary)
+    const wKey = `${wItem?.itemId}|${wDef?.name}|${wItem?.ammoLoaded}|${p.activeSlot}|${hasSec}|${p.reloadTimerSec > 0}|${p.medUse?.remainingSec.toFixed(0)}|${Object.values(qm).map((q) => q?.uid ?? '').join(',')}`
     if (wKey !== this.lastWeaponKey || progressActive) {
       this.lastWeaponKey = wKey
       const calibre = wDef?.weapon?.calibre
       const reserve = calibre ? reserveAmmoText(p.loadout, calibre) : '0'
+      const mag = wDef?.weapon?.magazine ?? 1
+      const ammoNow = wItem?.ammoLoaded ?? 0
+      const ammoTone = wItem && wDef?.weapon ? (ammoNow <= mag * 0.2 ? ' crit' : ammoNow <= mag * 0.4 ? ' low' : '') : ''
       this.weaponEl.innerHTML = `
-        <div><span class="w-name">${esc(wDef?.name ?? '无武器')}</span><span class="w-mode">${wDef?.weapon ? fireModeName(wDef.weapon.fireMode) : ''}</span></div>
-        <div class="w-ammo">${wItem && wDef?.weapon ? (wItem.ammoLoaded ?? 0) : '—'}<small> / ${reserve} 备弹</small></div>
-        ${progressActive ? progressBarHtml(progressRatio, { label: progText }) : '<div style="height:19px"></div>'}
+        <div class="w-top">
+          ${wItem ? `<div class="w-thumb"><img src="${iconFor(wItem.itemId)}" alt=""/></div>` : ''}
+          <div><span class="w-name">${esc(wDef?.name ?? '无武器')}</span><span class="w-mode">${wDef?.weapon ? fireModeName(wDef.weapon.fireMode) : ''}</span></div>
+        </div>
+        <div class="w-ammo${ammoTone}">${wItem && wDef?.weapon ? ammoNow : '—'}<small> / ${reserve} 备弹</small></div>
+        ${progressActive ? progressBarHtml(progressRatio, { label: progText }) : '<div style="height:4px"></div>'}
+        <div class="w-slots">
+          <span class="w-slot ${p.activeSlot === 'primary' ? 'active' : ''}">1 主武器</span>
+          <span class="w-slot ${p.activeSlot === 'secondary' ? 'active' : ''}" style="${!hasSec ? 'opacity:0.45' : ''}">2 副武器</span>
+        </div>
         <div class="quick-meds">
           ${(['4', '5', '6', '7'] as const).map((k) => `<div class="qm ${qm[k] ? '' : 'empty'}" data-medkey="${k}">[${k}] ${qm[k] ? esc(qm[k]!.name.slice(0, 6)) : '无'}</div>`).join('')}
         </div>

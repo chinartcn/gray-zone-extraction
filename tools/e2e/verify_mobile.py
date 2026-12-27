@@ -59,12 +59,18 @@ def main():
         # 切到横屏后遮罩自动解除，藏身处可交互
         page.set_viewport_size({"width": 844, "height": 390})
         page.wait_for_selector('[data-testid="landscape-overlay"]', state="hidden", timeout=10000)
-        assert page.locator('.gz-tabs').is_visible(), "横屏移动端藏身处分栏未显示"
-        page.tap('[data-tab="trader"]')
-        assert page.locator('.ho-main[data-mobile-tab="trader"]').count() == 1
-        page.tap('[data-tab="gear"]')
+        assert page.locator('[data-testid="open-stash-btn"]').is_visible(), "横屏大厅底栏仓库入口未显示"
+        assert page.locator('[data-testid="start-raid-btn"]').is_visible(), "横屏大厅开始行动按钮未显示"
         page.screenshot(path=f"{SHOTS}/10-mobile-hideout.png")
-        print("landscape hideout tabs ok", flush=True)
+
+        # 底栏打开独立仓库：横屏下网格面板完整显示，再关闭
+        page.tap('[data-testid="open-stash-btn"]')
+        page.wait_for_selector('[data-testid="stash-panel"]', state="visible", timeout=5000)
+        page.wait_for_timeout(200)
+        page.screenshot(path=f"{SHOTS}/10b-mobile-stash.png")
+        page.tap('[data-act="close-stash"]')
+        page.wait_for_selector('[data-testid="stash-screen"]', state="hidden", timeout=5000)
+        print("landscape lobby + stash overlay ok", flush=True)
 
         print("[mobile 2] start raid & simplified touch controls...", flush=True)
         page.tap('[data-testid="start-raid-btn"]')
@@ -153,6 +159,35 @@ def main():
         page.evaluate("window.__GRAY_ZONE__.stepTicks(5)")
         page.tap('[data-testid="touch-more-btn"]')
         assert not page.locator('[data-tc="reload"]').is_visible(), "抽屉收起后换弹应隐藏"
+
+        # 药品轮盘（借鉴 2D MedWheel）：点按不残留轮盘；长按呼出 -> 滑入选区 -> 松开关闭
+        tap_touch(page, "med", 51)
+        page.wait_for_timeout(80)
+        assert not page.locator('[data-testid="med-wheel"]').is_visible(), "点按治疗不应弹出药品轮盘"
+        pointer(page, "down", '[data-tc="med"]', 0.5, 0.5, 52)
+        page.wait_for_timeout(320)
+        assert page.locator('[data-testid="med-wheel"]').is_visible(), "长按治疗未呼出药品轮盘"
+        item_count = page.locator('.med-wheel-item').count()
+        assert item_count >= 1, "药品轮盘未展示可用药品"
+        target_xy = page.evaluate("""() => {
+            const el = document.querySelector('.med-wheel-item');
+            const r = el.getBoundingClientRect();
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }""")
+        page.evaluate("""({x, y}) => {
+            const btn = document.querySelector('[data-tc="med"]');
+            btn.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, cancelable: true, pointerId: 52, pointerType: 'touch', clientX: x, clientY: y, buttons: 1 }));
+        }""", target_xy)
+        page.wait_for_timeout(80)
+        assert page.locator('.med-wheel-item.selected').count() == 1, "滑向药品扇区未高亮选中"
+        page.evaluate("""({x, y}) => {
+            const btn = document.querySelector('[data-tc="med"]');
+            btn.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 52, pointerType: 'touch', clientX: x, clientY: y, buttons: 0 }));
+        }""", target_xy)
+        page.evaluate("window.__GRAY_ZONE__.stepTicks(5)")
+        page.wait_for_timeout(80)
+        assert not page.locator('[data-testid="med-wheel"]').is_visible(), "松开手指后药品轮盘未关闭"
+        print(f"med wheel long-press ok (items={item_count})", flush=True)
 
         # 触屏背包按钮
         page.tap('[data-tc="inventory"]')

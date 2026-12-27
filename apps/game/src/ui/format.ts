@@ -21,13 +21,35 @@ export function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
+/**
+ * 物品稀有度/品质色边（借鉴 2D 版物品卡分级）：
+ * tier-weapon 青蓝武器、 tier-rare 紫色高阶装备/贵重品、 tier-high 金色房卡/顶级稀有物、默认翡翠绿灰物资。
+ */
 export function itemTierClass(itemId: string): string {
   const def = tryGetItemDef(itemId)
   if (!def) return ''
+  if (def.category === 'key' || (def.category === 'valuable' && def.baseValue >= 18000) || def.id === 'key_customs') {
+    return 'tier-high'
+  }
   if (def.category === 'weapon') return 'tier-weapon'
-  if (def.category === 'valuable' && def.baseValue >= 18000) return 'tier-high'
-  if (def.id === 'key_customs') return 'tier-high'
+  if (def.category === 'valuable' && def.baseValue >= 6000) return 'tier-rare'
+  if (def.protection && def.protection.armorClass >= 4) return 'tier-rare'
   return ''
+}
+
+/** 装备栏小卡片的耐久/弹量状态（进度条比例 0-1 + 文案） */
+export function equipCondition(it: GridItem): { text: string; ratio: number } {
+  const def = getItemDef(it.itemId)
+  if (def.protection && it.durability !== undefined) {
+    const max = Math.max(1, def.protection.maxDurability)
+    return { text: `耐久 ${Math.round(it.durability)}/${max}`, ratio: Math.max(0, Math.min(1, it.durability / max)) }
+  }
+  if (def.weapon) {
+    const mag = Math.max(1, def.weapon.magazine)
+    const ammo = it.ammoLoaded ?? 0
+    return { text: `弹量 ${ammo}/${mag}`, ratio: Math.max(0, Math.min(1, ammo / mag)) }
+  }
+  return { text: catName(def.category), ratio: 1 }
 }
 
 export function itemBadgeText(it: GridItem): string {
@@ -46,7 +68,7 @@ export function itemSubText(it: GridItem): string {
 }
 
 /** 把 GridContainer 渲染成绝对定位的 CSS 网格（父元素需 position:relative 或在 .grid-wrap 内） */
-export function renderGridHtml(grid: GridContainer, gridKey: string, cellPx = 38, selectedUid?: string): string {
+export function renderGridHtml(grid: GridContainer, gridKey: string, cellPx = 38, selectedUid?: string, opts?: { dimUids?: ReadonlySet<string> }): string {
   const w = Math.max(1, grid.width)
   const h = Math.max(1, grid.height)
   const totalW = w * cellPx
@@ -64,7 +86,8 @@ export function renderGridHtml(grid: GridContainer, gridKey: string, cellPx = 38
     const pad = 2
     const badge = itemBadgeText(it)
     const dur = it.durability !== undefined ? Math.round(it.durability) : ''
-    html += `<div class="g-item ${itemTierClass(it.itemId)} ${selectedUid === it.uid ? 'selected' : ''}" data-uid="${esc(it.uid)}" data-item="${esc(it.itemId)}" data-source="${esc(gridKey)}" title="${esc(getItemDef(it.itemId).name)}" style="left:${it.x * cellPx + pad / 2}px;top:${it.y * cellPx + pad / 2}px;width:${iw - pad}px;height:${ih - pad}px">`
+    const dimCls = opts?.dimUids?.has(it.uid) ? ' dimmed' : ''
+    html += `<div class="g-item ${itemTierClass(it.itemId)}${dimCls} ${selectedUid === it.uid ? 'selected' : ''}" data-uid="${esc(it.uid)}" data-item="${esc(it.itemId)}" data-source="${esc(gridKey)}" title="${esc(getItemDef(it.itemId).name)}" style="left:${it.x * cellPx + pad / 2}px;top:${it.y * cellPx + pad / 2}px;width:${iw - pad}px;height:${ih - pad}px">`
     html += `<img src="${iconFor(it.itemId)}" alt="${esc(getItemDef(it.itemId).name)}"/>`
     if (dur !== '') html += `<span class="dur">${dur}</span>`
     if (badge) html += `<span class="cnt">${badge}</span>`
@@ -191,4 +214,8 @@ export function renderHealthPanel(h: import('@gray-zone/combat').HealthState, st
 export function loadoutSummary(lo: Loadout): { weight: string; value: number } {
   const value = [...lo.pockets.items, ...lo.bag.items, ...lo.secure.items].reduce((s, i) => s + getItemDef(i.itemId).baseValue * i.count, 0)
   return { weight: `${loadoutWeight(lo).toFixed(1)} kg`, value }
+}
+
+export function containerValue(grid: { items: GridItem[] }): number {
+  return grid.items.reduce((s, i) => s + getItemDef(i.itemId).baseValue * i.count, 0)
 }

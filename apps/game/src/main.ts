@@ -1,4 +1,5 @@
 import './styles.css'
+import './ui/grid/grid.css'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { dist3, norm3, sub3, type Vec3 } from '@gray-zone/contracts'
@@ -40,6 +41,7 @@ import { showSummaryModal } from './ui/summary'
 import { quickMedMap, setIconProvider } from './ui/format'
 import { toastHtml } from './ui/components'
 import { TouchControls, type TouchAction } from './ui/touchControls'
+import { MedWheel } from './ui/medWheel'
 import { MobileLandscapeGuard } from './ui/orientation'
 
 const SAVE_KEY = 'gray-zone.save.v1'
@@ -122,6 +124,7 @@ class GrayZoneApp {
   private currentPrompt: { kind: 'loot' | 'door' | 'switch'; id: string; text: string } | null = null
   private toastContainer: HTMLElement
   private touch: TouchControls | null = null
+  private medWheel: MedWheel | null = null
   private touchMove = { x: 0, y: 0 }
   private touchForced: boolean | null = null
   private touchAds = false
@@ -269,8 +272,19 @@ class GrayZoneApp {
         this.vm.onLookDelta(dx, dy)
       },
       action: (a, down) => this.onTouchAction(a, down),
+      medWheel: (phase, x, y) => this.onTouchMedWheel(phase, x, y),
       interactReady: () => Boolean(this.currentPrompt || this.state?.searchTask),
       crouchActive: () => this.crouching,
+    })
+
+    this.medWheel = new MedWheel(this.uiRoot, {
+      getState: () => this.state,
+      useMed: (itemUid, name) => {
+        if (!this.state || this.state.status !== 'active' || this.summaryData) return
+        this.queuedCommands.push({ type: 'useMed', itemUid })
+        this.sound.medUse()
+        this.notify(`使用 ${name}`)
+      },
     })
 
     this.setBoot('准备就绪', 100)
@@ -442,6 +456,27 @@ class GrayZoneApp {
     this.rightMouseDown = false
     this.touchAds = false
     this.touch?.setAdsState(false)
+    this.medWheel?.close(false)
+  }
+
+  private onTouchMedWheel(phase: 'start' | 'move' | 'end' | 'cancel', x: number, y: number): void {
+    if (!this.medWheel) return
+    if (phase === 'cancel') {
+      this.medWheel.close(false)
+      return
+    }
+    if (!this.state || this.state.status !== 'active' || this.summaryData) {
+      this.medWheel.close(false)
+      return
+    }
+    if (phase === 'start') {
+      this.releaseTrigger()
+      if (!this.medWheel.open(x, y, 'touch')) this.notify('身上没有可用药品', true)
+    } else if (phase === 'move') {
+      this.medWheel.updatePointer(x, y)
+    } else if (phase === 'end') {
+      this.medWheel.close(true)
+    }
   }
 
   private bindInputs(): void {
@@ -503,6 +538,15 @@ class GrayZoneApp {
         return
       }
 
+      if (e.code === 'KeyH') {
+        this.releaseTrigger()
+        if (!this.medWheel?.isOpen) {
+          if (!this.medWheel?.open(window.innerWidth / 2, window.innerHeight / 2, 'key')) {
+            this.notify('身上没有可用药品', true)
+          }
+        }
+        return
+      }
       if (e.code === 'KeyR') this.queuedCommands.push({ type: 'reload' })
       if (e.code === 'Digit1') this.queuedCommands.push({ type: 'switchSlot', slot: 'primary' })
       if (e.code === 'Digit2') this.queuedCommands.push({ type: 'switchSlot', slot: 'secondary' })
@@ -519,8 +563,13 @@ class GrayZoneApp {
 
     window.addEventListener('keyup', (e) => {
       this.keys.delete(e.code)
+      if (e.code === 'KeyH') this.medWheel?.close(true)
+    })
+    window.addEventListener('mousemove', (e) => {
+      if (this.medWheel?.isOpen) this.medWheel.moveByDelta(e.movementX || 0, e.movementY || 0)
     })
     window.addEventListener('blur', () => {
+      this.medWheel?.close(false)
       this.clearInput()
       this.releaseTrigger()
     })
@@ -876,6 +925,9 @@ class GrayZoneApp {
       return
     }
     this.touch?.syncVisible()
+    if (this.modals.isOpen || this.summaryData || this.landscapeGuard.isBlocking || this.state.status !== 'active') {
+      this.medWheel?.close(false)
+    }
     // 竖屏横屏引导遮罩期间冻结战局，避免玩家旋转手机时被 AI 攻击
     if (this.landscapeGuard.isBlocking) {
       this.accumulator = 0

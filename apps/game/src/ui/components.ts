@@ -42,7 +42,7 @@ export function panelHtml(
 export function modalHtml(
   title: string,
   body: string,
-  opts: { testId?: string; closeHint?: string; bodyStyle?: string; bodyClass?: string } = {},
+  opts: { testId?: string; closeHint?: string; bodyStyle?: string; bodyClass?: string; footer?: string } = {},
 ): string {
   const testId = opts.testId ? ` data-testid="${esc(opts.testId)}"` : ''
   const close = esc(opts.closeHint ?? '[Esc] 关闭 ✕')
@@ -50,7 +50,8 @@ export function modalHtml(
     opts.bodyClass ?? 'modal-body',
     opts.bodyStyle ? `style="${esc(opts.bodyStyle)}"` : '',
   ].filter(Boolean).join(' ')
-  return `<div class="modal-card"${testId}><div class="modal-h"><span>${esc(title)}</span><span class="close" data-act="close">${close}</span></div><div class="${bodyAttr}">${body}</div></div>`
+  const footer = opts.footer ? `<div class="modal-status-bar">${opts.footer}</div>` : ''
+  return `<div class="modal-card"${testId}><div class="modal-h"><span>${esc(title)}</span><span class="close" data-act="close">${close}</span></div><div class="${bodyAttr}">${body}</div>${footer}</div>`
 }
 
 export function tabsHtml(items: readonly { id: string; label: string }[], activeId: string): string {
@@ -87,4 +88,16 @@ export function statTileHtml(label: string, value: string): string {
 
 export function toastHtml(text: string, bad = false): string {
   return `<div class="toast${bad ? ' bad' : ''}">${esc(text)}</div>`
+}
+
+/** 借鉴 2D 版 InventoryPanel 的分区网格卡片：标题 + 右上尺寸徽标（如 5×4）+ 主题边框 */
+export function gridZoneHtml(
+  title: string,
+  innerHtml: string,
+  opts: { badge?: string; sub?: string; tone?: 'default' | 'secure' | 'pockets' | 'container' } = {},
+): string {
+  const tone = opts.tone ?? 'default'
+  const badge = opts.badge ? `<span class="gz-zone-badge">${esc(opts.badge)}</span>` : ''
+  const sub = opts.sub ? `<span class="gz-zone-sub">${esc(opts.sub)}</span>` : ''
+  return `<div class="gz-zone tone-${tone}"><div class="gz-zone-h"><span class="gz-zone-title">${esc(title)}${sub}</span>${badge}</div><div class="gz-zone-body">${innerHtml}</div></div>`
 }

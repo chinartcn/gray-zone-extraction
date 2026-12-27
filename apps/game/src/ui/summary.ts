@@ -1,23 +1,23 @@
 import { getItemDef } from '@gray-zone/items'
 import type { RaidSettlementSummary } from '@gray-zone/raid'
-import { esc, iconFor } from './format'
+import { esc, iconFor, itemTierClass } from './format'
 import { buttonHtml, emptyStateHtml, statTileHtml } from './components'
 
-function itemChip(itemId: string, count: number): string {
-  const badge = count > 1 ? ` <b style="color:#e3c98b;margin-left:2px">×${count}</b>` : ''
+function itemTile(itemId: string, count: number): string {
+  const badge = count > 1 ? `<span class="lt-cnt">×${count}</span>` : ''
   try {
     const def = getItemDef(itemId)
-    return `<span class="chip"><img src="${iconFor(itemId)}" alt=""/>${esc(def.name)}${badge}</span>`
+    return `<div class="loot-tile ${itemTierClass(itemId)}" title="${esc(def.name)}">${badge}<img src="${iconFor(itemId)}" alt=""/><span class="lt-name">${esc(def.name)}</span></div>`
   } catch {
-    return `<span class="chip">${esc(itemId)}${badge}</span>`
+    return `<div class="loot-tile">${badge}<span class="lt-name">${esc(itemId)}</span></div>`
   }
 }
 
-function groupedChips(ids: string[]): string {
+function groupedTiles(ids: string[]): string {
   if (ids.length === 0) return emptyStateHtml('无')
   const counts = new Map<string, number>()
   for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1)
-  return [...counts.entries()].map(([id, n]) => itemChip(id, n)).join('')
+  return `<div class="loot-card-grid">${[...counts.entries()].map(([id, n]) => itemTile(id, n)).join('')}</div>`
 }
 
 export function showSummaryModal(
@@ -50,11 +50,11 @@ export function showSummaryModal(
       <div class="sum-lists">
         <div class="sum-list">
           <h4>✔ 成功带出（carriedOut，含安全箱，共 ${r.carriedOut.length} 件/组）</h4>
-          <div class="chip-list">${groupedChips(carriedOutItems)}</div>
+          <div class="chip-list">${groupedTiles(carriedOutItems)}</div>
         </div>
         <div class="sum-list lost">
           <h4>✘ 遗失在战局（lost，共 ${r.lost.length} 件/组）</h4>
-          <div class="chip-list">${groupedChips(lostItems)}</div>
+          <div class="chip-list">${groupedTiles(lostItems)}</div>
         </div>
       </div>
       <div class="sum-notes">${summary.notes.map((n) => `· ${esc(n)}`).join('<br/>')}</div>
