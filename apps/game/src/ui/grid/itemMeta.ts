@@ -3,6 +3,7 @@
  * 底层数据替换为 3D 版 @gray-zone/items + 2D 实物图映射 itemVisuals.ts。
  */
 import { getItemDef, tryGetItemDef, type ItemCategory } from '@gray-zone/items'
+import { iconFor } from '../format'
 import { ITEM_VISUALS } from './itemVisuals'
 
 export type DeltaTier = 1 | 2 | 3 | 4 | 5 | 6 | 7
@@ -73,10 +74,8 @@ export function itemSize(itemId: string): { width: number; height: number } {
 }
 
 export function itemImage(itemId: string): string | null {
-  const raw = ITEM_VISUALS[itemId]?.image ?? null
-  if (!raw) return null
-  // 支持 GitHub Pages 子路径与非根目录部署
-  return raw.replace(/^\.\//, `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}`)
+  // 物品图片沿用 3D 版模型渲染缩略图（iconFor），不再使用 2D webp 图片
+  return iconFor(itemId) || null
 }
 
 export function fullName(itemId: string): string {
