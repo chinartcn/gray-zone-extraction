@@ -94,21 +94,23 @@ export function buildWorldScene(
   root.add(sun)
   root.add(sun.target)
 
-  // ── 地面与道路 ──────────────────────────────────────────────────────
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), materials.dirtGround)
+  // ── 地面（仅在码头岸线 z = quayEdgeZ 以南；以北全部留给海面） ─────────────
+  const quayZ = map.quayEdgeZ
+  const groundDepth = 800 - quayZ
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, groundDepth), materials.dirtGround)
   ground.rotation.x = -Math.PI / 2
-  ground.position.y = -0.004
+  ground.position.set(0, -0.02, quayZ + groundDepth / 2)
   ground.receiveShadow = true
   root.add(ground)
 
-  // 道路按同一材质合并为 1 个 draw call
+  // 道路已在上游做矩形差集裁切（两两不重叠），同材质合并为 1 个 draw call，杜绝交叉口共面闪烁
   const roadGeos: THREE.BufferGeometry[] = []
   for (const r of map.roadRects) {
     const geo = new THREE.PlaneGeometry(r.w, r.d)
     const uv = geo.getAttribute('uv') as THREE.BufferAttribute
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (r.w / 7), uv.getY(i) * (r.d / 7))
     geo.rotateX(-Math.PI / 2)
-    geo.translate(r.cx, 0.008, r.cz)
+    geo.translate(r.cx, 0.01, r.cz)
     roadGeos.push(geo)
   }
   if (roadGeos.length > 0) {
@@ -120,22 +122,59 @@ export function buildWorldScene(
       root.add(rm)
     }
   }
+  // 道路中心虚线（跳过交叉口，抬高到 y=0.024，与路面相隔 1.4cm 不共面）
+  if (map.roadMarkings.length > 0) {
+    const markGeos = map.roadMarkings.map((m) => {
+      const g = new THREE.PlaneGeometry(m.w, m.d)
+      g.rotateX(-Math.PI / 2)
+      g.translate(m.cx, 0.024, m.cz)
+      return g
+    })
+    const mergedMarks = mergeGeometries(markGeos, false)
+    markGeos.forEach((g) => g.dispose())
+    if (mergedMarks) {
+      const markMat = new THREE.MeshStandardMaterial({ color: 0xd6cca4, roughness: 0.85, metalness: 0.0 })
+      const mm = new THREE.Mesh(mergedMarks, markMat)
+      mm.receiveShadow = true
+      root.add(mm)
+    }
+  }
 
-  // 围墙外远景：北部水面与远山楼群剪影，提升地平线层次
+  // 北部大海：水面从海平线延伸到码头岸壁脚下（水位 y=-2.4，低于所有陆地地面）
   const water = new THREE.Mesh(
-    new THREE.PlaneGeometry(1200, 600),
-    new THREE.MeshStandardMaterial({ color: 0x2d4a52, roughness: 0.25, metalness: 0.35 }),
+    new THREE.PlaneGeometry(2600, 2200),
+    new THREE.MeshStandardMaterial({ color: 0x2a525e, roughness: 0.2, metalness: 0.42, envMapIntensity: 0.8 }),
   )
   water.rotation.x = -Math.PI / 2
-  water.position.set(0, -0.35, -396)
+  water.position.set(0, -2.4, quayZ - 1100 + 1.5)
   root.add(water)
+
+  // 远景：海对岸/防波堤集装箱吊机剪影（北偏远处）与陆侧远城轮廓（避开北侧海面）
   const skylineMat = new THREE.MeshStandardMaterial({ color: 0x4f5a53, roughness: 0.95 })
   const skylineGeos: THREE.BufferGeometry[] = []
-  for (let i = 0; i < 34; i++) {
-    const ang = (i / 34) * Math.PI * 2
-    const rad = 240 + ((i * 37) % 120)
-    const h = 18 + ((i * 23) % 45)
-    const w = 24 + ((i * 13) % 30)
+  // 海对岸远景防波堤与港口吊机剪影
+  for (let i = 0; i < 22; i++) {
+    const bx = -900 + i * 85
+    const h = 36 + ((i * 19) % 40)
+    const g = new THREE.BoxGeometry(8, h, 8)
+    g.translate(bx, h / 2 - 2.4, -980)
+    skylineGeos.push(g)
+    const boom = new THREE.BoxGeometry(6, 5, 90)
+    boom.translate(bx, h - 2, -950)
+    skylineGeos.push(boom)
+    const leg = new THREE.BoxGeometry(4, h, 4)
+    leg.translate(bx - 18, h / 2 - 2.4, -965)
+    skylineGeos.push(leg)
+  }
+  const breakwater = new THREE.BoxGeometry(2200, 5, 22)
+  breakwater.translate(0, -1.2, -990)
+  skylineGeos.push(breakwater)
+  for (let i = 0; i < 48; i++) {
+    const ang = (i / 48) * Math.PI * 2
+    if (Math.sin(ang) < -0.35) continue // 北侧留给海湾与对岸港口剪影，不在海里放城市楼块
+    const rad = 640 + ((i * 37) % 240)
+    const h = 24 + ((i * 23) % 52)
+    const w = 30 + ((i * 13) % 40)
     const g = new THREE.BoxGeometry(w, h, w)
     g.translate(Math.cos(ang) * rad, h / 2 - 2, Math.sin(ang) * rad)
     skylineGeos.push(g)
@@ -145,8 +184,17 @@ export function buildWorldScene(
   if (mergedSkyline) root.add(new THREE.Mesh(mergedSkyline, skylineMat))
 
   // ── 静态建筑体块 ────────────────────────────────────────────────────
+  const screenMat = new THREE.MeshStandardMaterial({
+    color: 0x1d3b3a,
+    roughness: 0.32,
+    metalness: 0.12,
+    emissive: 0x46b8a6,
+    emissiveIntensity: 0.62,
+  })
   const matByKind = (kind: string): THREE.Material => {
     switch (kind) {
+      case 'wood': return materials.wood
+      case 'screen': return screenMat
       case 'floor': return materials.floor
       case 'metal': return materials.metal
       case 'blueMetal': return materials.blueMetal
@@ -154,10 +202,15 @@ export function buildWorldScene(
       case 'dark': return materials.dark
       case 'redDoor': return materials.redDoor
       case 'greenAccent': return materials.greenAccent
+      case 'yellowCrane': return materials.yellowCrane
+      case 'rustSteel': return materials.rustSteel
+      case 'shipHull': return materials.shipHull
+      case 'shipWhite': return materials.shipWhite
+      case 'hullRed': return materials.hullRed
       default: return materials.concrete
     }
   }
-  const staticCacheKey = `static:${map.staticBoxes.length}`
+  const staticCacheKey = `static:${map.staticBoxes.length}:${map.staticBoxes[0]?.size[2] ?? 0}:${map.staticBoxes[map.staticBoxes.length - 1]?.position[0] ?? 0}`
   let staticMerged = mergedStaticCache.get(staticCacheKey)
   if (!staticMerged) {
     const buckets = new Map<THREE.Material, { geos: THREE.BufferGeometry[]; castShadow: boolean }>()
@@ -166,6 +219,7 @@ export function buildWorldScene(
     const pos = new THREE.Vector3()
     const scl = new THREE.Vector3(1, 1, 1)
     for (const b of map.staticBoxes) {
+      if (b.material === 'invisible') continue // 空气墙只参与物理碰撞，不渲染网格
       const mat = matByKind(b.material)
       const geo = makeMetricBoxGeometry(b.size, b.material === 'floor' ? 3.5 : 4)
       pos.set(b.position[0], b.position[1], b.position[2])
@@ -361,7 +415,7 @@ export function buildWorldScene(
     const spriteMat = new THREE.SpriteMaterial({ map: glowTex, color: 0xffdf80, transparent: true, opacity: 0.85, depthWrite: false })
     const glint = new THREE.Sprite(spriteMat)
     glint.scale.set(0.28, 0.28, 0.28)
-    glint.position.set(0, c.corpseOfId ? 0.5 : 0.95, 0)
+    glint.position.set(0, c.corpseOfId ? 0.5 : Math.min(0.95, arch.sizeMeters[1] + 0.12), 0)
     g.add(glint)
     lootGlints.set(c.sourceId, glint)
 

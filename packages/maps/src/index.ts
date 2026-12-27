@@ -118,9 +118,9 @@ const makeArt = (partial: Partial<MapArtTheme> & Pick<MapArtTheme, 'fogColorHex'
 
 /** 第一张地图「旧港区」三区矩形：供 3D 地图生成、小地图/全图与藏身处示意图共用 */
 export const OLD_PORT_ZONES: readonly MapZoneRect[] = [
-  { name: '集装箱区', x: -48, z: 18, w: 76, d: 92, color: '#3c6b70' },
-  { name: '旧仓库区', x: 8, z: -58, w: 164, d: 60, color: '#5d6244' },
-  { name: '旧港区总部', x: 48, z: 34, w: 76, d: 64, color: '#6d523d' },
+  { name: '集装箱区', x: -83, z: 28, w: 126, d: 230, color: '#3c6b70' },
+  { name: '旧仓库区', x: 66, z: -48, w: 160, d: 86, color: '#5d6244' },
+  { name: '旧港区总部', x: 66, z: 74, w: 160, d: 140, color: '#6d523d' },
 ]
 
 export const MAP_LIST: readonly MapMeta[] = [
@@ -135,7 +135,7 @@ export const MAP_LIST: readonly MapMeta[] = [
     zones: ['集装箱区', '旧仓库区', '旧港区总部'],
     positioning: '入门图，动线直、撤离近；基础枪械、药品、低阶房卡，适合练搜刮和第一枪。',
     playNotes: [
-      '三大分区沿南北主干道一字展开，出生点均可沿直线摸到核心区并就近撤离。',
+      '北临雾港海湾码头岸线（可乘快艇撤离），西翼集装箱街区、北翼仓库群、南翼旧港区总部；主干道穿门延伸出封锁围墙外，尽头设封锁空气墙。',
       '集装箱区：海运集装箱（大容量慢搜）、吊机控制箱、海关锁柜与龙门吊吊臂掩体。',
       '旧仓库区：武器箱、木制板条箱、登山包与海关档案室红卡房。',
       '旧港区总部：抽屉柜/电脑机箱办公室、港务密钥调度室，以及需「旧权限密钥」开启的隔离舱——内藏隔离保险箱（灰岸核心舱）。',

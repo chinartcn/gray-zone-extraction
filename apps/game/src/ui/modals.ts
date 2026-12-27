@@ -156,11 +156,14 @@ export class ModalManager {
       `, { testId: 'raid-settings-modal', bodyClass: 'modal-body settings-modal-body', closeHint: '[Esc] 关闭 ✕' })
     }
     if (this.mode!.kind === 'map') {
-      return modalHtml('海关工业园 · 战术地图 [M / Esc 关闭]', `
+      return modalHtml('旧港区 · 雾港市港口封锁区战术地图 [M / Esc 关闭]', `
         <canvas id="fullmap-canvas" width="760" height="760"></canvas>
         <div class="map-legend">
+          <span><i class="lg-dot" style="background:#3c6b70"></i>集装箱区</span>
+          <span><i class="lg-dot" style="background:#5d6244"></i>旧仓库区</span>
+          <span><i class="lg-dot" style="background:#6d523d"></i>旧港区总部</span>
           <span><i class="lg-dot" style="background:#63d68b"></i>开放撤离点</span>
-          <span><i class="lg-dot" style="background:#e06565"></i>电闸锁定撤离点/门禁</span>
+          <span><i class="lg-dot" style="background:#e06565"></i>电闸锁定/门禁</span>
           <span><i class="lg-dot" style="background:#f0d060"></i>配电房电闸</span>
           <span><i class="lg-dot" style="background:#ffd66b"></i>你的位置</span>
         </div>

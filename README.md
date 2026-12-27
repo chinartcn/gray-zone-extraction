@@ -47,7 +47,7 @@ pnpm typecheck
 | `packages/raid` | `@gray-zone/raid` | 对局状态机（`createRaidState` / `stepRaid`）、长搜计时/声纹/上锁校验、AI 感知/走位/交火/自疗、门禁与电闸、撤离点倒计时、结算与存档回写 | 通过 `RaidWorldPort` 注入物理射线与碰撞移动，自身不 import `three` 或 Rapier |
 | `tools/assets` | `@gray-zone/assets` | Sculta `.sculta` → GLB、Hullyeah 凸包分解、gltf-transform 优化、CC0 贴图抓取与 `ASSETS.md` 生成 | **GPL 工具链只准在此离线运行** |
 | `tools/e2e` | — | Playwright + Chromium 真浏览器双局 E2E 验证脚本 | 仅验证，不进运行时 |
-| `apps/game` | `@gray-zone/game` | Three.js 场景/角色/第一人称视模渲染、Rapier 物理实现（KCC + 凸包 + 部位传感器射线）、Web Audio 程序化音效、UI 组件库、触屏控制层、HUD/搜刮/背包/地图/藏身处/结算 UI；`world/modules.ts` 提供可复用建筑/堆场/掩体拼装模块 | 可 import `three`、Rapier 与 `packages/*`，不得运行时依赖 GPL 建模工具 |
+| `apps/game` | `@gray-zone/game` | Three.js 场景/角色/第一人称视模渲染、Rapier 物理实现（KCC + 凸包 + 部位传感器射线）、Web Audio 程序化音效、UI 组件库、触屏控制层、HUD/搜刮/背包/地图/藏身处/结算 UI；`world/modules.ts` 与 `world/portModules.ts` 提供「基础房间 → 院落/街区模块 → 地图拼装」三层可复用模块 | 可 import `three`、Rapier 与 `packages/*`，不得运行时依赖 GPL 建模工具 |
 
 ### 全局契约（`packages/contracts`）
 
@@ -150,7 +150,9 @@ pnpm typecheck
 
 ### 对局目标与撤离
 
-- 地图「海关工业园」包含海关大楼（红卡档案室）、仓库 A/B、集装箱堆场、加油站、配电房、北码头与地下掩体。
+- 首图「旧港区」（设定原文见 `docs/settings/map.txt`、`container.txt`）北临雾港海湾码头岸线（岸桥、靠泊集装箱货轮、系泊快艇），西翼为多层集装箱街区与龙门吊群，北翼为海关大楼与围墙仓储大院，中南为旧港区总部办公/宿舍/食堂院落群与「灰岸核心舱」隔离保险箱固定稀缺点。
+- 地图采用三层拼装架构：`modules.ts` / `portModules.ts` 定义基础房子（仓库、双层办公楼、小平房、便利店、岗亭、修箱工棚）并拼成仓储大院、集装箱街区、办公院落等模块后旋转复制；东西与南北主干道延伸出围墙外数十米，末端以空气墙与隔离墩收口；相交道路经矩形差集裁切为互不重叠的子矩形，杜绝交叉口共面闪烁。
+- 室内家具与露天物资：基础房间与海关大楼内配有电脑办公桌（发光屏幕/键盘/桌面物资）、会议桌笔记本、工业置物货架（层板货箱与架顶物资）、木质书柜、单人床、工作台与超市货架（`wood`/`screen` 材质，合并渲染且零体积重叠）；物资除室内与桌面/货架刷新外，还在码头广场、集装箱巷道、仓库间隙、加油站周边与延伸公路路肩等**露天位置**批量刷新（位于建筑屋顶之外、不占车道，含港口限定的油样罐与走私暗格）。
 - **公路关卡 / 北码头**为常驻撤离点；**地下掩体撤离点**默认关闭，需在配电房附近找到电闸并拉下（或按 `F` 激活电闸）后开放。
 - 进入开放撤离圈会触发倒计时与屏幕提示；倒计时结束存活即撤离成功。对局时限 25 分钟，超时未撤离按 MIA 结算。
 

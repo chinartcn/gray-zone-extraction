@@ -1,4 +1,5 @@
 import type { DoorState, ExtractionZoneState, PowerSwitchState } from '@gray-zone/raid'
+import { OLD_PORT_ZONES } from '@gray-zone/maps'
 import type { MapDefinition } from './mapLayout'
 
 export interface MapDrawState {
@@ -7,6 +8,12 @@ export interface MapDrawState {
   extractions?: ExtractionZoneState[]
   doors?: DoorState[]
   switches?: PowerSwitchState[]
+}
+
+function hexWithAlpha(hex: string, alpha: number): string {
+  const v = hex.replace('#', '')
+  const n = parseInt(v.length === 3 ? v.split('').map((c) => c + c).join('') : v, 16)
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`
 }
 
 /** 绘制地图（minimap: 玩家朝向朝上旋转；全屏图: 北朝上 -Z 为北） */
@@ -19,22 +26,21 @@ export function drawMapCanvas(
   const ctx = canvas.getContext('2d')!
   const W = canvas.width
   const H = canvas.height
-  const dpr = 1
   ctx.save()
-  ctx.scale(dpr, dpr)
-  ctx.fillStyle = opts.full ? '#151e16' : '#18221a'
+  ctx.fillStyle = opts.full ? '#101d24' : '#12222b'
   ctx.fillRect(0, 0, W, H)
 
-  const scale = opts.full ? Math.min(W, H) / 208 : H / (opts.metersSpan ?? 95)
-  const cx = opts.full ? 0 : state.playerPos[0]
-  const cz = opts.full ? 0 : state.playerPos[2]
+  const vb = map.mapViewBounds
+  const scale = opts.full
+    ? Math.min(W / (vb.maxX - vb.minX), H / (vb.maxZ - vb.minZ))
+    : H / (opts.metersSpan ?? 130)
+  const cx = opts.full ? (vb.minX + vb.maxX) / 2 : state.playerPos[0]
+  const cz = opts.full ? (vb.minZ + vb.maxZ) / 2 : state.playerPos[2]
   const rot = opts.full ? 0 : state.playerYaw
 
-  // 世界坐标 -> 屏幕坐标（旋转使玩家前方朝屏幕上方）
   const project = (wx: number, wz: number): [number, number] => {
     const dx = wx - cx
     const dz = wz - cz
-    // 旋转 -yaw 后，世界 -Z（玩家 yaw=0 朝向）对齐屏幕 -Y
     const rx = dx * Math.cos(rot) - dz * Math.sin(rot)
     const rz = dx * Math.sin(rot) + dz * Math.cos(rot)
     return [W / 2 + rx * scale, H / 2 + rz * scale]
@@ -43,96 +49,147 @@ export function drawMapCanvas(
   const drawRectWorld = (x0: number, z0: number, x1: number, z1: number, fill: string) => {
     ctx.fillStyle = fill
     ctx.beginPath()
-    const pts: [number, number][] = [
-      project(x0, z0),
-      project(x1, z0),
-      project(x1, z1),
-      project(x0, z1),
-    ]
+    const pts: [number, number][] = [project(x0, z0), project(x1, z0), project(x1, z1), project(x0, z1)]
     ctx.moveTo(pts[0]![0], pts[0]![1])
     for (let i = 1; i < 4; i++) ctx.lineTo(pts[i]![0], pts[i]![1])
     ctx.closePath()
     ctx.fill()
   }
 
-  // 围墙内部场地底色
-  drawRectWorld(-96, -96, 96, 96, '#263426')
+  const quayZ = map.quayEdgeZ
+  // 陆域与海域
+  drawRectWorld(-900, quayZ, 900, 900, '#243028')
+  drawRectWorld(-900, -900, 900, quayZ, '#1d4252')
+  // 港区内混凝土场底色
+  drawRectWorld(-146, quayZ, 146, 146, '#2d3b31')
+
+  // 分区色块（半透明叠层，标明集装箱区/旧仓库区/旧港区总部）
+  for (const zr of OLD_PORT_ZONES) {
+    drawRectWorld(zr.x - zr.w / 2, zr.z - zr.d / 2, zr.x + zr.w / 2, zr.z + zr.d / 2, hexWithAlpha(zr.color, opts.full ? 0.2 : 0.13))
+  }
+
   if (opts.full) {
-    // 战术坐标网格（每 25m 一格 + 边缘 A-D / 1-8 标注）
-    ctx.strokeStyle = 'rgba(180,200,170,0.1)'
+    ctx.strokeStyle = 'rgba(190,215,205,0.1)'
     ctx.lineWidth = 1
-    ctx.fillStyle = 'rgba(200,214,190,0.45)'
+    ctx.fillStyle = 'rgba(210,225,214,0.5)'
     ctx.font = '10px monospace'
-    const labels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
-    for (let g = -100, idx = 0; g <= 100; g += 25, idx++) {
-      const p1 = project(g, -100)
-      const p2 = project(g, 100)
-      const q1 = project(-100, g)
-      const q2 = project(100, g)
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F']
+    for (let gx = -150, i = 0; gx <= 150; gx += 50, i++) {
+      const p1 = project(gx, -120)
+      const p2 = project(gx, 210)
       ctx.beginPath()
-      ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1])
-      ctx.moveTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1])
+      ctx.moveTo(p1[0], p1[1])
+      ctx.lineTo(p2[0], p2[1])
       ctx.stroke()
-      if (idx < 8 && g < 100) {
-        const t1 = project(g + 12.5, -97)
-        const t2 = project(-95, g + 12.5)
-        ctx.fillText(String(idx + 1), t1[0] - 3, t1[1] + 8)
-        ctx.fillText(labels[idx]!, t2[0], t2[1] + 3)
-      }
+      const t = project(gx + 2, -120)
+      ctx.fillText(letters[i] ?? '', t[0], t[1] - 4)
+    }
+    for (let gz = -100, i = 0; gz <= 200; gz += 50, i++) {
+      const p1 = project(-190, gz)
+      const p2 = project(190, gz)
+      ctx.beginPath()
+      ctx.moveTo(p1[0], p1[1])
+      ctx.lineTo(p2[0], p2[1])
+      ctx.stroke()
+      const t = project(-193, gz + 2)
+      ctx.fillText(String(i + 1), t[0] - 12, t[1])
     }
   }
+
   // 道路
   for (const r of map.roadRects) {
-    drawRectWorld(r.cx - r.w / 2, r.cz - r.d / 2, r.cx + r.w / 2, r.cz + r.d / 2, '#4b5349')
+    drawRectWorld(r.cx - r.w / 2, r.cz - r.d / 2, r.cx + r.w / 2, r.cz + r.d / 2, '#565f56')
   }
-  // 建筑与大体块 footprint
-  const drawnFoot = new Set<string>()
+
+  // 围墙线段（过滤出长薄墙段，画成细线，不再把墙段涂成大绿块）
+  ctx.strokeStyle = 'rgba(180,198,175,0.75)'
+  ctx.lineWidth = opts.full ? 2 : 1.5
   for (const b of map.staticBoxes) {
-    if (b.size[1] < 1.2 && b.size[0] < 8 && b.size[2] < 8) continue
-    if (b.size[0] >= 190 || b.size[2] >= 190) continue
+    if (b.material === 'invisible' || b.material === 'floor' || b.material === 'yellowCrane') continue
+    if (b.quaternion) continue
     const topY = b.position[1] + b.size[1] / 2
-    if (topY < 2.0) continue
-    const key = `${Math.round(b.position[0])},${Math.round(b.position[2])},${Math.round(b.size[0])},${Math.round(b.size[2])}`
-    if (drawnFoot.has(key)) continue
-    drawnFoot.add(key)
-    drawRectWorld(b.position[0] - b.size[0] / 2, b.position[2] - b.size[2] / 2, b.position[0] + b.size[0] / 2, b.position[2] + b.size[2] / 2, b.material === 'redDoor' ? '#b83c32' : '#73866d')
+    const h = b.size[1]
+    if (topY < 2.2 || h < 2.0 || h > 7.5) continue
+    const alongX = b.size[0] > b.size[2]
+    const len = alongX ? b.size[0] : b.size[2]
+    const thick = alongX ? b.size[2] : b.size[0]
+    if (len < 4 || thick > 1.3) continue
+    const p1 = alongX ? project(b.position[0] - len / 2, b.position[2]) : project(b.position[0], b.position[2] - len / 2)
+    const p2 = alongX ? project(b.position[0] + len / 2, b.position[2]) : project(b.position[0], b.position[2] + len / 2)
+    ctx.beginPath()
+    ctx.moveTo(p1[0], p1[1])
+    ctx.lineTo(p2[0], p2[1])
+    ctx.stroke()
   }
-  // 集装箱色块
+
+  // 建筑屋顶轮廓块（合并绘制，轮廓清晰）
+  for (const f of map.footprints) {
+    drawRectWorld(f.cx - f.w / 2, f.cz - f.d / 2, f.cx + f.w / 2, f.cz + f.d / 2, '#788d72')
+  }
+
+  // 集装箱色块（合并同位置多层堆垛只画一次顶面）
+  const seenCont = new Set<string>()
   for (const p of map.props) {
     if (p.modelKey !== 'world/container') continue
+    if (p.position[1] > 0.5) continue // 只画地面层集装箱，叠高的第二层同位跳过
+    const key = `${Math.round(p.position[0] * 2)},${Math.round(p.position[2] * 2)},${Math.round(p.rotY * 10)}`
+    if (seenCont.has(key)) continue
+    seenCont.add(key)
     const c = Math.cos(p.rotY)
     const s = Math.sin(p.rotY)
-    const lx = 3.03 * Math.abs(c) + 1.2 * Math.abs(s)
-    const lz = 3.03 * Math.abs(s) + 1.2 * Math.abs(c)
+    const lx = 3.03 * Math.abs(c) + 1.22 * Math.abs(s)
+    const lz = 3.03 * Math.abs(s) + 1.22 * Math.abs(c)
     const col = p.tintHex !== undefined ? `#${p.tintHex.toString(16).padStart(6, '0')}` : '#355e63'
     drawRectWorld(p.position[0] - lx, p.position[2] - lz, p.position[0] + lx, p.position[2] + lz, col)
   }
 
-  ctx.lineWidth = 1.5
-  ctx.strokeStyle = 'rgba(140,165,132,0.65)'
-  const corners: [number, number][] = [project(-96, -96), project(96, -96), project(96, 96), project(-96, 96)]
-  ctx.beginPath()
-  ctx.moveTo(corners[0]![0], corners[0]![1])
-  for (let i = 1; i < 4; i++) ctx.lineTo(corners[i]![0], corners[i]![1])
-  ctx.closePath()
-  ctx.stroke()
+  // 海岸线亮边
+  {
+    const p1 = project(-700, quayZ)
+    const p2 = project(700, quayZ)
+    ctx.strokeStyle = '#7fd6e8'
+    ctx.lineWidth = opts.full ? 3 : 2.5
+    ctx.beginPath()
+    ctx.moveTo(p1[0], p1[1])
+    ctx.lineTo(p2[0], p2[1])
+    ctx.stroke()
+  }
+
+  if (opts.full) {
+    // 海域与分区名称标注
+    ctx.textAlign = 'center'
+    ctx.font = 'bold 15px "PingFang SC","Microsoft YaHei",sans-serif'
+    ctx.fillStyle = 'rgba(170,224,240,0.8)'
+    const seaP = project(0, quayZ - 12)
+    ctx.fillText('雾 港 海 湾', seaP[0], seaP[1])
+    for (const zr of OLD_PORT_ZONES) {
+      const zp = project(zr.x, zr.z)
+      ctx.font = 'bold 20px "PingFang SC","Microsoft YaHei",sans-serif'
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'
+      ctx.fillText(zr.name, zp[0] + 1, zp[1] - 48 + 1)
+      ctx.fillStyle = hexWithAlpha(zr.color, 0.95)
+      ctx.fillStyle = 'rgba(255,244,205,0.78)'
+      ctx.fillText(zr.name, zp[0], zp[1] - 48)
+    }
+    ctx.textAlign = 'left'
+  }
 
   // 撤离点
   if (state.extractions) {
     for (const ex of state.extractions) {
       const [sx, sy] = project(ex.position[0], ex.position[2])
       ctx.beginPath()
-      ctx.arc(sx, sy, opts.full ? 9 : 6, 0, Math.PI * 2)
+      ctx.arc(sx, sy, opts.full ? 10 : 6, 0, Math.PI * 2)
       ctx.fillStyle = ex.active ? 'rgba(99,214,139,0.28)' : 'rgba(220,80,80,0.2)'
       ctx.fill()
       ctx.fillStyle = ex.active ? '#63d68b' : '#e06565'
       ctx.beginPath()
       ctx.arc(sx, sy, opts.full ? 4.5 : 3.5, 0, Math.PI * 2)
       ctx.fill()
-      if (opts.full && !ex.active) {
-        ctx.font = '11px sans-serif'
-        ctx.fillStyle = '#ffb0b0'
-        ctx.fillText('需先拉电闸', sx + 9, sy + 16)
+      if (opts.full) {
+        ctx.font = '12px sans-serif'
+        ctx.fillStyle = ex.active ? '#a8f5c3' : '#ffb0b0'
+        ctx.fillText(ex.name + (ex.active ? '' : '（需电闸）'), sx + 12, sy - 8)
       }
     }
   }
@@ -146,7 +203,7 @@ export function drawMapCanvas(
       if (opts.full) {
         ctx.fillStyle = d.unlocked ? '#9ff0b6' : '#ffbcbc'
         ctx.font = '11px sans-serif'
-        ctx.fillText(d.unlocked ? '门禁已开' : '红卡门禁', sx + 8, sy + 18)
+        ctx.fillText(d.unlocked ? '门禁已开' : '红卡门禁', sx + 8, sy + 16)
       }
     }
   }
@@ -155,9 +212,15 @@ export function drawMapCanvas(
       const [sx, sy] = project(sw.position[0], sw.position[2])
       ctx.fillStyle = sw.activated ? '#7be39b' : '#f0d060'
       ctx.fillRect(sx - 4, sy - 4, 8, 8)
+      if (opts.full) {
+        ctx.font = '11px sans-serif'
+        ctx.fillStyle = sw.activated ? '#9ff0b6' : '#f0d060'
+        ctx.fillText(sw.activated ? '电闸已合闸' : '配电房电闸', sx + 8, sy + 14)
+      }
     }
   }
 
+  // 地标名称
   if (!opts.full) {
     ctx.font = 'bold 10px "PingFang SC","Microsoft YaHei",sans-serif'
     ctx.textAlign = 'center'
@@ -172,19 +235,22 @@ export function drawMapCanvas(
     ctx.textAlign = 'left'
   }
 
-  // 地标名称
   if (opts.full) {
-    ctx.font = 'bold 12px "PingFang SC","Microsoft YaHei",sans-serif'
+    ctx.font = 'bold 11px "PingFang SC","Microsoft YaHei",sans-serif'
     ctx.textAlign = 'center'
     for (const lm of map.landmarks) {
+      // 与撤离点/电闸同址的地标不重复标字（撤离点标签已带名称）
+      const nearMarker =
+        (state.extractions ?? []).some((e) => Math.hypot(e.position[0] - lm.x, e.position[2] - lm.z) < 12) ||
+        (state.switches ?? []).some((s) => Math.hypot(s.position[0] - lm.x, s.position[2] - lm.z) < 12)
+      if (nearMarker) continue
       const [sx, sy] = project(lm.x, lm.z)
-      ctx.fillStyle = 'rgba(0,0,0,0.7)'
-      ctx.fillText(lm.name, sx + 1, sy - 13)
+      ctx.fillStyle = 'rgba(0,0,0,0.75)'
+      ctx.fillText(lm.name, sx + 1, sy + 13)
       ctx.fillStyle = '#f0e6c8'
-      ctx.fillText(lm.name, sx, sy - 14)
+      ctx.fillText(lm.name, sx, sy + 12)
     }
     ctx.textAlign = 'left'
-    // 指北针
     ctx.fillStyle = '#e3b85c'
     ctx.font = 'bold 14px sans-serif'
     ctx.fillText('N ↑', W - 36, 24)
@@ -194,7 +260,7 @@ export function drawMapCanvas(
   const [px, py] = project(state.playerPos[0], state.playerPos[2])
   ctx.save()
   ctx.translate(px, py)
-  if (!opts.full) ctx.rotate(0) // 玩家朝上时箭头恒朝上
+  if (!opts.full) ctx.rotate(0)
   else ctx.rotate(-state.playerYaw)
   ctx.fillStyle = '#ffd66b'
   ctx.strokeStyle = '#141a12'
@@ -229,11 +295,10 @@ export function drawCompassCanvas(canvas: HTMLCanvasElement, yawRad: number): vo
   const W = canvas.width
   const H = canvas.height
   ctx.clearRect(0, 0, W, H)
-  // yaw=0 朝北（-Z），顺时针（向右转）yaw 减小 -> 方位角 = -yaw
   let bearing = (-yawRad * 180) / Math.PI
   bearing = ((bearing % 360) + 360) % 360
 
-  const pxPerDeg = W / 100 // 显示 ±50° 视野
+  const pxPerDeg = W / 100
   ctx.font = 'bold 12px sans-serif'
   ctx.textAlign = 'center'
   for (let deg = -60; deg <= 420; deg += 5) {

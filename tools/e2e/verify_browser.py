@@ -1,7 +1,9 @@
+import io
 import json
 import os
 import sys
 from pathlib import Path
+from PIL import Image, ImageStat
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("E2E_BASE_URL", "http://localhost:4173/")
@@ -11,6 +13,12 @@ Path(SHOTS).mkdir(parents=True, exist_ok=True)
 console_errors = []
 page_errors = []
 request_failures = []
+
+
+def snap(page, path):
+    # 等待两个 rAF，确保 WebGL 交换链已完成一帧新绘制，避免软件渲染下偶发读到空缓冲
+    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(null))))")
+    page.screenshot(path=path)
 
 
 def main():
@@ -30,7 +38,7 @@ def main():
         page.wait_for_function("window.__GRAY_ZONE__ && window.__GRAY_ZONE__.ready", timeout=90000)
         page.wait_for_selector('[data-testid="hideout"]', timeout=15000)
         page.wait_for_timeout(800)
-        page.screenshot(path=f"{SHOTS}/01-hideout.png")
+        snap(page, f"{SHOTS}/01-hideout.png")
         print("hideout screenshot ok", flush=True)
 
         # 商人购买测试：主页干净布局 → 打开交易行 → 买一盒 5.45 弹 → 关闭
@@ -42,7 +50,7 @@ def main():
         money_after_buy = page.evaluate("window.__GRAY_ZONE__.getProfile().money")
         print(f"buy test money {money_before} -> {money_after_buy}", flush=True)
         assert money_after_buy < money_before, "商人购买扣款失败"
-        page.screenshot(path=f"{SHOTS}/01b-trader.png")
+        snap(page, f"{SHOTS}/01b-trader.png")
         page.click('[data-testid="close-trader-btn"]')
         page.wait_for_selector('[data-testid="trader-screen"]', state="hidden", timeout=5000)
 
@@ -50,7 +58,7 @@ def main():
         page.click('[data-testid="open-stash-btn"]')
         page.wait_for_selector('[data-testid="stash-panel"]', state="visible", timeout=5000)
         page.wait_for_timeout(200)
-        page.screenshot(path=f"{SHOTS}/01c-stash.png")
+        snap(page, f"{SHOTS}/01c-stash.png")
 
         # 红卡放入安全箱（2D 交互：单击稍候弹操作面板，或右键立即弹出）
         key_uid = page.evaluate("""() => {
@@ -99,7 +107,7 @@ def main():
             g.stepTicks(10);
         }""")
         page.wait_for_timeout(300)
-        page.screenshot(path=f"{SHOTS}/02-raid-spawn.png")
+        snap(page, f"{SHOTS}/02-raid-spawn.png")
 
         # ADS 开镜视角
         page.evaluate("""() => {
@@ -108,26 +116,72 @@ def main():
             g.stepTicks(35);
         }""")
         page.wait_for_timeout(250)
-        page.screenshot(path=f"{SHOTS}/03-ads-view.png")
+        snap(page, f"{SHOTS}/03-ads-view.png")
         page.evaluate("""() => { window.__GRAY_ZONE__.setAds(false); window.__GRAY_ZONE__.stepTicks(10); }""")
 
-        # AI 近景截图：找一个活着的 AI，放到它前方 4m 处（背对或面对观察模型）
+        # AI 近景截图：遍历候选机位（优先背后），要求视线通畅且眼位四周有胶囊净空，并用实拍像素方差兜底
         bot_info = page.evaluate("""() => {
             const g = window.__GRAY_ZONE__;
             const alive = g.getState().bots.filter(b => b.health.alive);
             const b = alive.find(b => Math.abs(b.position[1]) < 0.5) || alive[0];
-            // 放到该 AI 朝向的正前方 3.8 米，看向它胸口
-            const yaw = b.yaw;
-            const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
-            // 放到该 AI 背后 4.2 米观察模型，避免在截图等待期间被 AI 集火打死
-            g.teleport(b.position[0] - fx * 4.2, b.position[1] + 0.05, b.position[2] - fz * 4.2);
-            g.lookAt(b.position[0], b.position[1] + 1.2, b.position[2]);
-            g.stepTicks(2);
+            window.__aiCloseupTargetId = b.id;
             return { id: b.id, name: b.name };
         }""")
         print("ai closeup target:", bot_info, flush=True)
-        page.wait_for_timeout(250)
-        page.screenshot(path=f"{SHOTS}/03b-ai-closeup.png")
+        best_png = None
+        for attempt in range(16):
+            placed = page.evaluate("""(attempt) => {
+                const g = window.__GRAY_ZONE__;
+                const b = g.getState().bots.find(x => x.id === window.__aiCloseupTargetId && x.health.alive)
+                    || g.getState().bots.find(x => x.health.alive);
+                const yaw = b.yaw;
+                const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+                const baseDirs = [[-fx, -fz], [-fz, fx], [fz, -fx], [fx, fz], [-fx + fz, -fz - fx], [-fx - fz, -fz + fx], [fx + fz, fz - fx], [fx - fz, fz + fx]];
+                const dists = [4.0, 5.5, 3.0];
+                const combos = [];
+                for (const d of dists) for (const dir of baseDirs) combos.push([dir[0] * d, dir[1] * d]);
+                // 也支持偏移到附近其它存活 AI 身旁
+                const bots = [b, ...g.getState().bots.filter(x => x.health.alive && x.id !== b.id)];
+                for (let k = 0; k < bots.length && k < 6; k++) {
+                    const bb = bots[k];
+                    const byaw = bb.yaw, bfx = -Math.sin(byaw), bfz = -Math.cos(byaw);
+                    for (const dist of [4.2, 5.6]) {
+                        for (const [ox, oz] of [[-bfx, -bfz], [bfz, -bfx], [-bfz, bfx], [bfx, bfz]]) {
+                            combos.push({ botId: bb.id, pos: bb.position, dx: ox * dist, dz: oz * dist });
+                        }
+                    }
+                }
+                for (let idx = attempt; idx < combos.length; idx++) {
+                    const c = combos[idx];
+                    const bp = c && c.pos ? c.pos : b.position;
+                    const dx = Array.isArray(c) ? c[0] : c.dx;
+                    const dz = Array.isArray(c) ? c[1] : c.dz;
+                    const sx = bp[0] + dx, sz = bp[2] + dz, sy = bp[1] + 0.05, eye = bp[1] + 1.62;
+                    const chest = [bp[0], bp[1] + 1.2, bp[2]];
+                    if (!g.lineOfSight([sx, eye, sz], chest)) continue;
+                    // 眼位水平 0.35m 十字净空（四向射线均能到达对面点）
+                    const clear = g.lineOfSight([sx - 0.35, eye, sz], [sx + 0.35, eye, sz])
+                        && g.lineOfSight([sx, eye, sz - 0.35], [sx, eye, sz + 0.35]);
+                    if (!clear) continue;
+                    g.teleport(sx, sy, sz);
+                    g.lookAt(chest[0], chest[1], chest[2]);
+                    g.stepTicks(3);
+                    return true;
+                }
+                return false;
+            }""", attempt)
+            if not placed:
+                break
+            page.wait_for_timeout(180)
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(null))))")
+            png = page.screenshot()
+            std = ImageStat.Stat(Image.open(io.BytesIO(png)).convert("L").crop((80, 60, 1360, 700))).stddev[0]
+            best_png = png
+            if std > 18:
+                break
+        if best_png:
+            with open(f"{SHOTS}/03b-ai-closeup.png", "wb") as f:
+                f.write(best_png)
 
         # 开地图 M 截图（先脱离 AI 视线，确保截图期间安全）
         page.evaluate("""() => {
@@ -145,7 +199,7 @@ def main():
         }""")
         page.keyboard.press("KeyM")
         page.wait_for_timeout(300)
-        page.screenshot(path=f"{SHOTS}/03c-fullmap.png")
+        snap(page, f"{SHOTS}/03c-fullmap.png")
         page.keyboard.press("Escape")
         page.wait_for_timeout(150)
 
@@ -208,7 +262,7 @@ def main():
         assert opened, f"未能打开容器: {open_res}"
         page.wait_for_selector('[data-testid="loot-modal"]')
         page.wait_for_timeout(200)
-        page.screenshot(path=f"{SHOTS}/04-loot-modal.png")
+        snap(page, f"{SHOTS}/04-loot-modal.png")
         # 单件点击测试
         first_item = page.locator('.g-item[data-source="container"]').first
         if first_item.count() > 0:
@@ -319,7 +373,7 @@ def main():
             g.stepTicks(5);
         }""")
         page.wait_for_timeout(300)
-        page.screenshot(path=f"{SHOTS}/05-red-room.png")
+        snap(page, f"{SHOTS}/05-red-room.png")
 
         # 恢复 AI 原始位置与感知，执行真实战斗验证
         page.evaluate("""() => {
@@ -403,7 +457,7 @@ def main():
         }""", corpse)
         assert corpse_loot, f"未能打开遗体容器: {corpse}"
         page.wait_for_timeout(200)
-        page.screenshot(path=f"{SHOTS}/07-corpse-loot.png")
+        snap(page, f"{SHOTS}/07-corpse-loot.png")
         page.evaluate("window.__GRAY_ZONE__.takeAllInOpen()")
         page.keyboard.press("Escape")
         page.evaluate("window.__GRAY_ZONE__.closeModal()")
@@ -427,7 +481,7 @@ def main():
         assert ext_result["beforeSwitch"] is False, "掩体撤离点拉闸前不应开放"
         assert ext_result["afterSwitch"] is True and ext_result["status"] == "extracted"
         page.wait_for_timeout(300)
-        page.screenshot(path=f"{SHOTS}/09-extract-summary.png")
+        snap(page, f"{SHOTS}/09-extract-summary.png")
         page.click('[data-testid="return-hideout-btn"]')
         page.wait_for_timeout(500)
 

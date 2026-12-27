@@ -71,7 +71,7 @@ export class RaidHud {
         <canvas class="compass-canvas" width="420" height="34"></canvas>
         <div class="raid-timer">25:00</div>
       </div>
-      <div class="minimap-box"><canvas class="minimap-cv" width="160" height="160"></canvas><div class="minimap-label"><span>海关工业园 · [M]</span></div></div>
+      <div class="minimap-box"><canvas class="minimap-cv" width="160" height="160"></canvas><div class="minimap-label"><span>旧港区 · [M]</span></div></div>
       <button type="button" class="hud-settings-btn" data-act="hud-settings" data-testid="hud-settings-btn" title="设置" aria-label="设置">⚙ 设置</button>
       <div class="killfeed"></div>
       <div class="hud-vitals"></div>
@@ -157,7 +157,7 @@ export class RaidHud {
       extractions: state.extractions,
       doors: state.doors,
       switches: state.switches,
-    }, { full: false, metersSpan: 110 })
+    }, { full: false, metersSpan: 125 })
 
     // 击杀播报
     const recentFeed = state.killFeed.slice(-6)

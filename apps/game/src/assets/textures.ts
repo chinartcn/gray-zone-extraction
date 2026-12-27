@@ -48,6 +48,11 @@ export interface MaterialSet {
   greenAccent: THREE.MeshStandardMaterial
   asphalt: THREE.MeshStandardMaterial
   dirtGround: THREE.MeshStandardMaterial
+  yellowCrane: THREE.MeshStandardMaterial
+  rustSteel: THREE.MeshStandardMaterial
+  shipHull: THREE.MeshStandardMaterial
+  shipWhite: THREE.MeshStandardMaterial
+  hullRed: THREE.MeshStandardMaterial
 }
 
 /** 已解码完成的 PBR 纹理缓存（按文件名复用，跨战局共享，不重复网络下载） */
@@ -148,6 +153,11 @@ export function buildMaterials(): MaterialSet {
     dark: new THREE.MeshStandardMaterial({ color: 0x3b3f3a, roughness: 0.9, metalness: 0.08, envMapIntensity: 0.35 }),
     redDoor: new THREE.MeshStandardMaterial({ color: 0x8c2622, roughness: 0.68, metalness: 0.15, envMapIntensity: 0.4 }),
     greenAccent: new THREE.MeshStandardMaterial({ color: 0x3d7a46, roughness: 0.65, metalness: 0.1, emissive: 0x0d2a12, envMapIntensity: 0.35 }),
+    yellowCrane: new THREE.MeshStandardMaterial({ color: 0xd9a52c, roughness: 0.55, metalness: 0.38, envMapIntensity: 0.6 }),
+    rustSteel: new THREE.MeshStandardMaterial({ color: 0x8a4b30, roughness: 0.78, metalness: 0.35, envMapIntensity: 0.4 }),
+    shipHull: new THREE.MeshStandardMaterial({ color: 0x263a4a, roughness: 0.62, metalness: 0.42, envMapIntensity: 0.5 }),
+    shipWhite: new THREE.MeshStandardMaterial({ color: 0xd9ded8, roughness: 0.7, metalness: 0.12, envMapIntensity: 0.4 }),
+    hullRed: new THREE.MeshStandardMaterial({ color: 0x842d24, roughness: 0.75, metalness: 0.25, envMapIntensity: 0.35 }),
     dirtGround,
   }
   return sharedMaterials

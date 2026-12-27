@@ -82,10 +82,9 @@ export function fullName(itemId: string): string {
   return tryGetItemDef(itemId)?.name ?? itemId
 }
 
+/** 格子缩略标签：始终使用物品真实名称，避免与 tooltip / 详情标题不一致 */
 export function displayName(itemId: string): string {
-  const v = ITEM_VISUALS[itemId]?.shortName
-  if (v) return v
-  return fullName(itemId).split(' ')[0] ?? itemId
+  return fullName(itemId)
 }
 
 export function itemValue(itemId: string): number {

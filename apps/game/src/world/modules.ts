@@ -6,13 +6,31 @@
 import type { Vec3 } from '@gray-zone/contracts'
 import type { ContainerSpawnSpec } from '@gray-zone/raid'
 
-export type BoxMaterialKind = 'concrete' | 'floor' | 'metal' | 'trim' | 'dark' | 'redDoor' | 'greenAccent' | 'blueMetal'
+export type BoxMaterialKind =
+  | 'concrete'
+  | 'floor'
+  | 'metal'
+  | 'trim'
+  | 'dark'
+  | 'redDoor'
+  | 'greenAccent'
+  | 'blueMetal'
+  | 'yellowCrane'
+  | 'rustSteel'
+  | 'shipHull'
+  | 'shipWhite'
+  | 'hullRed'
+  | 'wood'
+  | 'screen'
+  | 'invisible'
 
 export interface MapStaticBox {
   position: Vec3
   size: Vec3
   quaternion?: [number, number, number, number]
   material: BoxMaterialKind
+  /** 可选标签：'furniture' 表示室内家具，便于测试防重叠与检查 */
+  tag?: string
 }
 
 export interface MapProp {
@@ -60,9 +78,11 @@ export function addBoxInto(
   size: Vec3,
   material: BoxMaterialKind,
   quaternion?: [number, number, number, number],
+  tag?: string,
 ): void {
   const b: MapStaticBox = { position, size, material }
   if (quaternion) b.quaternion = quaternion
+  if (tag) b.tag = tag
   out.push(b)
 }
 
@@ -121,7 +141,8 @@ export function buildWallSideInto(
 /** 可复用建筑模块：带门窗开口切分、地板、屋顶的实心碰撞体集合 */
 export function buildBuildingInto(out: MapStaticBox[], opts: BuildingOpts): void {
   const { cx, cz, width: w, depth: d, height: h, openings = [], thickness: t = 0.4, matKind = 'concrete', roof = true, slab = true } = opts
-  if (slab) addBoxInto(out, [cx, -0.06, cz], [w + 0.6, 0.12, d + 0.6], 'floor')
+  // 底板顶面抬到 y=0.02，避免与地面（顶面 y=0）共面闪烁；0.02m 高差不影响 KCC 通行
+  if (slab) addBoxInto(out, [cx, -0.04, cz], [w + 0.6, 0.12, d + 0.6], 'floor')
   buildWallSideInto(out, cx, cz, w, d, h, t, 'north', openings, matKind)
   buildWallSideInto(out, cx, cz, w, d, h, t, 'south', openings, matKind)
   buildWallSideInto(out, cx, cz, w, d, h, t, 'east', openings, matKind)

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { ITEM_LIST } from '@gray-zone/items'
 import { autoAdd, canPlaceAt, countInGrid, gridItemFootprint, makeGrid, placeAt } from '@gray-zone/inventory'
+import { displayName, fullName } from './itemMeta'
+import { itemIconHtml } from './gridComponents'
 import { createDefaultProfile } from '@gray-zone/raid'
 import {
   applyDropToProfile,
@@ -155,5 +158,13 @@ describe('2D 网格拖拽与仓库操作移植', () => {
     expect(r.ok).toBe(true)
     expect(countInGrid(r.grid, 'ammo_9_fmj')).toBe(before)
     expect(r.grid.items.filter((i) => i.itemId === 'ammo_9_fmj').length).toBe(2)
+  })
+
+  it('仓库格子缩略名与物品真实名称完全一致', () => {
+    for (const def of ITEM_LIST) {
+      expect(displayName(def.id)).toBe(def.name)
+      expect(fullName(def.id)).toBe(def.name)
+      expect(itemIconHtml(def.id, { size: 64 })).toContain(`>${def.name}</span>`)
+    }
   })
 })
