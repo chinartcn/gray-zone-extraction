@@ -38,6 +38,22 @@ export interface MapArtTheme {
   exposure: number
   accentCss: string
   minimapBg: string
+  /** 模型材质线性色令牌（供客户端 assets/models.ts 分类读取，禁止硬编码正则写死颜色） */
+  materialEnvIntensity: number
+  materialDarkLinear: readonly [number, number, number]
+  materialPolymerLinear: readonly [number, number, number]
+  materialSteelLinear: readonly [number, number, number]
+  materialDoorplateLinear: readonly [number, number, number]
+  materialLensLinear: readonly [number, number, number]
+  /** 材质分类正则令牌：替代客户端硬编码材质名匹配 */
+  materialMatchers: {
+    doorplate: string
+    steelcase: string
+    lens: string
+    darkKeep: string
+    polymer: string
+    steel: string
+  }
 }
 
 export interface MapZoneRect {
@@ -83,6 +99,20 @@ const makeArt = (partial: Partial<MapArtTheme> & Pick<MapArtTheme, 'fogColorHex'
   envIntensity: 0.45,
   exposure: 1.08,
   minimapBg: '#18221a',
+  materialEnvIntensity: 1.2,
+  materialDarkLinear: [0.022, 0.024, 0.026],
+  materialPolymerLinear: [0.032, 0.033, 0.031],
+  materialSteelLinear: [0.05, 0.052, 0.056],
+  materialDoorplateLinear: [0.085, 0.09, 0.095],
+  materialLensLinear: [0.2, 0.65, 0.56],
+  materialMatchers: {
+    doorplate: 'doorplate',
+    steelcase: 'steelcase',
+    lens: 'lens',
+    darkKeep: 'rubber|tire|bumper|glass|black',
+    polymer: 'poly|grip|stock|plastic',
+    steel: 'steel|rail|anodized|barrel|metal',
+  },
   ...partial,
 })
 
@@ -121,6 +151,8 @@ export const MAP_LIST: readonly MapMeta[] = [
       accentCss: '#e3b85c',
       sunAzimuthDeg: 128,
       sunPolarDeg: 62,
+      hemiIntensity: 1.45,
+      sunIntensity: 2.7,
     }),
   },
   {
@@ -143,7 +175,10 @@ export const MAP_LIST: readonly MapMeta[] = [
       { name: '装卸区', x: -62, z: -40, w: 50, d: 40, color: '#58634a' },
       { name: '火车总部', x: 62, z: -38, w: 50, d: 42, color: '#6a5240' },
     ],
-    art: makeArt({ fogColorHex: 0x2b3d45, fogDensity: 0.011, sunIntensity: 1.6, hemiIntensity: 1.1, accentCss: '#6fd3e6' }),
+    art: makeArt({
+      fogColorHex: 0x2b3d45, fogDensity: 0.011, sunIntensity: 1.6, hemiIntensity: 1.1, accentCss: '#6fd3e6',
+      materialDarkLinear: [0.018, 0.025, 0.03], materialSteelLinear: [0.04, 0.055, 0.065],
+    }),
   },
   {
     id: 'tidal_npp',
@@ -187,7 +222,10 @@ export const MAP_LIST: readonly MapMeta[] = [
       { name: '白塔生物所', x: 46, z: -34, w: 50, d: 48, color: '#5c7280' },
       { name: '老城区', x: 34, z: 48, w: 80, d: 40, color: '#685645' },
     ],
-    art: makeArt({ fogColorHex: 0x7c8e96, fogDensity: 0.0045, sunColorHex: 0xe4f4ff, accentCss: '#7ee8d8' }),
+    art: makeArt({
+      fogColorHex: 0x7c8e96, fogDensity: 0.0045, sunColorHex: 0xe4f4ff, accentCss: '#7ee8d8',
+      materialPolymerLinear: [0.032, 0.04, 0.038], materialLensLinear: [0.15, 0.72, 0.66],
+    }),
   },
   {
     id: 'northshore',

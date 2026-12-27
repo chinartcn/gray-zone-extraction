@@ -14,6 +14,7 @@ import {
 } from '@gray-zone/raid'
 import { bestEquipSlot, moveBetweenCarryGrids } from '../engine/loadoutOps'
 import { catName, esc, iconFor, itemSubText, renderGridHtml, tooltipHtml } from './format'
+import { buttonHtml, emptyStateHtml, itemCardHtml, panelHtml, statTileHtml, tabsHtml } from './components'
 
 export interface HideoutHost {
   getProfile: () => ProfileData
@@ -40,6 +41,7 @@ export class HideoutScreen {
   private selected: Sel = null
   private confirmReset = false
   private spawnIndex = 0
+  private mobileTab: 'gear' | 'stash' | 'trader' = 'gear'
 
   constructor(parent: HTMLElement, private host: HideoutHost) {
     this.root = document.createElement('div')
@@ -89,27 +91,27 @@ export class HideoutScreen {
       </div>`
     }).join('')
 
-    // 详情面板
-    let detailHtml = `<div class="detail-card">点击仓库物品：装备、放入口袋/背包/安全箱或出售。<br/>点击左侧已装备栏位可将其卸回仓库。<br/><span style="color:#e3c98b">安全箱（2×2）在阵亡/超时后依然保留其中物品。</span></div>`
+    // 详情面板（统一走 itemCardHtml 组件）
+    let detailHtml = itemCardHtml('点击仓库物品：装备、放入口袋/背包/安全箱或出售。<br/>点击左侧已装备栏位可将其卸回仓库。<br/><span style="color:#e3c98b">安全箱（2×2）在阵亡/超时后依然保留其中物品。</span>')
     const selItem = this.findSelectedItem(p)
     if (selItem && this.selected) {
       const def = getItemDef(selItem.itemId)
       const btns: string[] = []
       if (this.selected.kind === 'stash') {
         if (def.category === 'weapon' || def.category === 'armor' || def.category === 'helmet' || def.category === 'backpack') {
-          btns.push(`<button class="btn small primary" data-act="equip-stash">装备</button>`)
+          btns.push(buttonHtml('装备', { act: 'equip-stash', variant: 'small primary' }))
         }
-        btns.push(`<button class="btn small" data-act="to-bag">放入背包</button>`)
-        btns.push(`<button class="btn small" data-act="to-pockets">放入口袋</button>`)
-        btns.push(`<button class="btn small" data-act="to-secure">放入安全箱</button>`)
-        btns.push(`<button class="btn small danger" data-act="sell-one">出售 ₽${Math.round(def.baseValue * 0.85 * selItem.count).toLocaleString()}</button>`)
+        btns.push(buttonHtml('放入背包', { act: 'to-bag', variant: 'small' }))
+        btns.push(buttonHtml('放入口袋', { act: 'to-pockets', variant: 'small' }))
+        btns.push(buttonHtml('放入安全箱', { act: 'to-secure', variant: 'small' }))
+        btns.push(buttonHtml(`出售 ₽${Math.round(def.baseValue * 0.85 * selItem.count).toLocaleString()}`, { act: 'sell-one', variant: 'small danger' }))
       } else {
-        btns.push(`<button class="btn small primary" data-act="to-stash">存入仓库</button>`)
-        if (this.selected.kind !== 'secure') btns.push(`<button class="btn small" data-act="mv-secure">移到安全箱</button>`)
-        if (this.selected.kind !== 'bag') btns.push(`<button class="btn small" data-act="mv-bag">移到背包</button>`)
-        if (this.selected.kind !== 'pockets') btns.push(`<button class="btn small" data-act="mv-pockets">移到口袋</button>`)
+        btns.push(buttonHtml('存入仓库', { act: 'to-stash', variant: 'small primary' }))
+        if (this.selected.kind !== 'secure') btns.push(buttonHtml('移到安全箱', { act: 'mv-secure', variant: 'small' }))
+        if (this.selected.kind !== 'bag') btns.push(buttonHtml('移到背包', { act: 'mv-bag', variant: 'small' }))
+        if (this.selected.kind !== 'pockets') btns.push(buttonHtml('移到口袋', { act: 'mv-pockets', variant: 'small' }))
       }
-      detailHtml = `<div class="detail-card">${tooltipHtml(selItem)}<div class="detail-actions">${btns.join('')}</div></div>`
+      detailHtml = itemCardHtml(tooltipHtml(selItem), btns.join(''))
     }
 
     const traderHtml = TRADER_STOCK.map((id) => {
@@ -119,70 +121,64 @@ export class HideoutScreen {
         <img src="${iconFor(id)}" alt=""/>
         <div class="tr-name">${esc(d.name)}<small>${catName(d.category)} · 单价 ₽${d.baseValue.toLocaleString()}</small></div>
         <input type="number" min="1" max="300" value="${defQty}" data-buyqty="${esc(id)}" style="width:48px;background:#121812;color:#eee;border:1px solid #445;padding:3px;font-size:11px"/>
-        <button class="btn small" data-buy="${esc(id)}">购买</button>
+        ${buttonHtml('购买', { variant: 'small', attrs: `data-buy="${esc(id)}"` })}
       </div>`
     }).join('')
 
     const carryGrids = (['bag', 'pockets', 'secure'] as const).map((k) => {
       const title = k === 'bag' ? `背包 (${lo.bag.width}×${lo.bag.height})` : k === 'pockets' ? '口袋 4×2' : '安全箱 2×2'
-      return `<div><div style="font-size:11px;color:#aebba5;margin-bottom:4px">${title}</div>${lo[k].width > 0 ? renderGridHtml(lo[k], `lo-${k}`, 32, this.selected?.kind === k ? this.selected.uid : undefined) : '<div style="font-size:11px;color:#777">无背包</div>'}</div>`
+      return `<div><div class="gz-subtitle">${title}</div>${lo[k].width > 0 ? renderGridHtml(lo[k], `lo-${k}`, 32, this.selected?.kind === k ? this.selected.uid : undefined) : emptyStateHtml('无背包')}</div>`
     }).join('')
+
+    const statsHtml = [
+      statTileHtml('行动', String(p.stats.raids)),
+      statTileHtml('撤离', String(p.stats.extractions)),
+      statTileHtml('撤离率', `${survival}%`),
+      statTileHtml('击杀', String(p.stats.kills)),
+      statTileHtml('累计带出价值', `₽${p.stats.totalLootValue.toLocaleString()}`),
+    ].join('')
 
     this.root.innerHTML = `
       <div class="ho-header">
         <div class="ho-brand"><h1>灰区突围</h1><div class="sub">GRAY ZONE EXTRACTION · 藏身处 / 整备大厅</div></div>
-        <div class="ho-stats">
-          <span>行动<b>${p.stats.raids}</b></span>
-          <span>撤离<b>${p.stats.extractions}</b></span>
-          <span>撤离率<b>${survival}%</b></span>
-          <span>击杀<b>${p.stats.kills}</b></span>
-          <span>累计带出价值<b>₽${p.stats.totalLootValue.toLocaleString()}</b></span>
-        </div>
-        <div style="display:flex;align-items:center">
+        <div class="ho-stats ho-stats-grid">${statsHtml}</div>
+        <div class="ho-head-actions">
           <span class="ho-money" data-testid="money">₽${p.money.toLocaleString()}</span>
-          <select data-testid="spawn-select" id="spawn-select" style="background:#1d281e;color:#eee;border:1px solid #5c7253;padding:9px;font-size:13px;margin-right:10px">
+          <select data-testid="spawn-select" id="spawn-select" class="ho-select">
             ${this.host.spawns.map((s, i) => `<option value="${i}" ${i === this.spawnIndex ? 'selected' : ''}>出生点：${esc(s.name)}</option>`).join('')}
           </select>
-          <button class="btn primary" data-act="start" data-testid="start-raid-btn">进入战局 ▸</button>
+          ${buttonHtml('进入战局 ▸', { act: 'start', testId: 'start-raid-btn', variant: 'primary' })}
         </div>
       </div>
       <div class="ho-actions">
-        <button class="btn" data-act="auto-kit" data-testid="auto-kit-btn">⚡ 一键战备配装</button>
-        <button class="btn" data-act="stow" data-testid="stow-btn">一键卸下存入仓库</button>
-        <button class="btn" data-act="sell-val" data-testid="sell-val-btn">出售仓库贵重品</button>
+        ${buttonHtml('⚡ 一键战备配装', { act: 'auto-kit', testId: 'auto-kit-btn' })}
+        ${buttonHtml('一键卸下存入仓库', { act: 'stow', testId: 'stow-btn' })}
+        ${buttonHtml('出售仓库贵重品', { act: 'sell-val', testId: 'sell-val-btn' })}
         <span style="flex:1"></span>
-        <button class="btn danger" data-act="reset" data-testid="reset-save-btn">${this.confirmReset ? '确认清空存档重来？' : '重置存档'}</button>
+        ${buttonHtml(this.confirmReset ? '确认清空存档重来？' : '重置存档', { act: 'reset', testId: 'reset-save-btn', variant: 'danger' })}
       </div>
-      <div class="ho-main">
-        <div class="panel">
-          <div class="panel-h"><span>出战装备</span><span class="muted">点击查看 3D · 点击卸下</span></div>
-          <div class="panel-body" style="display:flex;flex-direction:column">
-            <div style="display:flex;gap:8px;flex-wrap:wrap">${slotsHtml}</div>
-            <div id="preview-wrap"><canvas id="preview-canvas" width="620" height="380"></canvas><div id="preview-label"></div></div>
-            <div style="padding:0 2px">${detailHtml}</div>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-h"><span>仓库 · 口袋 · 背包 · 安全箱</span><span class="muted">左：携带中 | 右：仓库（滚轮浏览）</span></div>
-          <div class="panel-body">
-            <div style="display:grid;grid-template-columns:auto 1fr;gap:12px">
-              <div style="background:#141b15;padding:8px;border:1px solid #2c392c">
-                <div style="font-size:12px;color:#e3c98b;margin-bottom:6px">随身携行（带入下一局）</div>
-                <div style="display:flex;flex-direction:column;gap:8px">${carryGrids}</div>
-              </div>
-              <div>
-                <div style="font-size:12px;color:#e3c98b;margin-bottom:6px">仓库 (${p.stash.items.length} 格占用) <span style="color:#8fa089;font-weight:400">— 点击物品选择操作</span></div>
-                <div style="overflow:auto;max-height:640px;padding:4px;background:#101610;border:1px solid #2c392c">
-                  ${renderGridHtml(p.stash, 'stash', 36, this.selected?.kind === 'stash' ? this.selected.uid : undefined)}
-                </div>
+      ${tabsHtml([{ id: 'gear', label: '出战装备' }, { id: 'stash', label: '仓库物资' }, { id: 'trader', label: '商人补给' }], this.mobileTab)}
+      <div class="ho-main" data-mobile-tab="${this.mobileTab}">
+        ${panelHtml('出战装备', `
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${slotsHtml}</div>
+          <div id="preview-wrap"><canvas id="preview-canvas" width="620" height="380"></canvas><div id="preview-label"></div></div>
+          <div style="padding:0 2px">${detailHtml}</div>
+        `, { muted: '点击查看 3D · 点击卸下', bodyStyle: 'display:flex;flex-direction:column' })}
+        ${panelHtml('仓库 · 口袋 · 背包 · 安全箱', `
+          <div class="ho-storage-grid">
+            <div class="ho-carry-box">
+              <div class="gz-subtitle">随身携行（带入下一局）</div>
+              <div style="display:flex;flex-direction:column;gap:8px">${carryGrids}</div>
+            </div>
+            <div>
+              <div class="gz-subtitle">仓库 (${p.stash.items.length} 格占用) <span class="muted">— 点击物品选择操作</span></div>
+              <div class="ho-stash-scroll">
+                ${renderGridHtml(p.stash, 'stash', 36, this.selected?.kind === 'stash' ? this.selected.uid : undefined)}
               </div>
             </div>
           </div>
-        </div>
-        <div class="panel">
-          <div class="panel-h"><span>商人 · 军火与补给</span><span class="muted">按需购买入仓库</span></div>
-          <div class="panel-body">${traderHtml}</div>
-        </div>
+        `, { muted: '左：携带中 | 右：仓库（滚轮浏览）' })}
+        ${panelHtml('商人 · 军火与补给', traderHtml, { muted: '按需购买入仓库' })}
       </div>
       <div class="ho-footer">
         <span>键鼠操作：WASD 移动 · Shift 冲刺 · C 蹲伏 · 空格 跳跃 · 左键 射击 · 右键 机瞄 · R 换弹 · 1/2 切枪 · 4-7 药品 · F 搜刮/互动 · Tab 背包 · M 地图</span>
@@ -201,6 +197,15 @@ export class HideoutScreen {
 
   private onClick(ev: MouseEvent): void {
     const t = ev.target as HTMLElement
+    const tabEl = t.closest('[data-tab]') as HTMLElement | null
+    if (tabEl) {
+      const tab = tabEl.dataset['tab']
+      if (tab === 'gear' || tab === 'stash' || tab === 'trader') {
+        this.mobileTab = tab
+        this.render()
+      }
+      return
+    }
     const actEl = t.closest('[data-act]') as HTMLElement | null
     const p = this.host.getProfile()
 

@@ -1,33 +1,29 @@
 import type { Vec3 } from '@gray-zone/contracts'
 import type { BotSpawnSpec, ContainerSpawnSpec, DoorSpec, ExtractionSpec, SwitchSpec } from '@gray-zone/raid'
+import {
+  addBoxInto,
+  addRampInto,
+  addWallRunInto,
+  buildBuildingInto,
+  buildContainerYard,
+  buildWallSideInto,
+  createContainerSpawner,
+  placeBarrierLine,
+  placeCarWrecks,
+  placeSandbagLine,
+  type BoxMaterialKind,
+  type BuildingOpts,
+  type MapProp,
+  type MapSign,
+  type MapStaticBox,
+  type Opening,
+  type Side,
+} from './modules'
+
+export type { BoxMaterialKind, MapProp, MapSign, MapStaticBox } from './modules'
 
 export const MAP_HALF_SIZE = 95
 export const CUSTOMS_MID_TOP_Y = 3.52
-
-export type BoxMaterialKind = 'concrete' | 'floor' | 'metal' | 'trim' | 'dark' | 'redDoor' | 'greenAccent' | 'blueMetal'
-
-export interface MapStaticBox {
-  position: Vec3
-  size: Vec3
-  quaternion?: [number, number, number, number]
-  material: BoxMaterialKind
-}
-
-export interface MapProp {
-  modelKey: string
-  position: Vec3
-  rotY: number
-  tintHex?: number
-}
-
-export interface MapSign {
-  text: string
-  position: Vec3
-  rotY: number
-  width: number
-  bg: string
-  fg: string
-}
 
 export interface PlayerSpawnOption {
   name: string
@@ -51,28 +47,6 @@ export interface MapDefinition {
   roadRects: { cx: number; cz: number; w: number; d: number }[]
 }
 
-type Side = 'north' | 'south' | 'east' | 'west'
-interface Opening {
-  side: Side
-  offset: number
-  width: number
-  height: number
-  sill?: number
-}
-
-interface BuildingOpts {
-  cx: number
-  cz: number
-  width: number // X 全宽
-  depth: number // Z 全深
-  height: number
-  openings?: Opening[]
-  roof?: boolean
-  thickness?: number
-  matKind?: BoxMaterialKind
-  slab?: boolean
-}
-
 const out: MapStaticBox[] = []
 const props: MapProp[] = []
 const signs: MapSign[] = []
@@ -80,88 +54,32 @@ const lampPositions: Vec3[] = []
 const containerSpawns: ContainerSpawnSpec[] = []
 
 function addBox(position: Vec3, size: Vec3, material: BoxMaterialKind, quaternion?: [number, number, number, number]) {
-  const b: MapStaticBox = { position, size, material }
-  if (quaternion) b.quaternion = quaternion
-  out.push(b)
+  addBoxInto(out, position, size, material, quaternion)
 }
 
-/** 在墙段上按门窗开口切分，产出与视觉完全一致的实体碰撞盒 */
 function addWallRun(axis: 'x' | 'z', fixedCoord: number, startAlong: number, endAlong: number, y0: number, y1: number, thickness: number, mat: BoxMaterialKind) {
-  if (endAlong - startAlong < 0.02 || y1 - y0 < 0.02) return
-  const midAlong = (startAlong + endAlong) / 2
-  const len = endAlong - startAlong
-  if (axis === 'x') addBox([midAlong, (y0 + y1) / 2, fixedCoord], [len, y1 - y0, thickness], mat)
-  else addBox([fixedCoord, (y0 + y1) / 2, midAlong], [thickness, y1 - y0, len], mat)
+  addWallRunInto(out, axis, fixedCoord, startAlong, endAlong, y0, y1, thickness, mat)
 }
 
 function buildWallSide(cx: number, cz: number, w: number, d: number, h: number, t: number, side: Side, openings: Opening[], mat: BoxMaterialKind) {
-  const isX = side === 'north' || side === 'south'
-  const halfL = (isX ? w : d) / 2
-  const fixed = side === 'north' ? cz - d / 2 : side === 'south' ? cz + d / 2 : side === 'west' ? cx - w / 2 : cx + w / 2
-  const axis = isX ? 'x' : 'z'
-  const sideOpens = openings
-    .filter((o) => o.side === side)
-    .map((o) => ({ s: Math.max(-halfL, o.offset - o.width / 2), e: Math.min(halfL, o.offset + o.width / 2), sill: o.sill ?? 0, top: (o.sill ?? 0) + o.height }))
-    .sort((a, b) => a.s - b.s)
-
-  let cursor = -halfL
-  for (const o of sideOpens) {
-    // 开口左侧实墙（用世界沿轴坐标）
-    const leftStart = (isX ? cx : cz) + cursor
-    const leftEnd = (isX ? cx : cz) + o.s
-    addWallRun(axis, fixed, leftStart, leftEnd, 0, h, t, mat)
-    if (o.sill > 0) addWallRun(axis, fixed, leftEnd, (isX ? cx : cz) + o.e, 0, o.sill, t, mat)
-    if (o.top < h) addWallRun(axis, fixed, leftEnd, (isX ? cx : cz) + o.e, o.top, h, t, mat)
-    cursor = o.e
-  }
-  addWallRun(axis, fixed, (isX ? cx : cz) + cursor, (isX ? cx : cz) + halfL, 0, h, t, mat)
+  buildWallSideInto(out, cx, cz, w, d, h, t, side, openings, mat)
 }
 
 function buildBuilding(opts: BuildingOpts) {
-  const { cx, cz, width: w, depth: d, height: h, openings = [], thickness: t = 0.4, matKind = 'concrete', roof = true, slab = true } = opts
-  if (slab) addBox([cx, -0.06, cz], [w + 0.6, 0.12, d + 0.6], 'floor')
-  buildWallSide(cx, cz, w, d, h, t, 'north', openings, matKind)
-  buildWallSide(cx, cz, w, d, h, t, 'south', openings, matKind)
-  buildWallSide(cx, cz, w, d, h, t, 'east', openings, matKind)
-  buildWallSide(cx, cz, w, d, h, t, 'west', openings, matKind)
-  if (roof) addBox([cx, h + 0.15, cz], [w + 0.7, 0.3, d + 0.7], 'dark')
+  buildBuildingInto(out, opts)
 }
 
-/** 斜坡：从 (x, y0, zStart) 升到 (x, y1, zEnd)，坡面宽度 width */
 function addRamp(x: number, y0: number, zStart: number, y1: number, zEnd: number, width: number, thickness = 0.22) {
-  const run = Math.abs(zEnd - zStart)
-  const rise = y1 - y0
-  const len = Math.hypot(run, rise)
-  // 角度使 -Z 端抬高：要求 zEnd < zStart（向北升高），否则调整四元数符号
-  const goingNorth = zEnd < zStart
-  const theta = goingNorth ? Math.atan2(rise, run) : -Math.atan2(rise, run)
-  const q: [number, number, number, number] = [Math.sin(theta / 2), 0, 0, Math.cos(theta / 2)]
-  const nx = 0
-  const ny = Math.cos(theta)
-  const nz = Math.sin(theta)
-  const midSurfY = (y0 + y1) / 2
-  const midSurfZ = (zStart + zEnd) / 2
-  const cy = midSurfY - (thickness / 2) * ny
-  const cz = midSurfZ - (thickness / 2) * nz
-  addBox([x, cy, cz], [width, thickness, len], 'concrete', q)
-}
-
-let containerSeq = 0
-function placeContainer(x: number, z: number, rotY: number, stackLevel = 0, tintHex?: number, withPhysics = true) {
-  // 集装箱模型原点在底面，高度约 2.6m；上下堆叠时叠在下一层之上
-  const baseY = stackLevel * 2.6
-  void withPhysics
-  props.push({ modelKey: 'world/container', position: [x, baseY, z], rotY, ...(tintHex ? { tintHex } : {}) })
+  addRampInto(out, x, y0, zStart, y1, zEnd, width, thickness)
 }
 
 function addProp(modelKey: string, x: number, y: number, z: number, rotY = 0, tintHex?: number) {
   props.push({ modelKey, position: [x, y, z], rotY, ...(tintHex !== undefined ? { tintHex } : {}) })
 }
 
-let crateSeq = 1
+const spawner = createContainerSpawner('c')
 function loot(archetypeId: string, x: number, y: number, z: number, rotY = 0, prefix = 'c') {
-  const sourceId = `${prefix}-${String(crateSeq++).padStart(3, '0')}`
-  containerSpawns.push({ sourceId, archetypeId, position: [x, y, z], rotY })
+  containerSpawns.push(spawner.place(archetypeId, x, y, z, rotY, prefix))
 }
 
 export function buildMapDefinition(): MapDefinition {
@@ -170,9 +88,7 @@ export function buildMapDefinition(): MapDefinition {
   signs.length = 0
   lampPositions.length = 0
   containerSpawns.length = 0
-  crateSeq = 1
-  containerSeq = 0
-  void containerSeq
+  spawner.reset()
 
   // ── 地面与围墙 ──────────────────────────────────────────────────────────
   addBox([0, -0.5, 0], [240, 1, 240], 'floor') // 顶面 Y=0
@@ -236,15 +152,19 @@ export function buildMapDefinition(): MapDefinition {
   containerSpawns.push({ sourceId: 'red-safe-1', archetypeId: 'red_safe', position: [-11.2, 0, -45.2], rotY: Math.PI })
   containerSpawns.push({ sourceId: 'red-safe-2', archetypeId: 'red_safe', position: [-8.4, 0, -45.2], rotY: Math.PI })
   loot('safe', -11.5, 0, -40.5, 0, 'red')
+  loot('safe_small', -6.3, 0, -41.4, 0.3, 'red')
   loot('crate_weapon', -4.6, 0, -45.4, 0, 'red')
   loot('crate_military', -3.6, 0, -40.2, 0, 'red')
 
-  // 海关一楼散点物资
+  // 海关一楼散点物资（含新目录容器：海关锁柜 / 抽屉柜 / 手提箱）
   loot('safe', 4.5, 0, -45, 0.2, 'cus')
   loot('duffel', -0.5, 0, -44, 0.5, 'cus')
-  loot('medcase', 6.5, 0, -39.5, 0, 'cus')
-  loot('crate_wood', -10.5, 0, -31, 0, 'cus')
-  loot('crate_wood', 3.5, 0, -31, 0.3, 'cus')
+  loot('suitcase', 1.6, 0, -46.5, 0.4, 'cus')
+  loot('med_kit', 6.5, 0, -39.5, 0, 'cus')
+  loot('customs_lockbox', 11.5, 0, -34.5, -Math.PI / 2, 'cus')
+  loot('drawer_cabinet', 10.5, 0, -29.8, -Math.PI / 2, 'cus')
+  loot('plank_crate', -10.5, 0, -31, 0, 'cus')
+  loot('plank_crate', 3.5, 0, -31, 0.3, 'cus')
   loot('crate_military', 11.5, 0, -45, 0, 'cus')
 
   // 海关二楼物资（y = CUSTOMS_MID_TOP_Y）
@@ -252,7 +172,9 @@ export function buildMapDefinition(): MapDefinition {
   loot('crate_military', 4, CUSTOMS_MID_TOP_Y, -45, 0, '2f')
   loot('crate_weapon', -6, CUSTOMS_MID_TOP_Y, -40, 1.57, '2f')
   loot('crate_weapon', 6, CUSTOMS_MID_TOP_Y, -32, 0, '2f')
-  loot('medcase', -11, CUSTOMS_MID_TOP_Y, -32, 0, '2f')
+  loot('customs_lockbox', 8, CUSTOMS_MID_TOP_Y, -36, -Math.PI / 2, '2f')
+  loot('pc_case', 1, CUSTOMS_MID_TOP_Y, -34.5, 0, '2f')
+  loot('med_kit', -11, CUSTOMS_MID_TOP_Y, -32, 0, '2f')
   addProp('world/sandbag_wall', -5, CUSTOMS_MID_TOP_Y, -29.3, 0)
   addProp('world/sandbag_wall', 4, CUSTOMS_MID_TOP_Y, -29.3, 0)
 
@@ -269,8 +191,8 @@ export function buildMapDefinition(): MapDefinition {
   signs.push({ text: '仓库 A · 西区', position: [-46, 5.2, -50.2], rotY: 0, width: 7, bg: '#2b2f27', fg: '#e6e0c8' })
   lampPositions.push([-50, 5.4, -58], [-41, 5.4, -58])
   for (const [dx, dz, type] of [
-    [-8, -4, 'crate_military'], [-5.5, -4, 'crate_wood'], [-2, -5, 'crate_weapon'], [3, -4.5, 'crate_wood'], [7, -3, 'crate_military'],
-    [-7, 1, 'duffel'], [-3, 3, 'crate_wood'], [2, 2, 'medcase'], [6, 3.5, 'crate_weapon'], [8, -0.5, 'duffel'], [0, -1, 'safe'],
+    [-8, -4, 'crate_military'], [-5.5, -4, 'plank_crate'], [-2, -5, 'crate_weapon'], [3, -4.5, 'plank_crate'], [7, -3, 'crate_military'],
+    [-7, 1, 'duffel'], [-3, 3, 'plank_crate'], [2, 2, 'med_kit'], [6, 3.5, 'crate_weapon'], [8, -0.5, 'duffel'], [0, -1, 'safe'],
   ] as const) {
     loot(type, -46 + dx, 0, -58 + dz, 0.1 * dx, 'wa')
   }
@@ -287,8 +209,8 @@ export function buildMapDefinition(): MapDefinition {
   signs.push({ text: '仓库 B · 东区', position: [37.2, 5.2, 38], rotY: -Math.PI / 2, width: 7, bg: '#2b2f27', fg: '#e6e0c8' })
   lampPositions.push([44, 5.4, 38], [52, 5.4, 38])
   for (const [dx, dz, type] of [
-    [-6, -4, 'crate_weapon'], [-2, -4, 'crate_military'], [4, -3, 'crate_wood'], [7, 0, 'safe'], [-5, 2, 'crate_wood'],
-    [-1, 4, 'duffel'], [4, 4, 'crate_military'], [8, -4, 'medcase'], [-7, -1, 'duffel'],
+    [-6, -4, 'crate_weapon'], [-2, -4, 'crate_military'], [4, -3, 'plank_crate'], [7, 0, 'safe'], [-5, 2, 'plank_crate'],
+    [-1, 4, 'duffel'], [4, 4, 'crate_military'], [8, -4, 'med_kit'], [-7, -1, 'duffel'],
   ] as const) {
     loot(type, 48 + dx, 0, 38 + dz, 0.2, 'wb')
   }
@@ -306,9 +228,10 @@ export function buildMapDefinition(): MapDefinition {
   signs.push({ text: '加油站便利超市', position: [36.9, 3.5, -14], rotY: -Math.PI / 2, width: 5.6, bg: '#8a2318', fg: '#fff6d6' })
   lampPositions.push([44, 3.7, -14])
   loot('safe', 48.5, 0, -17, 0, 'gas')
-  loot('medcase', 48, 0, -11, 0.3, 'gas')
+  loot('cash_register', 45, 0, -16.2, Math.PI / 2, 'gas')
+  loot('med_kit', 48, 0, -11, 0.3, 'gas')
   loot('duffel', 41, 0, -11, 0, 'gas')
-  loot('crate_wood', 41, 0, -17.5, 0, 'gas')
+  loot('plank_crate', 41, 0, -17.5, 0, 'gas')
   loot('duffel', 46, 0, -17.5, 0, 'gas')
   // 加油棚与油泵
   addBox([28, 4.8, -14], [13, 0.35, 12], 'trim')
@@ -338,23 +261,23 @@ export function buildMapDefinition(): MapDefinition {
     { x: -62, z: -26, rot: 0, stack: 1 },
     { x: -55, z: -28, rot: 0, stack: 0 },
   ]
-  for (const d of yardDefs) {
-    for (let level = 0; level < d.stack; level++) {
-      placeContainer(d.x, d.z, d.rot, level, containerTints[(containerSeq++) % containerTints.length]!)
-    }
-  }
+  buildContainerYard(props, yardDefs, containerTints)
   loot('duffel', -44.5, 0, 2, 0.2, 'cy')
   loot('duffel', -37.5, 0, 12, -0.4, 'cy')
   loot('crate_military', -44.5, 0, 7, 0, 'cy')
-  loot('crate_wood', -44.5, 0, 22, 0, 'cy')
+  loot('plank_crate', -44.5, 0, 22, 0, 'cy')
   loot('crate_military', -30, 0, 22, 0.4, 'cy')
   loot('crate_weapon', -54, 0, 16, 0.9, 'cy')
   loot('duffel', -53, 0, 27, 1.2, 'cy')
-  loot('medcase', -36, 0, 5, 0, 'cy')
-  loot('crate_wood', -28, 0, -4, 0.2, 'cy')
+  loot('med_kit', -36, 0, 5, 0, 'cy')
+  loot('plank_crate', -28, 0, -4, 0.2, 'cy')
   loot('crate_military', -63, 0, -19, 0.5, 'cy')
   loot('duffel', -31, 0, 36, 0.1, 'cy')
   loot('crate_weapon', -43, 0, -8, 0.7, 'cy')
+  // 旧港区特色容器：海运集装箱（12s 长搜 / 28m 声纹）与吊机控制箱
+  loot('sea_container_loot', -26, 0, 18, Math.PI / 2, 'cy')
+  loot('sea_container_loot', -64, 0, 30, Math.PI / 2, 'cy')
+  loot('crane_control_box', -29, 0, 8, 0.2, 'cy')
 
   // ── 配电房与电闸（西部） ────────────────────────────────────────────────
   buildBuilding({
@@ -366,7 +289,7 @@ export function buildMapDefinition(): MapDefinition {
   // 电闸箱（小静态碰撞盒，交互位置）
   addBox([-68, 1.2, -10.8], [0.8, 1.1, 0.35], 'greenAccent')
   loot('crate_military', -69.5, 0, -6.2, 0.4, 'sub')
-  loot('crate_wood', -65.5, 0, -5.8, 0, 'sub')
+  loot('plank_crate', -65.5, 0, -5.8, 0, 'sub')
   addProp('world/jersey_barrier', -62, 0, -13, 0.2)
   addProp('world/jersey_barrier', -62, 0, -3, -0.2)
 
@@ -379,6 +302,7 @@ export function buildMapDefinition(): MapDefinition {
   addBox([bunkerPos[0], 1.1, bunkerPos[2] - 3.95], [4.2, 2.2, 0.2], 'greenAccent')
   signs.push({ text: '地下掩体撤离点', position: [bunkerPos[0], 3.0, bunkerPos[2] + 5.35], rotY: 0, width: 5.5, bg: '#1d3527', fg: '#7dffb2' })
   loot('crate_military', bunkerPos[0] - 3.1, 0, bunkerPos[2] + 3.2, 0, 'bunk')
+  loot('safe_large', bunkerPos[0] + 3, 0, bunkerPos[2] + 1, 0, 'bunk')
   addProp('world/sandbag_wall', bunkerPos[0] - 3.5, 0, bunkerPos[2] + 6.5, 0)
   addProp('world/sandbag_wall', bunkerPos[0] + 3.5, 0, bunkerPos[2] + 6.5, 0)
 
@@ -395,7 +319,7 @@ export function buildMapDefinition(): MapDefinition {
   }
   loot('crate_military', 12.5, 0, 84.5, 0.3, 'road')
   loot('duffel', 23.5, 0, 84.5, 0, 'road')
-  loot('medcase', 13, 0, 74.5, 0, 'road')
+  loot('med_kit', 13, 0, 74.5, 0, 'road')
 
   // ── 北码头撤离点（常开快艇） ────────────────────────────────────────────
   const dockExPos: Vec3 = [-22, 0, -85]
@@ -409,42 +333,34 @@ export function buildMapDefinition(): MapDefinition {
   addProp('world/barrel', -16.1, 0, -88.3, 0.4)
   loot('crate_military', -17.5, 0, -84, 0, 'dock')
   loot('duffel', -26, 0, -83, 0.2, 'dock')
+  loot('hiking_pack', -25, 0, -87, 0.4, 'dock')
 
   // ── 全图道路掩体：报废汽车、混凝土墩、油桶 ──────────────────────────────
-  const carPlacements: [number, number, number, number?][] = [
+  placeCarWrecks(props, [
     [16, -18, 0.15], [21, -46, -0.1], [14, 36, 3.1], [22, 56, 0.05], [15.5, -68, -0.2],
     [-18, 15, 1.5], [5, 21, 1.62], [-36, 20, 1.5], [56, 16, 1.48], [-4, -20, 1.6],
     [32, -26, 0.4], [-70, 38, 1.2], [65, -32, 0.2], [-24, 62, 1.8],
-  ]
-  for (const [x, z, r, _] of carPlacements) {
-    const tints = [0x3f5668, 0x6b3d32, 0x3c4238, 0x5c5f66, 0x7b6b45]
-    addProp('world/car_wreck', x, 0, z, r, tints[Math.abs(Math.round(x + z)) % tints.length]!)
-  }
+  ])
 
-  const barrierLines: [number, number, number][] = [
+  for (const [x, z, r] of [
     [-8, -14, 0], [10, -14, 0], [-30, -30, 0.3], [34, -46, 0], [34, -52, 0], [-24, 46, 0], [30, 44, 0.4],
     [58, -38, 1.2], [-58, 58, 0.1], [60, 64, 0.2], [6, 60, 1.57], [30, 62, 1.57],
     [-80, 10, 0], [-80, -34, 0], [76, 8, 0.2], [74, 52, 1.5],
-  ]
-  for (const [x, z, r] of barrierLines) {
-    addProp('world/jersey_barrier', x, 0, z, r)
-    addProp('world/jersey_barrier', x + Math.sin(r) * 2.5, 0, z + Math.cos(r) * 2.5, r)
-  }
+  ] as const) placeBarrierLine(props, x, z, r)
 
-  const extraSandbags: [number, number, number][] = [
+  placeSandbagLine(props, [
     [-18, -34, 0], [22, -34, 0.1], [-32, 36, 0.8], [30, 8, 0], [-8, 44, 0.3], [54, 4, 1.2], [-54, -38, 0],
-  ]
-  for (const [x, z, r] of extraSandbags) addProp('world/sandbag_wall', x, 0, z, r)
+  ])
 
   // 公路零散补给
   loot('duffel', -12, 0, 33, 0.4, 'r')
-  loot('crate_wood', 28, 0, 3, 0.1, 'r')
-  loot('medcase', -22, 0, 54, 0, 'r')
-  loot('crate_wood', 66, 0, 12, 0.5, 'r')
+  loot('plank_crate', 28, 0, 3, 0.1, 'r')
+  loot('med_kit', -22, 0, 54, 0, 'r')
+  loot('plank_crate', 66, 0, 12, 0.5, 'r')
   loot('duffel', -64, 0, 66, 0, 'r')
   loot('crate_military', 62, 0, -44, 0.2, 'r')
   loot('duffel', -12, 0, -62, 0, 'r')
-  loot('crate_wood', 38, 0, -66, 0.3, 'r')
+  loot('plank_crate', 38, 0, -66, 0.3, 'r')
 
   const extractions: ExtractionSpec[] = [
     { id: 'ex_road', name: '公路关卡', position: roadExPos, radius: 5.5, requiredSec: 10, condition: { type: 'always' } },

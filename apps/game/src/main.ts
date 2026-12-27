@@ -4,13 +4,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { dist3, norm3, sub3, type Vec3 } from '@gray-zone/contracts'
 import { effectiveSpreadRad, movementSpeedFactor, totalHpRatio } from '@gray-zone/combat'
 import { getItemDef, ITEM_CATALOG } from '@gray-zone/items'
-import { loadoutWeight } from '@gray-zone/inventory'
+import { countInLoadout, loadoutWeight } from '@gray-zone/inventory'
 import { getLootArchetype } from '@gray-zone/loot'
+import { getMapMeta, type MapArtTheme } from '@gray-zone/maps'
 import {
   applyRaidToProfile,
   armorSpeedPenalty,
   createDefaultProfile,
   createRaidState,
+  getContainerDisplayName,
   profileToSnapshot,
   snapshotToProfile,
   stepRaid,
@@ -34,6 +36,8 @@ import { ModalManager } from './ui/modals'
 import { HideoutScreen } from './ui/hideout'
 import { showSummaryModal } from './ui/summary'
 import { quickMedMap, setIconProvider } from './ui/format'
+import { toastHtml } from './ui/components'
+import { TouchControls, type TouchAction } from './ui/touchControls'
 
 const SAVE_KEY = 'gray-zone.save.v1'
 const FIXED_DT = 1 / 60
@@ -57,6 +61,8 @@ export interface GrayZoneDebugApi {
   stepTicks: (n: number, cmdsOnFirst?: RaidCommand[]) => void
   trigger: (held: boolean, ads?: boolean) => void
   openNearestLoot: (sourceId?: string) => boolean
+  startSearch: (sourceId: string) => RaidEvent[]
+  cancelSearch: () => void
   closeModal: () => void
   takeAllInOpen: () => void
   listContainers: () => { sourceId: string; position: Vec3; itemCount: number; archetypeId: string }[]
@@ -65,6 +71,7 @@ export interface GrayZoneDebugApi {
   setAds: (ads: boolean) => void
   lineOfSight: (from: Vec3, to: Vec3) => boolean
   summaryOpen: () => boolean
+  setTouchMode: (enabled: boolean) => void
   setTimeOfDaySpeed?: never
 }
 
@@ -77,6 +84,7 @@ class GrayZoneApp {
   private colliderHulls: Record<string, { hulls: number[][] }> = {}
   private iconMap = new Map<string, string>()
   private map: MapDefinition = buildMapDefinition()
+  private art: MapArtTheme = getMapMeta('old_port').art
   private sound = new SoundEngine()
   private vm = new ViewmodelController()
   private effects!: EffectsManager
@@ -110,14 +118,25 @@ class GrayZoneApp {
   private timeSec = 0
   private currentPrompt: { kind: 'loot' | 'door' | 'switch'; id: string; text: string } | null = null
   private toastContainer: HTMLElement
+  private touch: TouchControls | null = null
+  private touchMove = { x: 0, y: 0 }
+  private touchForced: boolean | null = null
+
+  private isTouchDevice(): boolean {
+    return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 900
+  }
+
+  private isTouchEnabled(): boolean {
+    return this.touchForced ?? this.isTouchDevice()
+  }
 
   constructor(private canvas: HTMLCanvasElement, private uiRoot: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isTouchEnabled() ? 1.25 : 1.5))
     this.renderer.setSize(window.innerWidth, window.innerHeight)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.08
+    this.renderer.toneMappingExposure = this.art.exposure
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.autoClear = false
@@ -126,9 +145,13 @@ class GrayZoneApp {
     this.envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
     pmrem.dispose()
     this.scene.environment = this.envTex
-    this.scene.environmentIntensity = 0.45
+    this.scene.environmentIntensity = this.art.envIntensity
 
     this.camera.rotation.order = 'YXZ'
+
+    // 将地图主题色同步给 UI 层（组件与地图预览共用）
+    this.uiRoot.style.setProperty('--gz-accent', this.art.accentCss)
+    this.uiRoot.style.setProperty('--gz-map-bg', this.art.minimapBg)
 
     this.toastContainer = document.createElement('div')
     this.toastContainer.className = 'toast-stack'
@@ -152,7 +175,7 @@ class GrayZoneApp {
     this.setBoot('正在读取资产清单与 Hullyeah 碰撞凸包…', 20)
     const manifest = await fetchManifest()
     this.colliderHulls = await fetchColliderHulls()
-    this.models = new ModelLibrary(manifest)
+    this.models = new ModelLibrary(manifest, this.art)
     this.vm.attachLibrary(this.models)
     this.vm.attachEnvironment(this.envTex)
     await this.models.loadAll((done, total) => {
@@ -218,6 +241,19 @@ class GrayZoneApp {
       spawns: this.map.playerSpawns.map((s) => ({ name: s.name, position: s.position })),
     })
 
+    this.touch = new TouchControls(this.uiRoot, {
+      shouldShow: () => this.isTouchEnabled() && !!this.state && this.state.status === 'active' && !this.summaryData && !this.modals.isOpen,
+      move: (x, y) => { this.touchMove.x = x; this.touchMove.y = y },
+      look: (dx, dy) => {
+        if (!this.state || this.modals.isOpen || this.summaryData) return
+        const sens = 0.0038 * (this.state.player.ads ? 0.55 : 1)
+        this.yaw -= dx * sens
+        this.pitch = Math.max(-1.48, Math.min(1.48, this.pitch - dy * sens))
+        this.vm.onLookDelta(dx, dy)
+      },
+      action: (a, down) => this.onTouchAction(a, down),
+    })
+
     this.setBoot('准备就绪', 100)
     document.getElementById('boot-screen')?.remove()
     this.hideout.show()
@@ -254,11 +290,11 @@ class GrayZoneApp {
 
   private notify(text: string, bad = false): void {
     const el = document.createElement('div')
-    el.className = `toast ${bad ? 'bad' : ''}`
-    el.textContent = text
-    this.toastContainer.appendChild(el)
+    el.innerHTML = toastHtml(text, bad)
+    const toast = el.firstElementChild!
+    this.toastContainer.appendChild(toast)
     while (this.toastContainer.children.length > 5) this.toastContainer.firstElementChild?.remove()
-    setTimeout(() => el.remove(), 3200)
+    setTimeout(() => toast.remove(), 3200)
   }
 
   // ─── 战局生命周期 ──────────────────────────────────────────────────────
@@ -324,7 +360,7 @@ class GrayZoneApp {
 
     // 场景
     this.scene.background = null
-    this.worldVisuals = buildWorldScene(this.scene, this.map, this.models)
+    this.worldVisuals = buildWorldScene(this.scene, this.map, this.models, this.art)
     for (const bot of state.bots) {
       const view = new CharacterView(this.models, bot.ai?.faction === 'raider')
       this.scene.add(view.root)
@@ -481,6 +517,58 @@ class GrayZoneApp {
     this.queuedCommands.push({ type: 'trigger', held: false, ads: false })
   }
 
+  private onTouchAction(a: TouchAction, down: boolean): void {
+    if (!this.state || this.state.status !== 'active' || this.summaryData) return
+    this.sound.unlock()
+    if (this.modals.isOpen && (a === 'fire' || a === 'ads')) return
+    switch (a) {
+      case 'fire': this.mouseDown = down; break
+      case 'ads': this.rightMouseDown = down; break
+      case 'sprint':
+      case 'jump': {
+        const code = a === 'sprint' ? 'ShiftLeft' : 'Space'
+        if (down) this.keys.add(code)
+        else this.keys.delete(code)
+        break
+      }
+      case 'crouch': if (down) this.crouching = !this.crouching; break
+      case 'reload': if (down) this.queuedCommands.push({ type: 'reload' }); break
+      case 'interact': if (down) { if (this.modals.isOpen) this.modals.close(); else this.interact() }; break
+      case 'primary': if (down) this.queuedCommands.push({ type: 'switchSlot', slot: 'primary' }); break
+      case 'secondary': if (down) this.queuedCommands.push({ type: 'switchSlot', slot: 'secondary' }); break
+      case 'inventory':
+      case 'map': {
+        if (!down) break
+        const kind = a === 'inventory' ? 'inventory' : 'map'
+        if (this.modals.currentKind === kind) this.modals.close()
+        else (kind === 'inventory' ? this.modals.openInventory() : this.modals.openMap())
+        this.releaseTrigger()
+        break
+      }
+      default: {
+        if (!down || !a.startsWith('med')) break
+        const qm = quickMedMap(this.state.player.loadout)[a.slice(-1)]
+        if (qm) {
+          this.queuedCommands.push({ type: 'useMed', itemUid: qm.uid })
+          this.sound.medUse()
+        } else this.notify('身上没有对应类型的药品', true)
+        break
+      }
+    }
+    this.touch?.syncVisible()
+  }
+
+  /** 按容器原型发起初搜：长搜走 searchTask 计时，快搜/已搜完直接弹出搜刮窗 */
+  private beginLootSearch(sourceId: string): void {
+    const evs = this.runCommandsNow([{ type: 'startSearch', sourceId }])
+    if (evs.some((e) => e.type === 'searchStarted' || (e.type === 'searchFinished' && e.sourceId === sourceId))) {
+      this.releaseTrigger()
+      this.sound.uiClick()
+    } else if (evs.some((e) => e.type === 'notice' && e.text.includes('锁死'))) {
+      this.sound.locked()
+    }
+  }
+
   private interact(): void {
     if (!this.state || !this.pw || this.state.status !== 'active' || !this.state.player.health.alive) return
     const st = this.state
@@ -489,6 +577,10 @@ class GrayZoneApp {
       return
     }
     if (this.modals.isOpen) this.modals.close()
+    if (st.searchTask) {
+      this.runCommandsNow([{ type: 'cancelSearch' }])
+      return
+    }
     const target = this.currentPrompt
     if (!target) {
       // 宽松兜底：找最近容器（方便窄视角或准星略偏时按 F）
@@ -497,16 +589,11 @@ class GrayZoneApp {
         const d = Math.hypot(c.position[0] - st.player.position[0], c.position[2] - st.player.position[2])
         if (d < 2.8 && Math.abs(c.position[1] - st.player.position[1]) < 2.2 && (!best || d < best.d)) best = { id: c.sourceId, d }
       }
-      if (best) {
-        this.modals.openLoot(best.id)
-        this.releaseTrigger()
-      }
+      if (best) this.beginLootSearch(best.id)
       return
     }
     if (target.kind === 'loot') {
-      this.modals.openLoot(target.id)
-      this.releaseTrigger()
-      this.sound.uiClick()
+      this.beginLootSearch(target.id)
     } else if (target.kind === 'door') {
       this.runCommandsNow([{ type: 'unlockDoor', doorId: target.id }])
     } else {
@@ -528,8 +615,9 @@ class GrayZoneApp {
     this.pitch = Math.max(-1.48, Math.min(1.48, this.pitch + arrowPitch * 1.5 * FIXED_DT))
 
     const modalOpen = this.modals.isOpen
-    const forwardAxis = modalOpen ? 0 : (this.keys.has('KeyW') ? 1 : 0) - (this.keys.has('KeyS') ? 1 : 0)
-    const rightAxis = modalOpen ? 0 : (this.keys.has('KeyD') ? 1 : 0) - (this.keys.has('KeyA') ? 1 : 0)
+    const clampAxis = (v: number) => Math.max(-1, Math.min(1, v))
+    const forwardAxis = modalOpen ? 0 : clampAxis((this.keys.has('KeyW') ? 1 : 0) - (this.keys.has('KeyS') ? 1 : 0) + this.touchMove.y)
+    const rightAxis = modalOpen ? 0 : clampAxis((this.keys.has('KeyD') ? 1 : 0) - (this.keys.has('KeyA') ? 1 : 0) + this.touchMove.x)
     const crouchNow = this.crouching || this.keys.has('ControlLeft')
     const wantSprint = !modalOpen && (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) && forwardAxis > 0.1 && !this.rightMouseDown && player.stamina > 2
 
@@ -668,6 +756,22 @@ class GrayZoneApp {
           this.sound.loot()
           if (this.modals.isOpen) this.modals.refresh()
           break
+        case 'searchStarted':
+          this.sound.searchStart()
+          if (e.noiseRadius >= 14) this.notify(`搜刮声响较大（${e.noiseRadius}m），附近敌人可能赶来查看`)
+          break
+        case 'searchNoise':
+          this.sound.searchNoise(e.radius)
+          break
+        case 'searchFinished':
+          this.sound.searchFinish()
+          this.notify(`${e.name} 搜刮完成`)
+          if (!this.modals.isOpen) this.modals.openLoot(e.sourceId)
+          break
+        case 'searchCancelled':
+          this.sound.searchCancel()
+          this.notify(e.reason, true)
+          break
         case 'doorUnlocked':
           this.sound.doorUnlock()
           this.notify(`${e.name} 已解锁`)
@@ -684,6 +788,7 @@ class GrayZoneApp {
           break
         case 'notice':
           this.notify(e.text, true)
+          if (e.text.includes('锁死')) this.sound.locked()
           break
         case 'raidEnded':
           this.settleRaid(e.result.success)
@@ -734,11 +839,13 @@ class GrayZoneApp {
     this.timeSec += dt
 
     if (!this.state) {
+      this.touch?.syncVisible()
       if (this.preview && this.hideout.root.style.display !== 'none') this.preview.render(dt)
       // 藏身处背景渲染：柔和环境 + 检视台独立渲染，主画布只清背景
       this.renderer.clear()
       return
     }
+    this.touch?.syncVisible()
 
     this.accumulator += dt
     let steps = 0
@@ -799,13 +906,24 @@ class GrayZoneApp {
     this.currentPrompt = modalBlocking ? null : this.findPrompt(eyePos, [viewDir.x, viewDir.y, viewDir.z])
     const hp = (p.health.parts.head.hp + p.health.parts.thorax.hp + p.health.parts.stomach.hp)
     void hp
+    const searchTask = st.searchTask
+    const searchContainer = searchTask ? st.containers.find((c) => c.sourceId === searchTask.sourceId) : undefined
+    const searchArch = searchContainer ? getLootArchetype(searchContainer.archetypeId) : undefined
     this.hud?.update(dt, st, {
       spreadPx: Math.tan(spreadRad) * (window.innerHeight * 0.5) / Math.tan((this.camera.fov * Math.PI) / 360) + 4,
       ads: p.ads,
       prompt: this.currentPrompt ? { key: 'F', text: this.currentPrompt.text } : null,
       targetInfo,
-      pointerLocked: document.pointerLockElement === this.canvas,
+      pointerLocked: this.touch?.visible ? true : document.pointerLockElement === this.canvas,
       interactionLocked: modalBlocking,
+      search: searchTask
+        ? {
+            name: searchContainer ? getContainerDisplayName(searchContainer) : '容器',
+            remainingSec: searchTask.remainingSec,
+            totalSec: searchTask.totalSec,
+            noiseRadius: searchArch?.noiseRadius ?? 0,
+          }
+        : null,
     })
   }
 
@@ -852,8 +970,11 @@ class GrayZoneApp {
       const arch = getLootArchetype(best.c.archetypeId)
       const label = best.c.corpseOfId ? '阵亡者遗体' : arch.name
       const n = best.c.grid.items.length
+      const keyId = best.c.lockedByKeyId ?? arch.lockedByKeyId
+      const lockTag = keyId && countInLoadout(st.player.loadout, keyId) === 0 ? ` · 需 ${getItemDef(keyId).name}` : ''
+      const searchTag = !best.c.searchDone && arch.searchSec >= 5 ? ` · 长搜 ${arch.searchSec}s` : ''
       void eyePos
-      return { kind: 'loot', id: best.c.sourceId, text: `搜刮 ${label}${n > 0 ? `（${n} 项物品）` : '（已空）'}` }
+      return { kind: 'loot', id: best.c.sourceId, text: `搜刮 ${label}${searchTag}${lockTag}${n > 0 ? `（${n} 项物品）` : '（已空）'}` }
     }
     return null
   }
@@ -863,6 +984,7 @@ class GrayZoneApp {
     this.camera.updateProjectionMatrix()
     this.renderer.setSize(window.innerWidth, window.innerHeight)
     this.vm.onResize(window.innerWidth / window.innerHeight)
+    this.touch?.syncVisible()
   }
 
   // ─── 自动化与调试接口 ─────────────────────────────────────────────────
@@ -935,6 +1057,8 @@ class GrayZoneApp {
         this.modals.openLoot(best.id)
         return this.modals.currentKind === 'loot'
       },
+      startSearch: (sourceId) => this.runCommandsNow([{ type: 'startSearch', sourceId }]),
+      cancelSearch: () => this.runCommandsNow([{ type: 'cancelSearch' }]),
       closeModal: () => this.modals.close(),
       takeAllInOpen: () => {
         const sid = this.modals.openSourceId
@@ -949,6 +1073,10 @@ class GrayZoneApp {
       },
       lineOfSight: (from, to) => this.pw?.hasLineOfSight(from, to) ?? false,
       summaryOpen: () => Boolean(document.querySelector('[data-testid="summary-screen"]')),
+      setTouchMode: (enabled) => {
+        this.touchForced = enabled
+        this.touch?.syncVisible()
+      },
     }
     window.__GRAY_ZONE__ = api
   }

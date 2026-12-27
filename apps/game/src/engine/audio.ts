@@ -98,6 +98,30 @@ export class SoundEngine {
     this.tone(620, 880, 0.09, 0.14, 'sine', 0.08)
   }
 
+  searchStart(): void {
+    this.noiseBurst(0.09, 0.22, 2400, 0, 'bandpass')
+    this.tone(420, 560, 0.08, 0.1, 'sine', 0.05)
+  }
+
+  /** 搜刮声纹：半径越大声响越明显，提示玩家可能被 AI 听见 */
+  searchNoise(radius: number): void {
+    const loud = Math.min(1, radius / 24)
+    this.noiseBurst(0.06, 0.08 + loud * 0.12, 1200 + loud * 1400, 0, 'bandpass')
+  }
+
+  searchFinish(): void {
+    this.tone(640, 980, 0.12, 0.16, 'triangle')
+  }
+
+  searchCancel(): void {
+    this.tone(360, 210, 0.12, 0.12, 'sine')
+  }
+
+  locked(): void {
+    this.tone(210, 150, 0.1, 0.18, 'square')
+    this.tone(160, 120, 0.12, 0.14, 'square', 0.11)
+  }
+
   uiClick(): void {
     this.tone(880, 660, 0.04, 0.12, 'sine')
   }

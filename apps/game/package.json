@@ -17,6 +17,7 @@
     "@gray-zone/inventory": "workspace:*",
     "@gray-zone/items": "workspace:*",
     "@gray-zone/loot": "workspace:*",
+    "@gray-zone/maps": "workspace:*",
     "@gray-zone/raid": "workspace:*",
     "three": "0.187.0"
   },

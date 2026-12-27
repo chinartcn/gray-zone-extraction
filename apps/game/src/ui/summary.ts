@@ -1,6 +1,7 @@
 import { getItemDef } from '@gray-zone/items'
 import type { RaidSettlementSummary } from '@gray-zone/raid'
 import { esc, iconFor } from './format'
+import { buttonHtml, emptyStateHtml, statTileHtml } from './components'
 
 function itemChip(itemId: string, count: number): string {
   const badge = count > 1 ? ` <b style="color:#e3c98b;margin-left:2px">×${count}</b>` : ''
@@ -13,7 +14,7 @@ function itemChip(itemId: string, count: number): string {
 }
 
 function groupedChips(ids: string[]): string {
-  if (ids.length === 0) return '<span style="font-size:12px;color:#8fa089">无</span>'
+  if (ids.length === 0) return emptyStateHtml('无')
   const counts = new Map<string, number>()
   for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1)
   return [...counts.entries()].map(([id, n]) => itemChip(id, n)).join('')
@@ -40,11 +41,11 @@ export function showSummaryModal(
       <h1>${title}</h1>
       <div class="summary-sub">${r.success ? '你活着离开了灰区，带出的战利品已写入仓库。' : '除安全箱内物品外，其余携带装备与物资已遗落在战局中。'}（对局 ID：${esc(r.raidId)}）</div>
       <div class="sum-grid">
-        <div class="sum-stat"><div class="k">存活时长</div><div class="v">${mins}分${String(secs).padStart(2, '0')}秒</div></div>
-        <div class="sum-stat"><div class="k">击杀敌人</div><div class="v">${summary.kills}</div></div>
-        <div class="sum-stat"><div class="k">造成伤害</div><div class="v">${summary.damageDealt}</div></div>
-        <div class="sum-stat"><div class="k">带出估值</div><div class="v">₽${summary.extractedLootValue.toLocaleString()}</div></div>
-        <div class="sum-stat"><div class="k">遗失估值</div><div class="v">₽${summary.lostValueEstimate.toLocaleString()}</div></div>
+        ${statTileHtml('存活时长', `${mins}分${String(secs).padStart(2, '0')}秒`)}
+        ${statTileHtml('击杀敌人', String(summary.kills))}
+        ${statTileHtml('造成伤害', String(summary.damageDealt))}
+        ${statTileHtml('带出估值', `₽${summary.extractedLootValue.toLocaleString()}`)}
+        ${statTileHtml('遗失估值', `₽${summary.lostValueEstimate.toLocaleString()}`)}
       </div>
       <div class="sum-lists">
         <div class="sum-list">
@@ -58,7 +59,7 @@ export function showSummaryModal(
       </div>
       <div class="sum-notes">${summary.notes.map((n) => `· ${esc(n)}`).join('<br/>')}</div>
       <div style="display:flex;justify-content:flex-end;gap:10px">
-        <button class="btn primary" data-testid="return-hideout-btn">返回藏身处整备 ▸</button>
+        ${buttonHtml('返回藏身处整备 ▸', { testId: 'return-hideout-btn', variant: 'primary' })}
       </div>
     </div>
   `

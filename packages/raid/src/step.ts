@@ -1,4 +1,4 @@
-import { add3, clamp, dist3, scale3, type Vec3 } from '@gray-zone/contracts'
+import { add3, clamp, dist3, scale3, type ItemId, type Vec3 } from '@gray-zone/contracts'
 import { staminaDrainPerSec, tickHealth } from '@gray-zone/combat'
 import {
   countInLoadout,

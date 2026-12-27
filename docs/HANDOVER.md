@@ -1,6 +1,6 @@
 # 灰区突围 · 当前进度与后续工作计划（HANDOVER）
 
-> 更新时间：本次提交时刻
+> 更新时间：2026-12-27（本轮续开发完成）
 > 用途：把「已经跑通的成果」和「还没做完的部分」明确分开，便于任何人接手继续开发。
 > 状态标记：✅ 已完成并有绿灯证据 · 🟡 进行中/部分完成 · ⬜ 未开始
 
@@ -11,7 +11,7 @@
 《灰区突围》（Gray Zone Extraction）是一个跑在浏览器里的 **搜打撤（loot → shoot → extract）3D 射击** 原型：
 一个可完整对局的 TypeScript + three.js + Rapier 单体应用，配一套 pnpm/Turborepo 的确定性模拟内核与自建资产管线。
 **上一轮交付（功能完整版）已经全绿**：51 项单测 / 14 个测试任务、严格类型检查、全量构建、真浏览器双局 E2E（0 报错）。
-**本轮新增需求**（多地图 + 容器目录 + 可复用 UI/美术 + 移动端适配）**只完成了一半**，本文件记录断点位置。
+**本轮续开发已把新增需求全部收尾**：90 个 GLB / 45 组凸包全量跑通、61 项单测 / 17 个测试任务、严格类型检查、全量构建、桌面双局 E2E（含长搜/声纹/上锁/新容器）与移动端触屏 E2E 均 0 报错。本文件保留任务清单与工程约束供后续接手参考。
 
 ---
 
@@ -50,54 +50,53 @@
 | 对局内核：搜刮计时 + 声纹 + 上锁校验 | ✅ | `packages/raid` 新增 `searchTask`、`startSearch/cancelSearch` 命令、`searchStarted/searchFinished/searchNoise/searchCancelled` 事件；AI 听觉按声纹半径过滤 |
 | 地图数据包 | ✅ | 新包 `@gray-zone/maps`：6 张地图元数据（旧港区/雾港站/潮岸核电站/灰岸生物实验区/北岸工业区/对峙港）、势力设定、灰潮周期脉冲函数、美术主题令牌；**零 three/DOM 依赖**（过边界测试） |
 | 美术部件库 + 参数化生成器 | ✅ | `tools/assets/scripts/sculta-parts.mjs`（可复用部件函数）+ `gen-sculta.mjs`（参数化拼装 46 个新容器/物品模型源） |
-| 资产管线接入生成器 | 🟡 | `build-assets.mjs` 已改为自动先生成 `.sculta` 再合并进 `MODEL_REGISTRY`；**全量 90 个模型的导出/凸包/图标/清单尚未完整跑通一次（需复跑确认）** |
+| 资产管线接入生成器 | ✅ | `pnpm assets` 全量跑通：90 个 GLB、45 组 Hullyeah 凸包、5 套 CC0 贴图、`assets-manifest.json` 与 `ASSETS.md` 同步；代码内 `modelKey` 零缺失 |
 
 ---
 
-## 三、还没做完的部分 ⬜（按优先级排序）
+## 三、本轮已完成的待办 ✅（按原优先级排序）
 
-### P0 · 必须先做（否则仓库处于「半成品」状态）
+### P0 · 半成品收尾
 
-1. **跑通并验证新资产管线**
-   - 执行 `pnpm assets`，确认 90 个 `.sculta` 全部导出 GLB、生成 `colliders.json` 凸包、`assets-manifest.json` 条目齐全。
-   - 核对 `packages/loot` 里 29 类容器的 `modelKey` 与生成器注册名 **一一对应**（目前是人工对齐，可能存在错配 → 客户端加载不到模型会走 fallback）。
-   - 核对新增物品的 `modelKey`（`item_*` 系列）是否都有对应 GLB，否则图标退化成 fallback SVG。
+1. **跑通并验证新资产管线** ✅
+   - `pnpm assets` 全量跑通：90 个 `.sculta` → 90 个 GLB（45 组 Hullyeah 凸包）、`colliders.json`、`assets-manifest.json`、`ASSETS.md` 齐全。
+   - 已脚本核对 `packages/loot` 41 条容器原型与 `packages/items` 全部 `modelKey`：**缺失 0**。
+   - 顺带修复 `packages/raid/src/step.ts` 遗漏的 `ItemId` 类型导入（原 `pnpm typecheck` 失败点）。
 
-2. **客户端接入新搜刮玩法（数据层已就绪，表现层未接）**
-   - `apps/game/src/main.ts`：`F` 键交互改为「按容器类型发 `startSearch`」，长搜条 UI（剩余秒数 + 进度环）、短容器快搜。
-   - 接入 `searchStarted / searchFinished / searchNoise / searchCancelled` 四个事件：搜刮音效、长搜完成提示、被 AI 听到时的脚步声反馈。
-   - 上锁容器（低温样本柜等）没有对应钥匙时给出明确提示。
+2. **客户端接入新搜刮玩法** ✅
+   - `apps/game/src/main.ts`：`F` 交互改为发 `startSearch`；`ui/hud.ts` 新增长搜进度环 + 剩余秒数 + 声纹半径提示；`engine/audio.ts` 新增 `searchStart/searchNoise/searchFinish/searchCancel/locked`。
+   - 接入 `searchStarted / searchFinished / searchNoise / searchCancelled` 四事件：声纹音效、大半径警示、完成自动开窗、取消/离开过远/开火中断提示。
+   - 上锁容器无钥匙时明确提示所需钥匙名与锁定音效。
 
-3. **修复因「容器原型改名」造成的旧引用**
-   - `crate_wood → plank_crate`、`medcase → med_kit`、`red_safe`（`loot/safe` 复用）等旧 ID 已保留兼容层，但地图布局 `apps/game/src/world/mapLayout.ts` 仍需把新容器（海运集装箱/海关锁柜/吊机控制箱）布置进旧港区。
+3. **修复容器原型改名与首图布置** ✅
+   - `mapLayout.ts` 中 `crate_wood → plank_crate`、`medcase → med_kit`，保留旧兼容层。
+   - 旧港区已布置：海运集装箱 ×2、海关锁柜 ×2、吊机控制箱、大保险、小保险、抽屉柜、手提箱、电脑机箱、收银台、登山包等 15 处新容器。
 
 ### P1 · 用户明确点名的三项
 
-4. **可复用 UI 组件库**（当前 UI 是 `ui/hud.ts / modals.ts / hideout.ts / format.ts` 各写各的）
-   - 抽出：`Button / Panel / Modal / Tabs / ItemGrid / ItemCard / Tooltip / ProgressBar / EmptyState / Toast`。
-   - 藏身处、局内搜刮、局内背包、全屏地图、结算页 **统一改用同一套组件**，保证跨页面视觉一致。
+4. **可复用 UI 组件库** ✅
+   - 新增 `apps/game/src/ui/components.ts`：`Button / Panel / Modal / Tabs / ItemGrid / ItemCard / Tooltip / ProgressBar / EmptyState / Toast`。
+   - `hideout.ts / modals.ts / summary.ts / hud.ts / main.ts` 统一改用同一套组件，保留全部 `data-act` / `data-testid` 契约。
 
-5. **可复用美术体系**
-   - 主题令牌已放在 `@gray-zone/maps`（色板/材质规则），但表现层 `assets/models.ts` 的材质分类仍是硬编码正则 → 改为读主题令牌。
-   - 场景美术抽象：集装箱堆场/仓库/总部/吊机/海关「可复用模块」，让后续 5 张地图复用同一套模块拼装。
+5. **可复用美术体系** ✅
+   - `@gray-zone/maps` 的 `MapArtTheme` 扩展材质分类正则与线性色令牌；`assets/models.ts`、`world/sceneBuilder.ts`、`main.ts` 全部改读主题令牌（旧港区视觉数值保持不变）。
+   - 新增 `apps/game/src/world/modules.ts`：建筑门窗切分、坡道、集装箱堆场、隔离墩/汽车/沙袋掩体线、容器放置器；`mapLayout.ts` 改为组合这些模块。
 
-6. **移动端适配**（完全未开始 ⬜）
-   - 虚拟摇杆（左下）、右侧拖动看视角、开火/开镜/跳跃/蹲伏/换弹/交互/切枪/用药 触屏按钮。
-   - 响应式布局：横竖屏、小屏（≤430px）下藏身处/弹窗/物品网格/地图可点可用。
-   - `devicePixelRatio` 上限、`env(safe-area-inset-*)` 安全区、禁用双击缩放与橡皮筋滚动。
+6. **移动端适配** ✅
+   - 新增 `apps/game/src/ui/touchControls.ts`：虚拟摇杆、右侧滑动视角、开火/开镜/搜刮/换弹/跳跃/蹲伏/冲刺/切枪/快捷用药/背包/地图触屏按钮。
+   - `index.html` 视口禁缩放 + `viewport-fit=cover`；`styles.css` ≤900px/≤430px 响应式、藏身处三栏分页、弹窗自适应、安全区、DPR 上限 1.25、禁橡皮筋滚动。
 
 ### P2 · 收尾与文档
 
-7. **测试与验证闭环**
-   - `pnpm turbo run test --force` 全绿（新增容器/搜刮/地图包的单测）。
-   - `pnpm typecheck`、`pnpm build` 全绿。
-   - 桌面 E2E（`tools/e2e/verify_browser.py`）扩展：长搜条、上锁容器、29 类容器随机抽查。
-   - **新增移动端 E2E**：Playwright 触屏事件（摇杆拖拽、按钮点击、横竖屏切换）必须真的驱动游戏状态。
+7. **测试与验证闭环** ✅
+   - `pnpm turbo run test --force`：**17/17 任务、61 项用例全绿**；`pnpm typecheck` 16/16；`pnpm build` 9/9。
+   - 桌面 E2E 扩展：长搜进度/声纹/中断/自动开窗、上锁容器拒绝与放行、旧港区 3 类新容器抽查，0 报错。
+   - 新增 `tools/e2e/verify_mobile.py`：摇杆拖拽 2.66m、视角 yaw 变化、触屏开火弹药 30→27、横竖屏切换，0 报错。
 
-8. **文档同步**
-   - `README.md`：补新地图目录、容器目录（29 类速查表）、移动端操作说明。
-   - `ASSETS.md` + `docs/licenses/`：新增 46 个模型的哈希/许可快照，重新生成。
-   - 各包 `AGENTS.md`：新增 `@gray-zone/maps` 已有，`apps/game` 补充「搜刮/声纹/移动端」章节。
+8. **文档同步** ✅
+   - `README.md`：补 6 张地图目录、41 条容器原型速查、长搜/声纹/上锁说明、移动端操作与双 E2E 证据、10/11 号移动端截图。
+   - `ASSETS.md`：由 `pnpm assets` 自动重生成 90 个模型哈希清单；`docs/licenses/` 保持 CC0 快照。
+   - `apps/game/AGENTS.md`：补充搜刮/声纹/主题令牌/组件库/场景模块/移动端章节。
 
 ---
 
@@ -116,24 +115,23 @@
 
 ```bash
 pnpm install
-pnpm assets          # Sculta → GLB + 凸包 + 清单（本轮新增 46 个模型，需重新验证）
-pnpm test            # turbo run test（含边界测试）
+pnpm assets          # Sculta → GLB + 凸包 + 清单（90 模型 / 45 组凸包）
+pnpm test            # turbo run test（17 任务 / 61 项用例，含边界测试）
 pnpm typecheck       # strict + noUncheckedIndexedAccess + verbatimModuleSyntax
 pnpm build           # 生产构建
 pnpm preview         # 预览 http://localhost:4173/
 
-# 真浏览器双局 E2E（需 xvfb）
+# 真浏览器桌面双局 + 移动端触屏 E2E（需 xvfb）
 xvfb-run -a -s "-screen 0 1600x1000x24" python3 tools/e2e/verify_browser.py
+xvfb-run -a -s "-screen 0 1600x1000x24" python3 tools/e2e/verify_mobile.py
 ```
 
 ---
 
-## 六、交接建议顺序（最快回到「全绿可玩」）
+## 六、下一步建议（本轮已全绿）
 
-1. 跑 `pnpm assets`，把 90 个模型的导出/凸包/清单问题修完 → 资产层稳定。
-2. `main.ts` 接搜刮/声纹/上锁 + 地图布局补新容器 → 玩法闭环。
-3. 跑 `pnpm test --force` + `pnpm build` + 桌面 E2E → 回到全绿。
-4. 再按 P1 做 UI 组件库 → 美术抽象 → 移动端，并补移动端 E2E。
-5. 最后同步 README / ASSETS.md / AGENTS.md。
+1. 后续 5 张地图可复用 `world/modules.ts` + `@gray-zone/maps` 主题令牌逐张实装（当前旧港区已可玩，其余标记封锁待开放）。
+2. 长搜/声纹玩法已接通，可继续扩展容器处决动画、搜刮音频层次与上锁钥匙消耗策略。
+3. 移动端已通过触屏 E2E，可进一步在真机验证手势灵敏度与横屏 HUD 布局细节。
 
 > 本文件在每次提交时都会被引用，方便从 GitHub 历史里追溯「做到哪一步」。

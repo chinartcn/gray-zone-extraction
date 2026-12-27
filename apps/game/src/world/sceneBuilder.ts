@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { Sky } from 'three/addons/objects/Sky.js'
 import type { LootContainerInstance, RaidState } from '@gray-zone/raid'
 import { getLootArchetype } from '@gray-zone/loot'
+import { getMapMeta, type MapArtTheme } from '@gray-zone/maps'
 import type { ModelLibrary } from '../assets/models'
 import { buildMaterials, makeMetricBoxGeometry, makeSignTexture, type MaterialSet } from '../assets/textures'
 import type { MapDefinition } from './mapLayout'
@@ -34,31 +35,40 @@ function makeGlowTexture(): THREE.Texture {
   return new THREE.CanvasTexture(c)
 }
 
-export function buildWorldScene(scene: THREE.Scene, map: MapDefinition, models: ModelLibrary): WorldVisuals {
+export function buildWorldScene(
+  scene: THREE.Scene,
+  map: MapDefinition,
+  models: ModelLibrary,
+  art: MapArtTheme = getMapMeta('old_port').art,
+): WorldVisuals {
   const root = new THREE.Group()
   root.name = 'world-root'
   scene.add(root)
   const materials = buildMaterials()
 
-  // ── 天空、雾与光照 ──────────────────────────────────────────────────
+  // ── 天空、雾与光照（统一由地图主题令牌驱动） ───────────────────────────
   const sky = new Sky()
   sky.scale.setScalar(4000)
   const u = sky.material.uniforms
-  u['turbidity']!.value = 7.5
-  u['rayleigh']!.value = 2.2
+  u['turbidity']!.value = art.skyTurbidity
+  u['rayleigh']!.value = art.skyRayleigh
   u['mieCoefficient']!.value = 0.006
   u['mieDirectionalG']!.value = 0.78
-  const sunDir = new THREE.Vector3().setFromSphericalCoords(1, (62 * Math.PI) / 180, (128 * Math.PI) / 180)
+  const sunDir = new THREE.Vector3().setFromSphericalCoords(
+    1,
+    (art.sunPolarDeg * Math.PI) / 180,
+    (art.sunAzimuthDeg * Math.PI) / 180,
+  )
   u['sunPosition']!.value.copy(sunDir)
   scene.add(sky)
 
-  scene.fog = new THREE.FogExp2(0x868f80, 0.0038)
-  scene.background = new THREE.Color(0x868f80)
+  scene.fog = new THREE.FogExp2(art.fogColorHex, art.fogDensity)
+  scene.background = new THREE.Color(art.fogColorHex)
 
-  const hemi = new THREE.HemisphereLight(0xd9e6f2, 0x575344, 1.45)
+  const hemi = new THREE.HemisphereLight(art.hemiSkyHex, art.hemiGroundHex, art.hemiIntensity)
   root.add(hemi)
 
-  const sun = new THREE.DirectionalLight(0xfff0d0, 2.7)
+  const sun = new THREE.DirectionalLight(art.sunColorHex, art.sunIntensity)
   sun.position.set(45, 70, 30)
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)

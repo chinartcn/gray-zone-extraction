@@ -135,13 +135,25 @@ def main():
         page.keyboard.press("Escape")
         page.wait_for_timeout(150)
 
+        # 测试夹具：AI 视野最远可达 100m，非战斗链路期间临时冻结感知并挪开 AI，
+        # 避免搜刮/长搜/上锁断言被 random AI 远程击杀干扰；战斗验证前恢复原位。
+        page.evaluate("""() => {
+            const st = window.__GRAY_ZONE__.getState();
+            window.__E2E_BOT_BACKUP__ = st.bots.map(b => [...b.position]);
+            for (const b of st.bots) {
+                b.position = [70, 0.15, 70];
+                if (b.ai) { b.ai.mode = 'patrol'; b.ai.targetId = null; b.ai.thinkTimer = 999; b.ai.burstLeft = 0; }
+            }
+        }""")
+
         # 搜刮普通容器（点单件再全部拿取）
         cinfo = page.evaluate("""() => {
             const st = window.__GRAY_ZONE__.getState();
             const aliveBots = st.bots.filter(b => b.health.alive).map(b => b.position);
-            // 优先挑周围 14m 内没有存活 AI 的安全容器，避免搜刮途中被打死触发结算
+            // 优先挑周围 20m 内没有存活 AI 的安全容器，避免搜刮途中被打死触发结算
+            const minBotDist = (c) => Math.min(...aliveBots.map(bp => Math.hypot(bp[0] - c.position[0], bp[2] - c.position[2])));
             const safe = st.containers.filter(c => !c.corpseOfId && c.grid.items.length >= 2 && c.position[1] < 0.5 &&
-                aliveBots.every(bp => Math.hypot(bp[0] - c.position[0], bp[2] - c.position[2]) > 14));
+                minBotDist(c) > 20).sort((a, b) => minBotDist(b) - minBotDist(a));
             const pick = safe.find(c => c.archetypeId === 'crate_weapon') || safe[0] || st.containers.find(c => !c.corpseOfId);
             return { sourceId: pick.sourceId, pos: pick.position, initial: pick.grid.items.length };
         }""")
@@ -204,6 +216,75 @@ def main():
         page.keyboard.press("KeyF")
         page.wait_for_timeout(150)
 
+        # 新容器布置抽查（旧港区特色 3 类）
+        archetypes = page.evaluate("[...new Set(window.__GRAY_ZONE__.listContainers().map(c => c.archetypeId))]")
+        for need in ["sea_container_loot", "customs_lockbox", "crane_control_box"]:
+            assert need in archetypes, f"旧港区缺少新容器原型: {need}"
+        print("new container archetypes present:", [a for a in ["sea_container_loot", "customs_lockbox", "crane_control_box"] if a in archetypes], flush=True)
+
+        # 长搜进度 / 声纹 / 中断 / 完成自动弹窗 / 上锁提示
+        search_check = page.evaluate("""() => {
+            const g = window.__GRAY_ZONE__;
+            const st = g.getState();
+            const aliveBots = st.bots.filter(b => b.health.alive).map(b => b.position);
+            const minBotDist = (c) => Math.min(...aliveBots.map(bp => Math.hypot(bp[0] - c.position[0], bp[2] - c.position[2])));
+            const longC = st.containers.filter(c => !c.corpseOfId && !c.searchDone &&
+                ['sea_container_loot', 'safe_large', 'quarantine_safe', 'red_safe'].includes(c.archetypeId))
+                .sort((a, b) => minBotDist(b) - minBotDist(a))[0];
+            if (!longC) return { error: 'no long search container found' };
+            g.teleport(longC.position[0], longC.position[1] + 0.25, longC.position[2] + 1.6);
+            g.stepTicks(3);
+            const evs = g.startSearch(longC.sourceId);
+            g.stepTicks(3);
+            const started = evs.some(e => e.type === 'searchStarted');
+            const noise = evs.some(e => e.type === 'searchNoise');
+            const task = st.searchTask ? { ...st.searchTask } : null;
+            const hudVisible = getComputedStyle(document.querySelector('[data-testid="search-progress"]')).display !== 'none';
+            // 推进 1 秒确认计时递减
+            g.stepTicks(60);
+            const remainAfter = st.searchTask ? st.searchTask.remainingSec : -1;
+            // 取消搜索验证中断事件
+            const cancelEvs = g.cancelSearch();
+            const cancelled = cancelEvs.some(e => e.type === 'searchCancelled') && st.searchTask === null;
+            // 重新发起并把剩余时间压到 0.05s，走真实计时器触发 searchFinished -> 自动弹窗
+            const finEvs = g.startSearch(longC.sourceId);
+            st.searchTask.remainingSec = 0.05;
+            g.stepTicks(6);
+            const finished = finEvs.some(e => e.type === 'searchStarted') && longC.searchDone === true;
+            const modalOpen = document.querySelector('[data-testid="loot-modal"]') !== null;
+            g.closeModal();
+            return { started, noise, task, hudVisible, remainAfter, cancelled, finished, modalOpen, archetype: longC.archetypeId };
+        }""")
+        print("long search check:", json.dumps(search_check), flush=True)
+        assert search_check["started"] and search_check["noise"] and search_check["task"] is not None
+        assert search_check["hudVisible"] and search_check["remainAfter"] < search_check["task"]["remainingSec"]
+        assert search_check["cancelled"] and search_check["finished"] and search_check["modalOpen"]
+
+        # 上锁容器：无钥匙被拒 + 持有钥匙可搜
+        lock_check = page.evaluate("""() => {
+            const g = window.__GRAY_ZONE__;
+            const st = g.getState();
+            const p = st.player.position;
+            const c = st.containers.filter(x => !x.corpseOfId && !x.searchDone)
+                .sort((a, b) => Math.hypot(a.position[0]-p[0], a.position[2]-p[2]) - Math.hypot(b.position[0]-p[0], b.position[2]-p[2]))[0];
+            if (!c) return { denied: false, allowed: false };
+            c.lockedByKeyId = 'key_old_auth';
+            g.teleport(c.position[0], c.position[1] + 0.25, c.position[2] + 1.6);
+            g.stepTicks(3);
+            const deny = g.startSearch(c.sourceId);
+            const denied = deny.some(e => e.type === 'notice' && e.text.includes('锁死')) && st.searchTask === null;
+            st.player.loadout.pockets.items.push({ uid: 'test-old-auth', itemId: 'key_old_auth', x: 0, y: 0, rotated: false, count: 1 });
+            const allow = g.startSearch(c.sourceId);
+            const allowed = allow.some(e => e.type === 'searchStarted' || e.type === 'searchFinished') || (st.searchTask !== null);
+            g.cancelSearch();
+            g.closeModal();
+            st.player.loadout.pockets.items = st.player.loadout.pockets.items.filter(i => i.uid !== 'test-old-auth');
+            delete c.lockedByKeyId;
+            return { denied, allowed };
+        }""")
+        print("locked container check:", json.dumps(lock_check), flush=True)
+        assert lock_check["denied"] and lock_check["allowed"]
+
         # 门禁测试
         page.evaluate("""() => {
             const g = window.__GRAY_ZONE__;
@@ -225,6 +306,16 @@ def main():
         }""")
         page.wait_for_timeout(300)
         page.screenshot(path=f"{SHOTS}/05-red-room.png")
+
+        # 恢复 AI 原始位置与感知，执行真实战斗验证
+        page.evaluate("""() => {
+            const st = window.__GRAY_ZONE__.getState();
+            const backup = window.__E2E_BOT_BACKUP__ || [];
+            st.bots.forEach((b, i) => {
+                if (backup[i]) b.position = [...backup[i]];
+                if (b.ai) { b.ai.mode = 'patrol'; b.ai.targetId = null; b.ai.thinkTimer = 0; }
+            });
+        }""")
 
         # 战斗：瞄准活着的 bot 直到击杀
         kill_result = page.evaluate("""() => {

@@ -2,7 +2,7 @@
 
 > 仓库：`https://github.com/chinartcn/gray-zone-extraction`  
 > 分支：`main`（首次推送）  
-> 规模：**205 个受版本管理的文件** · TypeScript/JS **≈11.9k 行** · **90 个 Sculta 建模源** · 7 个共享包 + 1 个客户端 + 2 套工具
+> 规模：**90 个 Sculta 建模源 / 90 个 GLB（45 组 Hullyeah 凸包）** · **61 项 Vitest 用例** · 8 个共享包 + 1 个客户端 + 2 套工具
 
 ---
 
@@ -24,12 +24,12 @@
 
 | 维度        | 证据                                                                                                                       |
 | --------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 单元 + 边界测试 | `pnpm turbo run test --force`：**14/14 任务通过、0 缓存命中**，8 个测试包 **51 项 Vitest 用例全绿**                                          |
-| 严格类型检查    | `pnpm typecheck` 14 任务通过（`strict` + `noUncheckedIndexedAccess` + `verbatimModuleSyntax`）                                 |
-| 生产构建      | `pnpm build` 全绿                                                                                                          |
-| 资产管线      | **90 个 GLB 模型**（其中 **45 个带 Hullyeah 凸包**）+ 5 套 CC0 PBR 贴图，用时 **44.0s**；模型键与容器/物品引用 **零缺失**                               |
-| 真浏览器 E2E  | `tools/e2e/verify_browser.py`（xvfb + Chromium/SwiftShader）：**双局全流程 0 console / 0 page / 0 request 错误**，固定步 **≈1ms/tick** |
-| 性能        | 21 个 AI 同场，固定步平均 0.81–1.16ms/tick                                                                                        |
+| 单元 + 边界测试 | `pnpm turbo run test --force`：**17/17 任务通过、0 缓存命中**，9 个测试包 **61 项 Vitest 用例全绿**                                          |
+| 严格类型检查    | `pnpm typecheck` 16 任务通过（`strict` + `noUncheckedIndexedAccess` + `verbatimModuleSyntax`）                                 |
+| 生产构建      | `pnpm build` 9/9 全绿                                                                                                          |
+| 资产管线      | **90 个 GLB 模型**（其中 **45 个带 Hullyeah 凸包**）+ 5 套 CC0 PBR 贴图，用时 **40–50s**；模型键与容器/物品引用 **零缺失**                               |
+| 真浏览器 E2E  | `tools/e2e/verify_browser.py`（桌面双局 + 长搜/声纹/上锁/新容器）与 `tools/e2e/verify_mobile.py`（390×844 触屏 + 844×390 横屏）：**0 console / 0 page / 0 request 错误** |
+| 性能        | 21 个 AI 同场，固定步平均 0.85–1.17ms/tick                                                                                        |
 
 ### E2E 已实测跑通的玩法链路
 
@@ -45,16 +45,18 @@
 
 | 子项           | 状态 | 交付物                                                                                     |
 | ------------ | -- | --------------------------------------------------------------------------------------- |
-| 容器目录（29 类）   | ✅  | `packages/loot`：通用 11 种 + 隔离保险箱 + 6 张地图 22 个特色容器，每类带格子尺寸、长搜/快搜秒数、声纹半径、交互距离、上锁钥匙、掉落表、保底池 |
+| 容器目录（41 条原型） | ✅  | `packages/loot`：通用 11 种 + 隔离保险箱 + 6 张地图 22 个特色容器 + 7 条旧兼容 ID，每类带格子尺寸、长搜/快搜秒数、声纹半径、交互距离、上锁钥匙、掉落表、保底池 |
 | 掉落表          | ✅  | 31 张表，支持「必出」与「保底稀有点不稀释」两级机制                                                             |
 | 搜刮内核         | ✅  | `packages/raid`：长搜计时、搜刮声纹（半径驱动 AI 听觉/调查）、上锁容器校验、离开过远/开火自动中断                             |
 | 物品库扩充        | ✅  | 新增港务密钥、旧权限密钥、工业零件、电子件、生物样本、走私货、情报清单、灰岸核心舱                                               |
-| 地图数据包        | ✅  | 新包 `@gray-zone/maps`：6 张地图元数据、势力设定、灰潮周期脉冲、美术主题令牌（零 three/DOM 依赖，过边界测试）                  |
-| 美术参数化        | ✅  | `sculta-parts.mjs` 可复用部件库 + `gen-sculta.mjs` 参数化生成 **46 个新容器/物品模型**；管线自动生成→导出→凸包→清单     |
-| UI 组件库       | ⬜  | 当前仍是各页面各写各的，需抽 `Button/Panel/Modal/Tabs/ItemGrid/ItemCard/Tooltip/ProgressBar/Toast`    |
-| 美术主题化        | 🟡 | 令牌已在 `@gray-zone/maps`，但 `assets/models.ts` 的材质分类仍是硬编码正则，未读令牌                           |
-| 移动端适配        | ⬜  | 虚拟摇杆、触屏视角、触屏按钮、响应式布局、DPR/安全区均未开始                                                        |
-| 首图（旧港区）新容器布置 | ⬜  | 数据与模型已就位，尚未摆进场景                                                                         |
+| 地图数据包        | ✅  | 新包 `@gray-zone/maps`：6 张地图元数据、势力设定、灰潮周期脉冲、美术主题令牌（光照/雾/材质分类正则与线性色，零 three/DOM 依赖）          |
+| 美术参数化        | ✅  | `sculta-parts.mjs` 可复用部件库 + `gen-sculta.mjs` 参数化生成 **46 个新容器/物品模型**；90 GLB + 45 组凸包全量跑通        |
+| UI 组件库       | ✅  | `apps/game/src/ui/components.ts`：`Button/Panel/Modal/Tabs/ItemGrid/ItemCard/Tooltip/ProgressBar/EmptyState/Toast`，各页面统一复用 |
+| 美术主题化        | ✅  | `assets/models.ts` 材质分类正则与线性色、`sceneBuilder.ts` 雾/天空/光照、`main.ts` 曝光与 UI CSS 变量均改读主题令牌       |
+| 可复用场景模块     | ✅  | `apps/game/src/world/modules.ts`：建筑门窗切分、坡道、集装箱堆场、掩体线、容器放置器；`mapLayout.ts` 已组合这些模块         |
+| 客户端长搜接入     | ✅  | `F` 发 `startSearch`、HUD 进度环/剩余秒数/声纹提示、4 个 search 事件接入音效与自动开窗、上锁钥匙提示；桌面 E2E 实测通过     |
+| 移动端适配        | ✅  | `ui/touchControls.ts` 虚拟摇杆/右侧滑动视角/触屏按钮 + 响应式布局/藏身处分页/安全区/DPR 上限；移动端 E2E 实测通过             |
+| 首图（旧港区）新容器布置 | ✅  | 海运集装箱 ×2、海关锁柜 ×2、吊机控制箱、大保险、抽屉柜、手提箱、电脑机箱、收银台、登山包等已布置并修复旧 ID 引用           |
 
 > 完整待办清单、优先级与风险提示见 **[`docs/HANDOVER.md`](./HANDOVER.md)**。
 
@@ -76,14 +78,15 @@
 
 ```bash
 pnpm install
-pnpm assets      # Sculta → GLB + 凸包 + 清单（90 个模型，约 44s）
-pnpm test        # 14 个测试任务
+pnpm assets      # Sculta → GLB + 凸包 + 清单（90 个模型，约 40–50s）
+pnpm test        # 17 个测试任务 / 61 项用例
 pnpm typecheck
 pnpm build
 pnpm preview     # http://localhost:4173/
 
-# 真浏览器双局 E2E（容器内需要 xvfb）
+# 真浏览器桌面双局 + 移动端触屏 E2E（容器内需要 xvfb）
 xvfb-run -a -s "-screen 0 1600x1000x24" python3 tools/e2e/verify_browser.py
+xvfb-run -a -s "-screen 0 1600x1000x24" python3 tools/e2e/verify_mobile.py
 ```
 
 操作：`WASD` 移动 · `Shift` 冲刺 · `C` 蹲 · `Space` 跳 · 左键射击 · 右键开镜 · `F` 交互/搜刮 ·  
@@ -104,3 +107,5 @@ xvfb-run -a -s "-screen 0 1600x1000x24" python3 tools/e2e/verify_browser.py
 | `docs/screenshots/05-red-room.png`        | 红房（保险箱 / 门禁）              |
 | `docs/screenshots/07-corpse-loot.png`     | 遗体搜刮                      |
 | `docs/screenshots/09-extract-summary.png` | 撤离成功结算                    |
+| `docs/screenshots/10-mobile-hideout.png`  | 移动端藏身处（分页栏 + 3D 检视台）   |
+| `docs/screenshots/11-mobile-landscape-raid.png` | 移动端横屏战局（摇杆 + 触屏按钮） |

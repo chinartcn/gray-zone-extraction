@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { getMapMeta, type MapArtTheme } from '@gray-zone/maps'
 
 export interface ModelManifestEntry {
   url: string
@@ -25,7 +26,7 @@ export class ModelLibrary {
   private templates = new Map<string, THREE.Group>()
   private bboxMap = new Map<string, { min: [number, number, number]; max: [number, number, number] }>()
 
-  constructor(private manifest: AssetsManifest) {}
+  constructor(private manifest: AssetsManifest, private theme: MapArtTheme = getMapMeta('old_port').art) {}
 
   async loadAll(onProgress?: (done: number, total: number) => void): Promise<void> {
     const loader = new GLTFLoader()
@@ -51,56 +52,63 @@ export class ModelLibrary {
   }
 
   private prepareMaterials(root: THREE.Object3D): void {
+    // 材质分类正则与线性色全部取自 @gray-zone/maps 主题令牌（禁止硬编码材质色）
+    const m = this.theme.materialMatchers
+    const rx = {
+      doorplate: new RegExp(m.doorplate, 'i'),
+      steelcase: new RegExp(m.steelcase, 'i'),
+      lens: new RegExp(m.lens, 'i'),
+      darkKeep: new RegExp(m.darkKeep, 'i'),
+      polymer: new RegExp(m.polymer, 'i'),
+      steel: new RegExp(m.steel, 'i'),
+    }
+    const setRgb = (c: THREE.Color, rgb: readonly [number, number, number]) => c.setRGB(rgb[0], rgb[1], rgb[2])
     root.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return
       obj.castShadow = true
       obj.receiveShadow = true
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
-      for (const m of mats) {
-        if (!(m instanceof THREE.MeshStandardMaterial)) continue
-        m.envMapIntensity = 1.2
-        const c = m.color
+      for (const mat of mats) {
+        if (!(mat instanceof THREE.MeshStandardMaterial)) continue
+        mat.envMapIntensity = this.theme.materialEnvIntensity
+        const c = mat.color
         const mx = Math.max(c.r, c.g, c.b)
-        const name = m.name.toLowerCase()
-        const isLens = /lens/.test(name)
-        const isDarkKeep = /rubber|tire|bumper|glass|black/.test(name)
-        const isPolymer = /poly|grip|stock|plastic/.test(name)
-        const isSteel = /steel|rail|anodized|barrel|metal/.test(name)
-        if (name.includes('doorplate')) {
-          m.metalness = 0.6
-          c.setRGB(0.085, 0.09, 0.095)
-          m.roughness = 0.38
-        } else if (name.includes('steelcase')) {
-          m.metalness = 0.5
-          c.setRGB(0.034, 0.037, 0.04)
-          m.roughness = 0.5
-        } else if (isLens) {
+        const name = mat.name
+        if (rx.doorplate.test(name)) {
+          mat.metalness = 0.6
+          setRgb(c, this.theme.materialDoorplateLinear)
+          mat.roughness = 0.38
+        } else if (rx.steelcase.test(name)) {
+          mat.metalness = 0.5
+          c.setRGB(this.theme.materialDoorplateLinear[0] * 0.4, this.theme.materialDoorplateLinear[1] * 0.41, this.theme.materialDoorplateLinear[2] * 0.42)
+          mat.roughness = 0.5
+        } else if (rx.lens.test(name)) {
           // 瞄具镜片保持青绿透光，保证开镜时能透过镜片观察目标
-          m.transparent = true
-          m.opacity = 0.22
-          m.depthWrite = false
-          m.metalness = 0.2
-          m.roughness = 0.12
-          c.setRGB(0.2, 0.65, 0.56)
-        } else if (isDarkKeep) {
-          m.metalness = 0.1
-          c.setRGB(0.022, 0.024, 0.026)
-          m.roughness = 0.75
-        } else if (isPolymer) {
-          m.metalness = 0.04
-          c.setRGB(0.032, 0.033, 0.031)
-          m.roughness = 0.58
-        } else if (isSteel && mx < 0.06) {
-          m.metalness = 0.68
-          c.setRGB(0.05, 0.052, 0.056)
-          m.roughness = 0.44
+          mat.transparent = true
+          mat.opacity = 0.22
+          mat.depthWrite = false
+          mat.metalness = 0.2
+          mat.roughness = 0.12
+          setRgb(c, this.theme.materialLensLinear)
+        } else if (rx.darkKeep.test(name)) {
+          mat.metalness = 0.1
+          setRgb(c, this.theme.materialDarkLinear)
+          mat.roughness = 0.75
+        } else if (rx.polymer.test(name)) {
+          mat.metalness = 0.04
+          setRgb(c, this.theme.materialPolymerLinear)
+          mat.roughness = 0.58
+        } else if (rx.steel.test(name) && mx < 0.06) {
+          mat.metalness = 0.68
+          setRgb(c, this.theme.materialSteelLinear)
+          mat.roughness = 0.44
         } else if (mx < 0.012) {
-          m.metalness = Math.min(0.35, m.metalness)
-          c.setRGB(0.05, 0.05, 0.048)
-          m.roughness = 0.6
+          mat.metalness = Math.min(0.35, mat.metalness)
+          setRgb(c, this.theme.materialSteelLinear)
+          mat.roughness = 0.6
         } else if (mx < 0.035) {
           c.multiplyScalar(2.8)
-          m.roughness = Math.max(0.45, Math.min(m.roughness, 0.62))
+          mat.roughness = Math.max(0.45, Math.min(mat.roughness, 0.62))
         } else if (mx < 0.1) {
           c.multiplyScalar(2.4)
         }

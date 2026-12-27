@@ -199,6 +199,9 @@ importers:
       '@gray-zone/loot':
         specifier: workspace:*
         version: link:../../packages/loot
+      '@gray-zone/maps':
+        specifier: workspace:*
+        version: link:../../packages/maps
       '@gray-zone/raid':
         specifier: workspace:*
         version: link:../../packages/raid

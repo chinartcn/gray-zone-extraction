@@ -3,10 +3,18 @@ import { getItemDef } from '@gray-zone/items'
 import { drawCompassCanvas, drawMapCanvas } from '../world/mapCanvas'
 import type { MapDefinition } from '../world/mapLayout'
 import { esc, quickMedMap, renderHealthPanel, reserveAmmoText, fireModeName } from './format'
+import { progressBarHtml } from './components'
 
 export interface PromptInfo {
   key: string
   text: string
+}
+
+export interface HudSearchInfo {
+  name: string
+  remainingSec: number
+  totalSec: number
+  noiseRadius: number
 }
 
 export interface HudFrameInfo {
@@ -16,6 +24,7 @@ export interface HudFrameInfo {
   targetInfo: { name: string; hpRatio: number } | null
   pointerLocked: boolean
   interactionLocked: boolean
+  search: HudSearchInfo | null
 }
 
 export class RaidHud {
@@ -34,6 +43,7 @@ export class RaidHud {
   private targetEl: HTMLElement
   private extractEl: HTMLElement
   private pointerHintEl: HTMLElement
+  private searchEl: HTMLElement
 
   private hitTimer = 0
   private killHit = false
@@ -69,6 +79,13 @@ export class RaidHud {
       <div class="dmg-arrow"></div>
       <div class="target-info"><div class="t-name"></div><div class="t-bar"><div></div></div></div>
       <div class="prompt-box"></div>
+      <div class="search-progress" data-testid="search-progress">
+        <svg class="search-ring" viewBox="0 0 64 64" width="64" height="64">
+          <circle class="ring-bg" cx="32" cy="32" r="27"></circle>
+          <circle class="ring-fill" cx="32" cy="32" r="27"></circle>
+        </svg>
+        <div class="sp-info"><div class="sp-title"></div><div class="sp-timer"></div><div class="sp-noise"></div></div>
+      </div>
       <div class="extract-banner"><h3></h3><div class="ex-time"></div><div class="ex-sub"></div></div>
       <div class="pointer-hint">点击画面锁定鼠标视角 · 若未锁定可按方向键 ← → 转向</div>
       <div class="hud-bottom-tips">WASD 移动 · Shift 冲刺 · C 蹲伏 · 空格 跳跃 · 右键 机瞄 · R 换弹 · 4-7 快捷医疗 · F 搜刮/互动 · Tab 背包 · M 地图</div>
@@ -88,6 +105,7 @@ export class RaidHud {
     this.targetEl = this.root.querySelector('.target-info')!
     this.extractEl = this.root.querySelector('.extract-banner')!
     this.pointerHintEl = this.root.querySelector('.pointer-hint')!
+    this.searchEl = this.root.querySelector('.search-progress')!
   }
 
   triggerHitmarker(kill: boolean, penetrated: boolean): void {
@@ -161,8 +179,7 @@ export class RaidHud {
       this.weaponEl.innerHTML = `
         <div><span class="w-name">${esc(wDef?.name ?? '无武器')}</span><span class="w-mode">${wDef?.weapon ? fireModeName(wDef.weapon.fireMode) : ''}</span></div>
         <div class="w-ammo">${wItem && wDef?.weapon ? (wItem.ammoLoaded ?? 0) : '—'}<small> / ${reserve} 备弹</small></div>
-        <div class="w-progress" style="display:${progressActive ? 'block' : 'none'}"><div style="width:${(progressRatio * 100).toFixed(0)}%"></div></div>
-        <div style="font-size:11px;color:#e3c98b;height:14px;margin-top:2px">${progText}</div>
+        ${progressActive ? progressBarHtml(progressRatio, { label: progText }) : '<div style="height:19px"></div>'}
         <div class="quick-meds">
           ${(['4', '5', '6', '7'] as const).map((k) => `<div class="qm ${qm[k] ? '' : 'empty'}" data-medkey="${k}">[${k}] ${qm[k] ? esc(qm[k]!.name.slice(0, 6)) : '无'}</div>`).join('')}
         </div>
@@ -214,6 +231,25 @@ export class RaidHud {
       this.promptEl.innerHTML = `<kbd>${esc(info.prompt.key)}</kbd>${esc(info.prompt.text)}`
     } else {
       this.promptEl.style.display = 'none'
+    }
+
+    // 长搜进度环 + 剩余秒数 + 声纹提示
+    if (info.search) {
+      const s = info.search
+      const ratio = s.totalSec > 0 ? Math.max(0, Math.min(1, 1 - s.remainingSec / s.totalSec)) : 1
+      const circ = 2 * Math.PI * 27
+      this.searchEl.style.display = 'flex'
+      this.searchEl.querySelector<SVGCircleElement>('.ring-fill')!.style.strokeDasharray = `${circ.toFixed(2)}`
+      this.searchEl.querySelector<SVGCircleElement>('.ring-fill')!.style.strokeDashoffset = `${(circ * (1 - ratio)).toFixed(2)}`
+      this.searchEl.querySelector('.sp-title')!.textContent = `搜刮中 · ${s.name}`
+      this.searchEl.querySelector('.sp-timer')!.textContent = `${s.remainingSec.toFixed(1)}s · ${Math.round(ratio * 100)}%`
+      const noise = this.searchEl.querySelector('.sp-noise')!
+      noise.textContent = s.noiseRadius >= 14
+        ? `⚠ 声纹 ${s.noiseRadius}m：动静很大，附近 AI 会赶来查看`
+        : `声纹 ${s.noiseRadius}m · [F] 取消搜索`
+      noise.classList.toggle('loud', s.noiseRadius >= 14)
+    } else {
+      this.searchEl.style.display = 'none'
     }
 
     // 瞄准目标信息
