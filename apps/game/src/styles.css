@@ -112,50 +112,78 @@ button { font-family: inherit; cursor: pointer; }
 .launch-sub b { color: var(--emerald-soft); font-weight: 600; }
 
 /* ── In-raid HUD ───────────────────────────────────────── */
-.hud { position: absolute; inset: 0; pointer-events: none; }
+.hud { position: absolute; inset: 0; pointer-events: none; z-index: 26; }
 .compass-wrap { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 420px; text-align: center; }
 .compass-canvas { width: 420px; height: 34px; background: rgba(7, 14, 10, 0.82); border: 1px solid rgba(24, 214, 140, 0.25); border-radius: 2px; }
 .raid-timer { display: inline-block; margin-top: 6px; padding: 3px 14px; line-height: 1.35; background: rgba(7, 14, 10, 0.85); border: 1px solid rgba(24, 214, 140, 0.28); font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #eaf6ee; font-variant-numeric: tabular-nums; border-radius: 2px; }
 .raid-timer.warn { color: #ff7b6b; border-color: rgba(255, 123, 107, 0.5); }
 
 .minimap-box { position: absolute; top: 14px; right: 14px; background: rgba(8, 15, 11, 0.82); border: 1px solid rgba(24, 214, 140, 0.28); padding: 4px; border-radius: 3px; }
-.minimap-box canvas { display: block; width: 200px; height: 200px; }
-.minimap-label { font-size: 10px; color: #9ec2ac; text-align: center; padding-top: 4px; }
+.minimap-box canvas { display: block; width: 124px; height: 124px; }
+.minimap-label { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 9px; color: #9ec2ac; padding-top: 4px; white-space: nowrap; }
+.hud-settings-btn { position: absolute; top: 14px; right: 148px; pointer-events: auto; cursor: pointer; background: rgba(8, 20, 14, 0.86); border: 1px solid rgba(24, 214, 140, 0.3); color: var(--emerald-soft); font-size: 11px; line-height: 1.3; padding: 4px 9px; border-radius: 3px; touch-action: manipulation; }
+.hud-settings-btn:hover { border-color: var(--emerald); color: #fff; }
 
-.killfeed { position: absolute; top: 252px; right: 14px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.killfeed { position: absolute; top: 172px; right: 14px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
 .kf-item { background: rgba(10, 18, 13, 0.84); border-left: 3px solid #e35d5d; padding: 4px 10px; font-size: 12px; color: #eaf2ec; border-radius: 0 2px 2px 0; }
 .kf-item .me { color: var(--emerald); font-weight: 700; }
 
-.hud-vitals { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 12px; align-items: flex-end; background: rgba(8, 15, 11, 0.78); padding: 10px 13px; border: 1px solid rgba(24, 214, 140, 0.25); border-radius: 3px; backdrop-filter: blur(3px); }
-.body-svg { width: 108px; height: 168px; }
-.vital-bars { width: 146px; }
-.hp-total { font-size: 23px; font-weight: 800; color: #eafff2; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-.hp-total small { font-size: 11px; font-weight: 400; color: #8fb49c; }
-.bar-track { height: 6px; background: #1b2c21; margin-bottom: 6px; overflow: hidden; border-radius: 2px; }
+/* 血量面板：移到左侧上方（避开左下虚拟摇杆） */
+.hud-vitals { position: absolute; left: 14px; top: 56px; bottom: auto; display: flex; gap: 10px; align-items: center; background: rgba(8, 15, 11, 0.78); padding: 8px 10px; border: 1px solid rgba(24, 214, 140, 0.25); border-radius: 3px; backdrop-filter: blur(3px); }
+.hud-vitals.compact { padding: 5px 6px; background: rgba(8, 15, 11, 0.62); }
+.body-svg { width: 70px; height: 110px; display: block; }
+.hud-vitals.compact .body-svg { width: 62px; height: 98px; }
+.vital-bars { width: 138px; }
+.hp-total { font-size: 19px; font-weight: 800; color: #eafff2; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.hp-total small { font-size: 10px; font-weight: 400; color: #8fb49c; }
+.bar-track { height: 5px; background: #1b2c21; margin-bottom: 5px; overflow: hidden; border-radius: 2px; }
 .bar-fill { height: 100%; background: var(--emerald); }
 .bar-fill.stamina { background: var(--gold); }
-.status-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.status-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .stag { font-size: 10px; padding: 2px 5px; background: #7c2424; color: #fff; border-radius: 2px; }
 .stag.pain { background: #7c6324; }
 .stag.good { background: rgba(24, 168, 104, 0.28); color: var(--emerald-soft); border: 1px solid rgba(24, 214, 140, 0.3); }
-.part-row { display: flex; justify-content: space-between; font-size: 10px; color: #94b39f; line-height: 1.45; }
+.part-row { display: flex; justify-content: space-between; font-size: 10px; color: #94b39f; line-height: 1.42; }
 
-.hud-weapon { position: absolute; right: 16px; bottom: 16px; min-width: 256px; background: rgba(8, 15, 11, 0.8); padding: 10px 14px; border: 1px solid rgba(24, 214, 140, 0.26); border-radius: 3px; text-align: right; backdrop-filter: blur(3px); }
-.w-top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-.w-thumb { width: 74px; height: 34px; display: flex; align-items: center; justify-content: center; background: rgba(24, 44, 32, 0.75); border: 1px solid rgba(24,214,140,0.2); border-radius: 2px; }
-.w-thumb img { max-width: 70px; max-height: 30px; object-fit: contain; }
-.w-name { font-size: 13px; color: #e8f5ec; font-weight: 700; }
-.w-mode { font-size: 10px; color: #8fb49c; margin-left: 6px; }
-.w-ammo { font-size: 38px; font-weight: 900; color: #f2fff6; line-height: 1.05; font-variant-numeric: tabular-nums; font-family: 'JetBrains Mono', ui-monospace, monospace; }
-.w-ammo.low { color: #f0b84a; }
-.w-ammo.crit { color: #ff6b6b; }
-.w-ammo small { font-size: 15px; color: #8fb49c; font-weight: 600; }
-.w-slots { display: flex; justify-content: flex-end; gap: 4px; margin-top: 5px; }
-.w-slot { font-size: 10px; padding: 2px 7px; border: 1px solid rgba(80, 120, 95, 0.35); color: #789782; background: rgba(15, 28, 20, 0.7); border-radius: 2px; }
-.w-slot.active { border-color: var(--emerald); color: var(--emerald-soft); background: rgba(24, 214, 140, 0.14); font-weight: 700; }
-.quick-meds { display: flex; justify-content: flex-end; gap: 4px; margin-top: 7px; flex-wrap: wrap; }
-.qm { font-size: 9px; background: rgba(20, 36, 26, 0.9); border: 1px solid rgba(50, 95, 68, 0.6); padding: 2px 5px; color: #b9d8c3; border-radius: 2px; }
-.qm.empty { opacity: 0.36; }
+/* 武器面板（2D 风格简略武器格，底部居中） */
+.hud-weapon { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); width: 430px; max-width: 94vw; pointer-events: none; display: flex; flex-direction: column; gap: 4px; }
+.w-cards { display: flex; gap: 6px; }
+.w-card { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 5px 8px 4px; background: rgba(5, 7, 5, 0.76); border: 1px solid rgba(70, 115, 88, 0.45); border-radius: 3px; color: #b7cbbd; font-family: inherit; text-align: left; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: border-color 0.12s, background 0.12s; backdrop-filter: blur(3px); }
+.w-card:hover { border-color: var(--emerald); }
+.w-card.active { border-color: var(--emerald); background: rgba(24, 214, 140, 0.15); box-shadow: 0 0 10px rgba(24, 214, 140, 0.18); }
+.w-card.empty { opacity: 0.55; }
+.w-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.ws-key { flex-shrink: 0; display: inline-grid; place-items: center; width: 15px; height: 15px; background: rgba(24, 214, 140, 0.18); color: var(--emerald-soft); font-size: 9px; font-weight: 800; border-radius: 2px; align-self: center; }
+.w-card.active .ws-key { background: var(--emerald); color: #04140b; }
+.ws-name { flex: 1; min-width: 0; font-size: 11px; font-weight: 700; color: #eaf6ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-ammo { flex-shrink: 0; font-size: 14px; font-weight: 800; color: #f2fff6; font-variant-numeric: tabular-nums; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.ws-ammo.low { color: #f0b84a; }
+.ws-ammo.crit { color: #ff6b6b; }
+.ws-sep { color: #8fb49c; margin: 0 1px; font-weight: 500; }
+.ws-tag { font-size: 9px; color: #8fd8ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 21px; }
+.hud-stamina { display: flex; align-items: center; gap: 6px; padding: 3px 8px; background: rgba(5, 7, 5, 0.68); border: 1px solid rgba(70, 115, 88, 0.32); border-radius: 3px; }
+.hs-label { font-size: 9px; font-weight: 700; color: var(--emerald-soft); letter-spacing: 0.1em; }
+.hs-track { flex: 1; height: 5px; background: #131913; border-radius: 1px; overflow: hidden; }
+.hs-fill { height: 100%; background: linear-gradient(90deg, #0ea866, #e8bc5a); transition: width 0.1s linear; }
+.hs-num { font-size: 9px; color: #9fb8a8; font-variant-numeric: tabular-nums; min-width: 20px; text-align: right; }
+.w-prog { position: relative; height: 15px; background: rgba(10, 22, 15, 0.88); border: 1px solid rgba(24, 214, 140, 0.4); border-radius: 2px; overflow: hidden; }
+.w-prog-fill { height: 100%; background: rgba(24, 214, 140, 0.4); transition: width 0.06s linear; }
+.w-prog span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 9px; color: #eafff2; letter-spacing: 0.15em; }
+.quick-meds { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+.qm { font-size: 9px; background: rgba(20, 36, 26, 0.78); border: 1px solid rgba(50, 95, 68, 0.45); padding: 1px 5px; color: #b9d8c3; border-radius: 2px; }
+.qm.empty { opacity: 0.32; }
+
+/* 设置里的「血量信息简略」开关（大厅与局内共用） */
+.hud-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 12px; background: rgba(24, 214, 140, 0.06); border: 1px solid rgba(24, 214, 140, 0.22); border-radius: 3px; }
+.hsr-text { display: flex; flex-direction: column; gap: 4px; }
+.hsr-text b { font-size: 13px; color: #e7f5ec; }
+.hsr-text span { font-size: 11px; line-height: 1.45; color: #9ab8a5; }
+.hsr-switch { flex-shrink: 0; width: 42px; height: 24px; border-radius: 12px; border: 1px solid rgba(110, 140, 120, 0.5); background: rgba(30, 40, 34, 0.9); position: relative; cursor: pointer; padding: 0; touch-action: manipulation; transition: background 0.15s, border-color 0.15s; }
+.hsr-switch i { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #8ba394; transition: transform 0.15s, background 0.15s; }
+.hsr-switch.on { background: rgba(24, 214, 140, 0.32); border-color: var(--emerald); }
+.hsr-switch.on i { transform: translateX(18px); background: var(--emerald-soft); }
+.modal-card:has(.settings-modal-body) { width: min(480px, 94vw); }
+.settings-modal-body { flex-direction: column; gap: 10px; }
 
 .crosshair { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .ch-line { position: absolute; background: rgba(235, 255, 242, 0.9); box-shadow: 0 0 2px #000; }
@@ -335,10 +363,21 @@ button { font-family: inherit; cursor: pointer; }
   .compass-canvas { width: 180px; height: 26px; }
   .raid-timer { margin-top: 2px; padding: 1px 8px; font-size: 10px; }
   .minimap-box { display: none; }
+  .hud-settings-btn { top: calc(8px + env(safe-area-inset-top)); left: calc(132px + env(safe-area-inset-left)); right: auto; padding: 7px 10px; font-size: 11px; }
   .killfeed { top: calc(54px + env(safe-area-inset-top)); left: 50%; right: auto; transform: translateX(-50%); align-items: center; max-width: 50vw; }
   .kf-item { font-size: 10px; padding: 2px 8px; }
-  .hud-vitals { top: calc(44px + env(safe-area-inset-top)); bottom: auto; left: calc(8px + env(safe-area-inset-left)); transform: scale(0.42); transform-origin: left top; }
-  .hud-weapon { top: calc(44px + env(safe-area-inset-top)); bottom: auto; right: calc(10px + env(safe-area-inset-right)); transform: scale(0.48); transform-origin: right top; }
+  .hud-vitals { top: calc(46px + env(safe-area-inset-top)); bottom: auto; left: calc(6px + env(safe-area-inset-left)); gap: 6px; padding: 5px 6px; }
+  .hud-vitals .body-svg { width: 48px; height: 76px; }
+  .hud-vitals .vital-bars { width: 106px; }
+  .hud-vitals .hp-total { font-size: 14px; margin-bottom: 2px; }
+  .hud-vitals .part-row { font-size: 8px; line-height: 1.3; }
+  .hud-vitals .status-tags, .hud-vitals .vital-bars > div:nth-child(3) { display: none; }
+  .hud-vitals.compact .body-svg { width: 46px; height: 72px; }
+  .hud-weapon { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; right: auto; transform: translateX(-50%); width: min(340px, 47vw); }
+  .w-card { padding: 4px 6px 3px; }
+  .ws-name { font-size: 10px; }
+  .ws-ammo { font-size: 12px; }
+  .ws-tag { font-size: 8px; padding-left: 0; }
   .quick-meds { display: none; }
   .hud-bottom-tips, .pointer-hint { display: none !important; }
   .prompt-box { top: 28%; font-size: 12px; padding: 5px 12px; max-width: 56vw; text-align: center; }

@@ -8,6 +8,7 @@ import type { MapDefinition } from '../world/mapLayout'
 import { equipCarriedItem, findCarriedGridOf, moveBetweenCarryGrids, unequipSlot, type CarryGridKey } from '../engine/loadoutOps'
 import { containerValue, esc, iconFor, loadoutSummary, renderGridHtml, tooltipHtml } from './format'
 import { buttonHtml, emptyStateHtml, gridZoneHtml, itemCardHtml, modalHtml } from './components'
+import { compactHealthSettingHtml, getHudSettings, setCompactHealth } from './hudSettings'
 
 export interface ModalHost {
   getState: () => RaidState | null
@@ -19,7 +20,7 @@ export interface ModalHost {
   onLootFeedback: () => void
 }
 
-type ModalMode = { kind: 'loot'; sourceId: string } | { kind: 'inventory' } | { kind: 'map' } | null
+type ModalMode = { kind: 'loot'; sourceId: string } | { kind: 'inventory' } | { kind: 'map' } | { kind: 'settings' } | null
 
 const SLOT_LABELS: Record<EquipSlot, string> = {
   primary: '主武器 1',
@@ -72,7 +73,7 @@ export class ModalManager {
     return this.mode !== null
   }
 
-  get currentKind(): 'loot' | 'inventory' | 'map' | null {
+  get currentKind(): 'loot' | 'inventory' | 'map' | 'settings' | null {
     return this.mode?.kind ?? null
   }
 
@@ -94,6 +95,12 @@ export class ModalManager {
 
   openMap(): void {
     this.mode = { kind: 'map' }
+    this.render()
+  }
+
+  openSettings(): void {
+    this.mode = { kind: 'settings' }
+    this.selectedUid = null
     this.render()
   }
 
@@ -137,6 +144,17 @@ export class ModalManager {
 
   private cardHtml(st: RaidState): string {
     const lo = st.player.loadout
+    if (this.mode!.kind === 'settings') {
+      return modalHtml('设置 · 界面与操作', `
+        <div style="font-size:11px;color:#8fb49c;letter-spacing:0.12em">界面 / HUD</div>
+        ${compactHealthSettingHtml()}
+        <div style="font-size:11px;color:#8fb49c;line-height:1.75;background:rgba(24,214,140,0.05);border:1px solid rgba(24,214,140,0.16);padding:8px 10px;border-radius:3px">
+          <b style="color:#6ee7b7">操作提示</b><br/>
+          点击底部武器格或按 <b>1 / 2</b> 切换主副武器 · <b>R</b> 换弹 · <b>H</b> 长按药品轮盘<br/>
+          <b>Tab</b> 背包 · <b>M</b> 地图 · <b>Esc</b> 关闭弹窗 · 顶部「⚙ 设置」按钮可随时打开本设置
+        </div>
+      `, { testId: 'raid-settings-modal', bodyClass: 'modal-body settings-modal-body', closeHint: '[Esc] 关闭 ✕' })
+    }
     if (this.mode!.kind === 'map') {
       return modalHtml('海关工业园 · 战术地图 [M / Esc 关闭]', `
         <canvas id="fullmap-canvas" width="760" height="760"></canvas>
@@ -255,6 +273,11 @@ export class ModalManager {
       const act = actEl.dataset['act']
       if (act === 'close') {
         this.close()
+        return
+      }
+      if (act === 'toggle-compact-health') {
+        setCompactHealth(!getHudSettings().compactHealth)
+        this.render()
         return
       }
       if (act === 'take-all' && this.mode.kind === 'loot') {

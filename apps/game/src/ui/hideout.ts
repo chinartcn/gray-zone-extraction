@@ -16,6 +16,7 @@ import { escHtml } from './grid/gridComponents'
 import { fullName } from './grid/itemMeta'
 import { StashOverlay } from './stashOverlay'
 import { TraderOverlay } from './traderOverlay'
+import { compactHealthSettingHtml, getHudSettings, setCompactHealth } from './hudSettings'
 import type { StashGridKey } from './grid/gridOps'
 
 export interface HideoutHost {
@@ -338,6 +339,10 @@ export class HideoutScreen {
     this.settingsEl.innerHTML = `<div class="gz-modal" role="dialog" aria-label="设置">
       <div class="gm-title">⚙ 设置与操作指南</div>
       <div class="gm-sec">
+        <div class="gm-sec-t">界面 / HUD</div>
+        <div class="gm-sec-b">${compactHealthSettingHtml()}</div>
+      </div>
+      <div class="gm-sec">
         <div class="gm-sec-t">仓库 / 网格</div>
         <div class="gm-sec-b">
           · <b>拖动</b>：按住稍候或移动超过 12px 起拖，靠近空格自动吸附<br/>
@@ -436,6 +441,11 @@ export class HideoutScreen {
     if (!t) return
     if (t === this.settingsEl || t.closest('[data-gm-close]')) {
       this.closeSettings()
+      return
+    }
+    if (t.closest('[data-act="toggle-compact-health"]')) {
+      setCompactHealth(!getHudSettings().compactHealth)
+      this.renderSettingsModal()
       return
     }
     if (t.closest('[data-testid="reset-save-btn"]')) {

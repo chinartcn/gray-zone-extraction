@@ -169,7 +169,7 @@ export function reserveAmmoText(lo: Loadout, calibre: string): string {
   return String(sum)
 }
 
-export function renderHealthPanel(h: import('@gray-zone/combat').HealthState, stamina: number, nowSec: number): string {
+export function renderHealthPanel(h: import('@gray-zone/combat').HealthState, stamina: number, nowSec: number, compact = false): string {
   const partPos: Record<string, { x: number; y: number; w: number; h: number; rx?: number; labelX: number; labelY: number }> = {
     head: { x: 44, y: 4, w: 24, h: 24, rx: 8, labelX: 56, labelY: 20 },
     thorax: { x: 36, y: 32, w: 40, h: 36, rx: 3, labelX: 56, labelY: 53 },
@@ -189,9 +189,12 @@ export function renderHealthPanel(h: import('@gray-zone/combat').HealthState, st
     const sw = st.bleeding ? 2.5 : 1.2
     const pos = partPos[p]!
     svg += `<rect x="${pos.x}" y="${pos.y}" width="${pos.w}" height="${pos.h}" rx="${pos.rx ?? 4}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
-    rows.push(`<div class="part-row"><span>${BODY_PART_NAMES[p]}</span><b style="color:${st.hp <= 0 ? '#ff5c5c' : st.bleeding ? '#ff8080' : '#dbe5d4'}">${Math.max(0, Math.round(st.hp))}/${st.maxHp}${st.bleeding ? ' 🩸' : ''}</b></div>`)
+    if (!compact) {
+      rows.push(`<div class="part-row"><span>${BODY_PART_NAMES[p]}</span><b style="color:${st.hp <= 0 ? '#ff5c5c' : st.bleeding ? '#ff8080' : '#dbe5d4'}">${Math.max(0, Math.round(st.hp))}/${st.maxHp}${st.bleeding ? ' 🩸' : ''}</b></div>`)
+    }
   }
   svg += `</svg>`
+  if (compact) return svg
   const total = Object.values(h.parts).reduce((s, p) => s + Math.max(0, p.hp), 0)
   const hpRatio = total / MAX_TOTAL_HP
   const bleed = hasBleeding(h)

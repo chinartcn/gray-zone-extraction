@@ -415,6 +415,15 @@ class GrayZoneApp {
     this.effects = new EffectsManager(this.scene)
     this.hud = new RaidHud(this.uiRoot, this.map)
     this.hud.onExtractBeep = () => this.sound.extractBeep(1)
+    this.hud.onSwitchSlot = (slot) => {
+      if (!this.modals.isOpen) this.queuedCommands.push({ type: 'switchSlot', slot })
+    }
+    this.hud.onOpenSettings = () => {
+      this.releaseTrigger()
+      if (document.pointerLockElement === this.canvas) document.exitPointerLock()
+      if (!this.modals.isOpen) this.modals.openSettings()
+      this.touch?.syncVisible()
+    }
     this.modals.close()
 
     this.hideout.hide()

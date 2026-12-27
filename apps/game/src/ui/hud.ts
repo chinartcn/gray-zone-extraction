@@ -1,9 +1,9 @@
 import type { RaidState } from '@gray-zone/raid'
-import { getItemDef } from '@gray-zone/items'
+import { tryGetItemDef } from '@gray-zone/items'
 import { drawCompassCanvas, drawMapCanvas } from '../world/mapCanvas'
 import type { MapDefinition } from '../world/mapLayout'
-import { esc, iconFor, quickMedMap, renderHealthPanel, reserveAmmoText, fireModeName } from './format'
-import { progressBarHtml } from './components'
+import { esc, quickMedMap, renderHealthPanel, reserveAmmoText, fireModeName } from './format'
+import { isCompactHealth, onHudSettingsChange } from './hudSettings'
 
 export interface PromptInfo {
   key: string
@@ -56,7 +56,11 @@ export class RaidHud {
   private lastFeedKey = ''
   private lastExtractBeepSec = -1
 
+  private offSettingsChange: () => void
+
   onExtractBeep?: (remain: number) => void
+  onSwitchSlot?: (slot: 'primary' | 'secondary') => void
+  onOpenSettings?: () => void
 
   constructor(parent: HTMLElement, private map: MapDefinition) {
     this.root = document.createElement('div')
@@ -67,7 +71,8 @@ export class RaidHud {
         <canvas class="compass-canvas" width="420" height="34"></canvas>
         <div class="raid-timer">25:00</div>
       </div>
-      <div class="minimap-box"><canvas class="minimap-cv" width="200" height="200"></canvas><div class="minimap-label">海关工业园 · [M] 地图</div></div>
+      <div class="minimap-box"><canvas class="minimap-cv" width="160" height="160"></canvas><div class="minimap-label"><span>海关工业园 · [M]</span></div></div>
+      <button type="button" class="hud-settings-btn" data-act="hud-settings" data-testid="hud-settings-btn" title="设置" aria-label="设置">⚙ 设置</button>
       <div class="killfeed"></div>
       <div class="hud-vitals"></div>
       <div class="hud-weapon"></div>
@@ -106,6 +111,18 @@ export class RaidHud {
     this.extractEl = this.root.querySelector('.extract-banner')!
     this.pointerHintEl = this.root.querySelector('.pointer-hint')!
     this.searchEl = this.root.querySelector('.search-progress')!
+    this.offSettingsChange = onHudSettingsChange(() => { this.lastHealthKey = '' })
+    this.root.addEventListener('click', (ev) => {
+      const t = (ev.target as HTMLElement | null)?.closest('button') as HTMLElement | null
+      if (!t) return
+      ev.stopPropagation()
+      const slot = t.dataset['wslot']
+      if (slot === 'primary' || slot === 'secondary') {
+        this.onSwitchSlot?.(slot)
+        return
+      }
+      if (t.dataset['act'] === 'hud-settings') this.onOpenSettings?.()
+    })
   }
 
   triggerHitmarker(kill: boolean, penetrated: boolean): void {
@@ -152,17 +169,17 @@ export class RaidHud {
         .join('')
     }
 
-    // 生命面板（状态变化时才重建）
-    const hpKey = JSON.stringify(state.player.health) + Math.round(state.player.stamina)
+    // 生命面板（状态或简略开关变化时才重建）
+    const compactHp = isCompactHealth()
+    const hpKey = `${compactHp ? 1 : 0}|` + JSON.stringify(state.player.health)
     if (hpKey !== this.lastHealthKey) {
       this.lastHealthKey = hpKey
-      this.healthEl.innerHTML = renderHealthPanel(state.player.health, state.player.stamina, state.elapsedSec)
+      this.healthEl.classList.toggle('compact', compactHp)
+      this.healthEl.innerHTML = renderHealthPanel(state.player.health, state.player.stamina, state.elapsedSec, compactHp)
     }
 
-    // 武器面板
+    // 武器面板（学 2D 版：底部居中两个简略武器格 + 体力条）
     const p = state.player
-    const wItem = p.loadout[p.activeSlot] ?? p.loadout.primary ?? p.loadout.secondary
-    const wDef = wItem ? getItemDef(wItem.itemId) : null
     const qm = quickMedMap(p.loadout)
     const progressActive = p.reloadTimerSec > 0 || p.medUse !== null
     const progressRatio = p.reloadTimerSec > 0 && p.reloadTotalSec > 0
@@ -170,31 +187,49 @@ export class RaidHud {
       : p.medUse && p.medUse.totalSec > 0
         ? 1 - p.medUse.remainingSec / p.medUse.totalSec
         : 0
-    const progText = p.reloadTimerSec > 0 ? '换弹中…' : p.medUse ? '治疗中…' : ''
-    const hasSec = Boolean(p.loadout.secondary)
-    const wKey = `${wItem?.itemId}|${wDef?.name}|${wItem?.ammoLoaded}|${p.activeSlot}|${hasSec}|${p.reloadTimerSec > 0}|${p.medUse?.remainingSec.toFixed(0)}|${Object.values(qm).map((q) => q?.uid ?? '').join(',')}`
-    if (wKey !== this.lastWeaponKey || progressActive) {
+    const progText = p.reloadTimerSec > 0 ? '换弹中' : p.medUse ? '治疗中' : ''
+    const slotInfo = (slot: 'primary' | 'secondary', keyLabel: string) => {
+      const it = p.loadout[slot]
+      const def = it ? tryGetItemDef(it.itemId) : undefined
+      const w = def?.weapon
+      const calibre = w?.calibre
+      const reserve = calibre ? Number(reserveAmmoText(p.loadout, calibre)) : 0
+      const mag = w?.magazine ?? 1
+      const ammoNow = it?.ammoLoaded ?? 0
+      const tone = it && w ? (ammoNow <= mag * 0.2 ? ' crit' : ammoNow <= mag * 0.4 ? ' low' : '') : ''
+      const ammoDef = it?.ammoItemId ? tryGetItemDef(it.ammoItemId) : undefined
+      const ammoLabel = ammoDef?.ammo ? ammoDef.name.replace(/\s*弹$/, '') : calibre ?? ''
+      const tag = w ? `${ammoLabel} · ${fireModeName(w.fireMode)}` : slot === 'primary' ? '未装备主武器' : '未装备副武器'
+      const ammoHtml = it && w
+        ? `${ammoNow}<span class="ws-sep">/</span>${reserve}`
+        : '—'
+      return {
+        key: `${it?.itemId ?? ''}|${it?.ammoLoaded ?? ''}|${it?.ammoItemId ?? ''}|${reserve}`,
+        html: `<button type="button" class="w-card ${p.activeSlot === slot ? 'active' : ''}${it && w ? '' : ' empty'}" data-wslot="${slot}" title="${esc(def?.name ?? (slot === 'primary' ? '主武器' : '副武器'))}（点击切换）">
+          <span class="w-row"><span class="ws-key">${keyLabel}</span><span class="ws-name">${esc(def?.name ?? '空')}</span><span class="ws-ammo${tone}">${ammoHtml}</span></span>
+          <span class="ws-tag">${esc(tag)}</span>
+        </button>`,
+      }
+    }
+    const s1 = slotInfo('primary', '1')
+    const s2 = slotInfo('secondary', '2')
+    const wKey = `${s1.key}|${s2.key}|${p.activeSlot}|${progressActive ? progressRatio.toFixed(2) : 0}|${progText}|${Object.values(qm).map((q) => q?.uid ?? '').join(',')}`
+    if (wKey !== this.lastWeaponKey) {
       this.lastWeaponKey = wKey
-      const calibre = wDef?.weapon?.calibre
-      const reserve = calibre ? reserveAmmoText(p.loadout, calibre) : '0'
-      const mag = wDef?.weapon?.magazine ?? 1
-      const ammoNow = wItem?.ammoLoaded ?? 0
-      const ammoTone = wItem && wDef?.weapon ? (ammoNow <= mag * 0.2 ? ' crit' : ammoNow <= mag * 0.4 ? ' low' : '') : ''
       this.weaponEl.innerHTML = `
-        <div class="w-top">
-          ${wItem ? `<div class="w-thumb"><img src="${iconFor(wItem.itemId)}" alt=""/></div>` : ''}
-          <div><span class="w-name">${esc(wDef?.name ?? '无武器')}</span><span class="w-mode">${wDef?.weapon ? fireModeName(wDef.weapon.fireMode) : ''}</span></div>
-        </div>
-        <div class="w-ammo${ammoTone}">${wItem && wDef?.weapon ? ammoNow : '—'}<small> / ${reserve} 备弹</small></div>
-        ${progressActive ? progressBarHtml(progressRatio, { label: progText }) : '<div style="height:4px"></div>'}
-        <div class="w-slots">
-          <span class="w-slot ${p.activeSlot === 'primary' ? 'active' : ''}">1 主武器</span>
-          <span class="w-slot ${p.activeSlot === 'secondary' ? 'active' : ''}" style="${!hasSec ? 'opacity:0.45' : ''}">2 副武器</span>
-        </div>
+        ${progressActive ? `<div class="w-prog"><div class="w-prog-fill" style="width:${(progressRatio * 100).toFixed(1)}%"></div><span>${progText}</span></div>` : ''}
+        <div class="hud-stamina"><span class="hs-label">体力</span><div class="hs-track"><div class="hs-fill" style="width:${Math.max(0, Math.min(100, state.player.stamina)).toFixed(1)}%"></div></div><span class="hs-num">${Math.round(state.player.stamina)}</span></div>
+        <div class="w-cards">${s1.html}${s2.html}</div>
         <div class="quick-meds">
-          ${(['4', '5', '6', '7'] as const).map((k) => `<div class="qm ${qm[k] ? '' : 'empty'}" data-medkey="${k}">[${k}] ${qm[k] ? esc(qm[k]!.name.slice(0, 6)) : '无'}</div>`).join('')}
+          ${(['4', '5', '6', '7'] as const).map((k) => `<div class="qm ${qm[k] ? '' : 'empty'}" data-medkey="${k}">[${k}] ${qm[k] ? esc(qm[k]!.name.slice(0, 5)) : '无'}</div>`).join('')}
         </div>
       `
+    } else {
+      // 体力条平滑刷新，不触发整个武器面板重建
+      const fill = this.weaponEl.querySelector<HTMLElement>('.hs-fill')
+      const num = this.weaponEl.querySelector<HTMLElement>('.hs-num')
+      if (fill) fill.style.width = `${Math.max(0, Math.min(100, state.player.stamina)).toFixed(1)}%`
+      if (num) num.textContent = String(Math.round(state.player.stamina))
     }
 
     // 准星
@@ -293,6 +328,7 @@ export class RaidHud {
   }
 
   destroy(): void {
+    this.offSettingsChange()
     this.root.remove()
   }
 }
