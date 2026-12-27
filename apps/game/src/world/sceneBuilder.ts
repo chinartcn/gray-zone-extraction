@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { Sky } from 'three/addons/objects/Sky.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { LootContainerInstance, RaidState } from '@gray-zone/raid'
 import { getLootArchetype } from '@gray-zone/loot'
 import { getMapMeta, type MapArtTheme } from '@gray-zone/maps'
@@ -17,7 +18,7 @@ export interface WorldVisuals {
   lootGroups: Map<string, THREE.Group>
   lootGlints: Map<string, THREE.Object3D>
   sun: THREE.DirectionalLight
-  syncRaidVisuals: (state: RaidState, dt: number, timeSec: number) => void
+  syncRaidVisuals: (state: RaidState, dt: number, timeSec: number, camera?: THREE.Camera) => void
   dispose: () => void
 }
 
@@ -33,6 +34,15 @@ function makeGlowTexture(): THREE.Texture {
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 64, 64)
   return new THREE.CanvasTexture(c)
+}
+
+/** 静态建筑合并几何体跨局缓存：同一张图只 merge 一次，后续开局零重算、GPU 缓冲复用 */
+const mergedStaticCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; castShadow: boolean }[]>()
+
+interface CullItem {
+  obj: THREE.Object3D
+  sphere: THREE.Sphere
+  maxDistSq: number
 }
 
 export function buildWorldScene(
@@ -71,10 +81,10 @@ export function buildWorldScene(
   const sun = new THREE.DirectionalLight(art.sunColorHex, art.sunIntensity)
   sun.position.set(45, 70, 30)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.set(1024, 1024)
   sun.shadow.camera.near = 5
   sun.shadow.camera.far = 220
-  const sc = 58
+  const sc = 38
   sun.shadow.camera.left = -sc
   sun.shadow.camera.right = sc
   sun.shadow.camera.top = sc
@@ -91,15 +101,24 @@ export function buildWorldScene(
   ground.receiveShadow = true
   root.add(ground)
 
+  // 道路按同一材质合并为 1 个 draw call
+  const roadGeos: THREE.BufferGeometry[] = []
   for (const r of map.roadRects) {
     const geo = new THREE.PlaneGeometry(r.w, r.d)
     const uv = geo.getAttribute('uv') as THREE.BufferAttribute
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (r.w / 7), uv.getY(i) * (r.d / 7))
-    const road = new THREE.Mesh(geo, materials.asphalt)
-    road.rotation.x = -Math.PI / 2
-    road.position.set(r.cx, 0.008, r.cz)
-    road.receiveShadow = true
-    root.add(road)
+    geo.rotateX(-Math.PI / 2)
+    geo.translate(r.cx, 0.008, r.cz)
+    roadGeos.push(geo)
+  }
+  if (roadGeos.length > 0) {
+    const mergedRoads = mergeGeometries(roadGeos, false)
+    roadGeos.forEach((g) => g.dispose())
+    if (mergedRoads) {
+      const rm = new THREE.Mesh(mergedRoads, materials.asphalt)
+      rm.receiveShadow = true
+      root.add(rm)
+    }
   }
 
   // 围墙外远景：北部水面与远山楼群剪影，提升地平线层次
@@ -111,15 +130,19 @@ export function buildWorldScene(
   water.position.set(0, -0.35, -396)
   root.add(water)
   const skylineMat = new THREE.MeshStandardMaterial({ color: 0x4f5a53, roughness: 0.95 })
+  const skylineGeos: THREE.BufferGeometry[] = []
   for (let i = 0; i < 34; i++) {
     const ang = (i / 34) * Math.PI * 2
     const rad = 240 + ((i * 37) % 120)
     const h = 18 + ((i * 23) % 45)
     const w = 24 + ((i * 13) % 30)
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), skylineMat)
-    b.position.set(Math.cos(ang) * rad, h / 2 - 2, Math.sin(ang) * rad)
-    root.add(b)
+    const g = new THREE.BoxGeometry(w, h, w)
+    g.translate(Math.cos(ang) * rad, h / 2 - 2, Math.sin(ang) * rad)
+    skylineGeos.push(g)
   }
+  const mergedSkyline = mergeGeometries(skylineGeos, false)
+  skylineGeos.forEach((g) => g.dispose())
+  if (mergedSkyline) root.add(new THREE.Mesh(mergedSkyline, skylineMat))
 
   // ── 静态建筑体块 ────────────────────────────────────────────────────
   const matByKind = (kind: string): THREE.Material => {
@@ -134,12 +157,42 @@ export function buildWorldScene(
       default: return materials.concrete
     }
   }
-  for (const b of map.staticBoxes) {
-    const geo = makeMetricBoxGeometry(b.size, b.material === 'floor' ? 3.5 : 4)
-    const mesh = new THREE.Mesh(geo, matByKind(b.material))
-    mesh.position.set(b.position[0], b.position[1], b.position[2])
-    if (b.quaternion) mesh.quaternion.set(b.quaternion[0], b.quaternion[1], b.quaternion[2], b.quaternion[3])
-    mesh.castShadow = b.size[0] < 100 && b.size[2] < 100
+  const staticCacheKey = `static:${map.staticBoxes.length}`
+  let staticMerged = mergedStaticCache.get(staticCacheKey)
+  if (!staticMerged) {
+    const buckets = new Map<THREE.Material, { geos: THREE.BufferGeometry[]; castShadow: boolean }>()
+    const m4 = new THREE.Matrix4()
+    const q = new THREE.Quaternion()
+    const pos = new THREE.Vector3()
+    const scl = new THREE.Vector3(1, 1, 1)
+    for (const b of map.staticBoxes) {
+      const mat = matByKind(b.material)
+      const geo = makeMetricBoxGeometry(b.size, b.material === 'floor' ? 3.5 : 4)
+      pos.set(b.position[0], b.position[1], b.position[2])
+      if (b.quaternion) q.set(b.quaternion[0], b.quaternion[1], b.quaternion[2], b.quaternion[3])
+      else q.identity()
+      m4.compose(pos, q, scl)
+      geo.applyMatrix4(m4)
+      let bucket = buckets.get(mat)
+      if (!bucket) { bucket = { geos: [], castShadow: false }; buckets.set(mat, bucket) }
+      bucket.geos.push(geo)
+      if (b.size[0] < 100 && b.size[2] < 100) bucket.castShadow = true
+    }
+    staticMerged = []
+    for (const [mat, bucket] of buckets) {
+      const merged = mergeGeometries(bucket.geos, false)
+      bucket.geos.forEach((g) => g.dispose())
+      if (merged) {
+        merged.computeBoundingSphere()
+        merged.userData.shared = true
+        staticMerged.push({ geometry: merged, material: mat, castShadow: bucket.castShadow })
+      }
+    }
+    mergedStaticCache.set(staticCacheKey, staticMerged)
+  }
+  for (const item of staticMerged) {
+    const mesh = new THREE.Mesh(item.geometry, item.material)
+    mesh.castShadow = item.castShadow
     mesh.receiveShadow = true
     root.add(mesh)
   }
@@ -167,6 +220,12 @@ export function buildWorldScene(
 
   // 地面杂草苔斑直接绘制在地面纹理中，避免低多边形色块破坏写实感
 
+  // ── 视锥 + 距离剔除列表（每 0.12s 批量更新，不可见对象整组跳过 draw call 与阴影投射） ──
+  const cullItems: CullItem[] = []
+  const registerCull = (obj: THREE.Object3D, center: [number, number, number], radius: number, maxDist: number): void => {
+    cullItems.push({ obj, sphere: new THREE.Sphere(new THREE.Vector3(center[0], center[1], center[2]), radius), maxDistSq: maxDist * maxDist })
+  }
+
   // ── Sculta 道具（集装箱、汽车残骸、水泥墩、沙袋、油桶） ───────────────
   for (const p of map.props) {
     const tintPattern = p.modelKey === 'world/container' ? /paint/i : p.modelKey === 'world/car_wreck' ? /carpaint/i : undefined
@@ -174,33 +233,49 @@ export function buildWorldScene(
     inst.position.set(p.position[0], p.position[1], p.position[2])
     inst.rotation.y = p.rotY
     root.add(inst)
+    const bb = new THREE.Box3().setFromObject(inst)
+    const center = bb.getCenter(new THREE.Vector3())
+    const radius = Math.max(1, bb.getBoundingSphere(new THREE.Sphere()).radius)
+    registerCull(inst, [center.x, center.y, center.z], radius, 145)
   }
 
   // ── 中文标牌 ────────────────────────────────────────────────────────
   for (const s of map.signs) {
     const tex = makeSignTexture(s.text, s.width, s.bg, s.fg)
     const h = Math.max(0.55, s.width * 0.19)
+    const signMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.1 })
+    signMat.userData.own = true
     const sign = new THREE.Mesh(
       new THREE.PlaneGeometry(s.width, h),
-      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.1 }),
+      signMat,
     )
     sign.position.set(s.position[0], s.position[1], s.position[2])
     sign.rotation.y = s.rotY
     root.add(sign)
+    registerCull(sign, s.position, Math.max(1.2, s.width * 0.6), 85)
   }
 
-  // 室内灯罩 + 少量点光源（性能友好）
+  // 灯罩合并为 1 个 draw call（不受点光源池可见性影响）
   const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff5d6, emissive: 0xffe8a8, emissiveIntensity: 1.6 })
-  map.lampPositions.forEach((p, idx) => {
-    const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.24), bulbMat)
-    bulb.position.set(p[0], p[1], p[2])
-    root.add(bulb)
-    if (idx % 2 === 0) {
-      const pl = new THREE.PointLight(0xffe4b0, 12, 16, 1.8)
-      pl.position.set(p[0], p[1] - 0.2, p[2])
-      root.add(pl)
-    }
-  })
+  const bulbGeos: THREE.BufferGeometry[] = []
+  for (const p of map.lampPositions) {
+    const bg = new THREE.BoxGeometry(0.5, 0.08, 0.24)
+    bg.translate(p[0], p[1], p[2])
+    bulbGeos.push(bg)
+  }
+  const mergedBulbs = bulbGeos.length ? mergeGeometries(bulbGeos, false) : null
+  bulbGeos.forEach((g) => g.dispose())
+  if (mergedBulbs) root.add(new THREE.Mesh(mergedBulbs, bulbMat))
+
+  // 固定 4 盏点光源池（数量永远不变 → NUM_POINT_LIGHTS 恒定，绝不触发全场景 shader 重编译）
+  // 只移动位置照亮离玩家最近的 4 盏灯，无灯可分配时 intensity = 0
+  const LIGHT_POOL_SIZE = 4
+  const pointLightPool: THREE.PointLight[] = []
+  for (let i = 0; i < LIGHT_POOL_SIZE; i++) {
+    const pl = new THREE.PointLight(0xffe4b0, 0, 16, 1.8)
+    root.add(pl)
+    pointLightPool.push(pl)
+  }
 
   // ── 门禁门体（可动）与电闸拉杆 ──────────────────────────────────────
   const doorMeshes = new Map<string, THREE.Group>()
@@ -220,6 +295,7 @@ export function buildWorldScene(
     g.add(reader)
     root.add(g)
     doorMeshes.set(d.id, g)
+    registerCull(g, d.position, 4.5, 120)
   }
 
   const switchLamps = new Map<string, THREE.MeshStandardMaterial>()
@@ -234,6 +310,8 @@ export function buildWorldScene(
     lever.name = `lever-${sw.id}`
     root.add(lever)
     switchLamps.set(sw.id, lampMat)
+    registerCull(lamp, sw.position, 1.5, 60)
+    registerCull(lever, sw.position, 1.5, 60)
   }
 
   // ── 撤离点光环与烟柱 ────────────────────────────────────────────────
@@ -289,18 +367,58 @@ export function buildWorldScene(
 
     root.add(g)
     lootGroups.set(c.sourceId, g)
+    registerCull(g, c.position, 2.2, 115)
   }
 
-  const syncRaidVisuals = (state: RaidState, dt: number, timeSec: number): void => {
+  const frustum = new THREE.Frustum()
+  const projScreenMatrix = new THREE.Matrix4()
+  let cullTimer = 0
+  let lightTimer = 0
+  const nearestLamps: { p: [number, number, number]; d: number }[] = []
+
+  const updatePointLights = (px: number, pz: number): void => {
+    nearestLamps.length = 0
+    for (const lp of map.lampPositions) {
+      const d = (lp[0] - px) * (lp[0] - px) + (lp[2] - pz) * (lp[2] - pz)
+      if (d > 32 * 32) continue
+      nearestLamps.push({ p: lp, d })
+    }
+    nearestLamps.sort((a, b) => a.d - b.d)
+    for (let i = 0; i < pointLightPool.length; i++) {
+      const pl = pointLightPool[i]!
+      const entry = nearestLamps[i]
+      if (entry) {
+        pl.position.set(entry.p[0], entry.p[1] - 0.2, entry.p[2])
+        pl.intensity = 12
+      } else {
+        pl.intensity = 0
+      }
+    }
+  }
+
+  const syncRaidVisuals = (state: RaidState, dt: number, timeSec: number, camera?: THREE.Camera): void => {
+    const px = state.player.position[0]
+    const pz = state.player.position[2]
     for (const c of state.containers) ensureLootView(c)
     for (const c of state.containers) {
       const glint = lootGlints.get(c.sourceId)
       if (glint) {
-        const hasItems = c.grid.items.length > 0
+        const dx = c.position[0] - px
+        const dz = c.position[2] - pz
+        const hasItems = c.grid.items.length > 0 && (dx * dx + dz * dz) < 50 * 50
         glint.visible = hasItems
-        const pulse = 0.2 + 0.08 * Math.sin(timeSec * 3.5 + c.position[0])
-        glint.scale.set(pulse, pulse, pulse)
+        if (hasItems) {
+          const pulse = 0.2 + 0.08 * Math.sin(timeSec * 3.5 + c.position[0])
+          glint.scale.set(pulse, pulse, pulse)
+        }
       }
+    }
+
+    // 室内点光源池位置更新（每 0.25s）
+    lightTimer -= dt
+    if (lightTimer <= 0) {
+      lightTimer = 0.25
+      updatePointLights(px, pz)
     }
 
     for (const d of state.doors) {
@@ -332,10 +450,35 @@ export function buildWorldScene(
       }
     }
 
-    // 阴影相机跟随玩家，保证近处阴影清晰
+    // 视锥 + 距离双重剔除（每 0.12s 批量刷新，避开相机切门/转身瞬间未刷新）
+    if (camera) {
+      cullTimer -= dt
+      if (cullTimer <= 0) {
+        cullTimer = 0.12
+        camera.updateMatrixWorld()
+        projScreenMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+        frustum.setFromProjectionMatrix(projScreenMatrix)
+        const cx = camera.position.x
+        const cy = camera.position.y
+        const cz = camera.position.z
+        for (const it of cullItems) {
+          const s = it.sphere
+          const dx = s.center.x - cx
+          const dy = s.center.y - cy
+          const dz = s.center.z - cz
+          const nearEnough = (dx * dx + dy * dy + dz * dz) <= it.maxDistSq + s.radius * s.radius
+          it.obj.visible = nearEnough && frustum.intersectsSphere(s)
+        }
+      }
+    }
+
+    // 阴影相机跟随玩家（按 texel 步长吸附防止阴影边缘闪烁）
     const p = state.player.position
-    sun.position.set(p[0] + 45, p[1] + 70, p[2] + 30)
-    sun.target.position.set(p[0], p[1], p[2])
+    const texelSnap = (2 * sc) / 1024 * 2
+    const sx = Math.round(p[0] / texelSnap) * texelSnap
+    const sz = Math.round(p[2] / texelSnap) * texelSnap
+    sun.position.set(sx + 45, p[1] + 70, sz + 30)
+    sun.target.position.set(sx, p[1], sz)
     sun.target.updateMatrixWorld()
   }
 
@@ -351,10 +494,21 @@ export function buildWorldScene(
     sun,
     syncRaidVisuals,
     dispose: () => {
-      // root 内包含 sky、灯光与全部静态/道具节点；道具 geometry 与 ModelLibrary 模板共享，
-      // 材质为全局单例，均不能在此销毁，否则下一局重新上传 GPU 甚至渲染异常。
+      // 只回收非共享的 geometry（道具模型几何体与静态合批缓存带 userData.shared=true，跨局保留）
+      // 全局共享材质不销毁；标牌独立材质与其 CanvasTexture 单独销毁，杜绝多局显存累积。
       root.removeFromParent()
       scene.remove(sky)
+      root.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return
+        if (o.geometry && !o.geometry.userData['shared']) o.geometry.dispose()
+        const mats = Array.isArray(o.material) ? o.material : [o.material]
+        for (const m of mats) {
+          if (m && m.userData['own']) {
+            if (m instanceof THREE.MeshStandardMaterial) m.map?.dispose()
+            m.dispose()
+          }
+        }
+      })
     },
   }
 }

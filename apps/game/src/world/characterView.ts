@@ -193,6 +193,9 @@ export class CharacterView {
 
   dispose(): void {
     for (const m of this.bodyMats) m.dispose()
+    this.root.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.geometry && !o.geometry.userData['shared']) o.geometry.dispose()
+    })
     this.root.removeFromParent()
   }
 }

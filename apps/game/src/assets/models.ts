@@ -65,6 +65,7 @@ export class ModelLibrary {
     const setRgb = (c: THREE.Color, rgb: readonly [number, number, number]) => c.setRGB(rgb[0], rgb[1], rgb[2])
     root.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return
+      obj.geometry.userData.shared = true
       obj.castShadow = true
       obj.receiveShadow = true
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material]

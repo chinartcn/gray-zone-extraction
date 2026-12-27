@@ -59,6 +59,7 @@ export interface GrayZoneDebugApi {
   ready: boolean
   getState: () => RaidState | null
   getProfile: () => ProfileData
+  getPerfInfo: () => { calls: number; triangles: number; programs: number; dpr: number; geometries: number }
   startRaid: (spawnIndex?: number, seed?: string) => void
   teleport: (x: number, y: number, z: number) => void
   lookAt: (x: number, y: number, z: number) => void
@@ -140,13 +141,15 @@ class GrayZoneApp {
 
   constructor(private canvas: HTMLCanvasElement, private uiRoot: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isTouchEnabled() ? 1.25 : 1.5))
+    this.curDpr = Math.min(window.devicePixelRatio || 1, this.isTouchEnabled() ? 1.25 : 1.5)
+    this.maxDpr = this.curDpr
+    this.renderer.setPixelRatio(this.curDpr)
     this.renderer.setSize(window.innerWidth, window.innerHeight)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = this.art.exposure
     this.renderer.shadowMap.enabled = true
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.autoClear = false
 
     const pmrem = new THREE.PMREMGenerator(this.renderer)
@@ -232,8 +235,7 @@ class GrayZoneApp {
     })
 
     this.hideout = new HideoutScreen(this.uiRoot, {
-      getProfile: () => this.profile,
-      setProfile: (p) => {
+      getProfile: () => this.profile,      setProfile: (p) => {
         this.profile = p
         this.saveProfile()
       },
@@ -403,6 +405,7 @@ class GrayZoneApp {
     this.worldVisuals = buildWorldScene(this.scene, this.map, this.models, this.art)
     // 预编译本战局所有材质着色器，避免开局移动/转身时首次编译卡顿
     this.renderer.compile(this.scene, this.camera)
+    this.botCullTimer = 0
     for (const bot of state.bots) {
       const view = new CharacterView(this.models, bot.ai?.faction === 'raider')
       this.scene.add(view.root)
@@ -917,6 +920,18 @@ class GrayZoneApp {
   }
 
   private lastMuzzleWorld = new THREE.Vector3()
+  private camFwdTmp = new THREE.Vector3()
+  private targetRayTimer = 0
+  private lastTargetYaw = 99
+  private lastTargetPitch = 99
+  private cachedLookBotId: string | null = null
+  private dprAccum = 0
+  private dprFrames = 0
+  private curDpr = 1
+  private worldCalls = 0
+  private worldTriangles = 0
+  private maxDpr = 1
+  private botCullTimer = 0
 
   // ─── 渲染循环 ─────────────────────────────────────────────────────────
   private loop(now: number): void {
@@ -963,8 +978,28 @@ class GrayZoneApp {
     this.camera.position.set(p.position[0], p.position[1] + this.eyeOffsetY, p.position[2])
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ')
 
+    // 角色更新：远距离直接隐藏（交战中 AI 有效视距 56m，110m 外无需渲染）；
+    // 视野背后且非近身的角色降频同步位置（每 0.3s），不再每帧做装备同步与骨骼矩阵运算
+    this.camera.updateMatrixWorld()
+    this.camera.getWorldDirection(this.camFwdTmp)
+    this.botCullTimer -= dt
+    const botLowFreqTick = this.botCullTimer <= 0
+    if (botLowFreqTick) this.botCullTimer = 0.3
+    const eyeX = this.camera.position.x, eyeY = this.camera.position.y, eyeZ = this.camera.position.z
     for (const bot of st.bots) {
-      this.botViews.get(bot.id)?.update(dt, bot, this.timeSec)
+      const view = this.botViews.get(bot.id)
+      if (!view) continue
+      const tx = bot.position[0] - eyeX, ty = bot.position[1] + 1 - eyeY, tz = bot.position[2] - eyeZ
+      const distSq = tx * tx + ty * ty + tz * tz
+      if (distSq > 110 * 110) { view.root.visible = false; continue }
+      view.root.visible = true
+      const dist = Math.sqrt(distSq) || 1
+      const facing = (tx * this.camFwdTmp.x + ty * this.camFwdTmp.y + tz * this.camFwdTmp.z) / dist
+      if (facing < 0.05 && distSq > 24 * 24) {
+        if (botLowFreqTick) view.update(dt, bot, this.timeSec)
+        continue
+      }
+      view.update(dt, bot, this.timeSec)
     }
 
     const modalBlocking = this.modals.isOpen || this.summaryData !== null
@@ -977,11 +1012,13 @@ class GrayZoneApp {
       this.lastMuzzleWorld.copy(out.worldMuzzlePos)
     }
     this.effects.update(dt)
-    this.worldVisuals.syncRaidVisuals(st, dt, this.timeSec)
+    this.worldVisuals.syncRaidVisuals(st, dt, this.timeSec, this.camera)
 
     // 渲染两 pass：主世界 + 第一人称视模
     this.renderer.clear()
     this.renderer.render(this.scene, this.camera)
+    this.worldCalls = this.renderer.info.render.calls
+    this.worldTriangles = this.renderer.info.render.triangles
     if (!modalBlocking && st.status === 'active') {
       this.renderer.clearDepth()
       this.renderer.render(this.vm.scene, this.vm.camera)
@@ -991,11 +1028,35 @@ class GrayZoneApp {
     const viewDir = new THREE.Vector3()
     this.camera.getWorldDirection(viewDir)
     const eyePos: Vec3 = [this.camera.position.x, this.camera.position.y, this.camera.position.z]
+    // 准星射线检测降频（~15Hz 或视角转动超过 0.03rad 才发射物理射线），避免每帧全场景射线遍历
+    this.targetRayTimer -= dt
+    if (this.targetRayTimer <= 0 || Math.abs(this.yaw - this.lastTargetYaw) > 0.03 || Math.abs(this.pitch - this.lastTargetPitch) > 0.03) {
+      this.targetRayTimer = 0.066
+      this.lastTargetYaw = this.yaw
+      this.lastTargetPitch = this.pitch
+      const lookHit = pw.castBulletRay(eyePos, [viewDir.x, viewDir.y, viewDir.z], 70, 'player')
+      this.cachedLookBotId = lookHit?.targetId ?? null
+    }
     let targetInfo: { name: string; hpRatio: number } | null = null
-    const lookHit = pw.castBulletRay(eyePos, [viewDir.x, viewDir.y, viewDir.z], 70, 'player')
-    if (lookHit?.targetId) {
-      const bot = st.bots.find((b) => b.id === lookHit.targetId && b.health.alive)
+    if (this.cachedLookBotId) {
+      const bot = st.bots.find((b) => b.id === this.cachedLookBotId && b.health.alive)
       if (bot) targetInfo = { name: bot.name, hpRatio: totalHpRatio(bot.health) }
+    }
+
+    // 自适应分辨率（动态 DPR）：持续低帧率时降采样保帧率，流畅后逐步回升
+    this.dprAccum += dt
+    this.dprFrames++
+    if (this.dprAccum >= 1.5) {
+      const fps = this.dprFrames / this.dprAccum
+      if (fps < 42 && this.curDpr > 0.75) {
+        this.curDpr = Math.max(0.75, Math.round((this.curDpr - 0.15) * 100) / 100)
+        this.renderer.setPixelRatio(this.curDpr)
+      } else if (fps > 57 && this.curDpr < this.maxDpr) {
+        this.curDpr = Math.min(this.maxDpr, Math.round((this.curDpr + 0.1) * 100) / 100)
+        this.renderer.setPixelRatio(this.curDpr)
+      }
+      this.dprAccum = 0
+      this.dprFrames = 0
     }
 
     this.currentPrompt = modalBlocking ? null : this.findPrompt(eyePos, [viewDir.x, viewDir.y, viewDir.z])
@@ -1089,7 +1150,13 @@ class GrayZoneApp {
       ready: true,
       getState: () => this.state,
       getProfile: () => this.profile,
-      startRaid: (spawnIndex = 0, seed?: string) => this.startRaid(spawnIndex, seed),
+      getPerfInfo: () => ({
+        calls: this.worldCalls,
+        triangles: this.worldTriangles,
+        programs: this.renderer.info.programs?.length ?? 0,
+        dpr: this.curDpr,
+        geometries: this.renderer.info.memory.geometries,
+      }),      startRaid: (spawnIndex = 0, seed?: string) => this.startRaid(spawnIndex, seed),
       teleport: (x, y, z) => {
         if (!this.pw || !this.state) return
         this.pw.teleportCharacter('player', [x, y, z])

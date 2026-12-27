@@ -270,26 +270,19 @@ export class ViewmodelController {
   }
 }
 
-interface Tracer {
-  mesh: THREE.Mesh
-  life: number
-  maxLife: number
-}
+interface TracerSlot { mesh: THREE.Mesh; life: number }
+interface ParticleSlot { mesh: THREE.Mesh; vel: THREE.Vector3; life: number }
 
-interface Particle {
-  mesh: THREE.Mesh
-  vel: THREE.Vector3
-  life: number
-}
-
-/** 弹道曳光、弹孔、火花与血雾粒子 */
 export class EffectsManager {
   private group = new THREE.Group()
-  private tracers: Tracer[] = []
-  private particles: Particle[] = []
+  // 全部预分配池化复用：战斗中零 new Mesh / 零 geometry 创建销毁 / 零 material.clone，杜绝 GC 尖峰
+  private tracers: TracerSlot[] = []
+  private particles: ParticleSlot[] = []
   private decals: THREE.Mesh[] = []
+  private decalCursor = 0
   private sparkGeo = new THREE.BoxGeometry(0.03, 0.03, 0.03)
   private decalGeo = new THREE.CircleGeometry(0.045, 8)
+  private tracerGeo = new THREE.CylinderGeometry(0.008, 0.008, 1, 4).rotateX(Math.PI / 2)
   private decalMat = new THREE.MeshBasicMaterial({ color: 0x1b1916, transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
   private tracerMat = new THREE.MeshBasicMaterial({ color: 0xffe28a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
   private bloodMat = new THREE.MeshBasicMaterial({ color: 0xb31616 })
@@ -297,82 +290,91 @@ export class EffectsManager {
 
   constructor(scene: THREE.Scene) {
     scene.add(this.group)
+    for (let i = 0; i < 24; i++) {
+      const m = new THREE.Mesh(this.tracerGeo, this.tracerMat)
+      m.visible = false
+      this.group.add(m)
+      this.tracers.push({ mesh: m, life: 0 })
+    }
+    for (let i = 0; i < 160; i++) {
+      const m = new THREE.Mesh(this.sparkGeo, this.sparkMat)
+      m.visible = false
+      this.group.add(m)
+      this.particles.push({ mesh: m, vel: new THREE.Vector3(), life: 0 })
+    }
+    for (let i = 0; i < 90; i++) {
+      const d = new THREE.Mesh(this.decalGeo, this.decalMat)
+      d.visible = false
+      this.group.add(d)
+      this.decals.push(d)
+    }
   }
 
   spawnTracer(from: THREE.Vector3, to: THREE.Vector3): void {
     const dist = from.distanceTo(to)
     if (dist < 1.2) return
-    // 曳光弹短亮条（全长的 28%）从枪口飞向终点
+    const slot = this.tracers.find((t) => t.life <= 0) ?? this.tracers[0]!
     const dir = to.clone().sub(from).normalize()
     const start = from.clone().addScaledVector(dir, Math.max(0, dist - Math.min(14, dist * 0.45)))
-    const end = to.clone()
-    const len = start.distanceTo(end)
-    const geo = new THREE.CylinderGeometry(0.008, 0.008, len, 4)
-    geo.rotateX(Math.PI / 2)
-    const mat = this.tracerMat.clone()
-    const mesh = new THREE.Mesh(geo, mat)
-    mesh.position.copy(start).add(end).multiplyScalar(0.5)
-    mesh.lookAt(end)
-    this.group.add(mesh)
-    this.tracers.push({ mesh, life: 0.07, maxLife: 0.07 })
+    const len = start.distanceTo(to)
+    slot.mesh.position.copy(start).add(to).multiplyScalar(0.5)
+    slot.mesh.lookAt(to)
+    slot.mesh.scale.set(1, 1, Math.max(0.01, len))
+    slot.mesh.visible = true
+    slot.life = 0.07
   }
 
   spawnImpact(point: [number, number, number], normal: [number, number, number], isBlood: boolean): void {
-    const p = new THREE.Vector3(point[0], point[1], point[2])
     const n = new THREE.Vector3(normal[0], normal[1], normal[2])
-    for (let i = 0; i < (isBlood ? 12 : 7); i++) {
-      const m = new THREE.Mesh(this.sparkGeo, isBlood ? this.bloodMat : this.sparkMat)
+    const count = isBlood ? 12 : 7
+    let spawned = 0
+    for (const slot of this.particles) {
+      if (slot.life > 0) continue
       const s = isBlood ? 1.4 + Math.random() * 1.6 : 0.8 + Math.random()
-      m.scale.setScalar(s)
-      m.position.copy(p).addScaledVector(n, 0.03)
-      const vel = n.clone().multiplyScalar(1.2 + Math.random() * 2).add(new THREE.Vector3((Math.random() - 0.5) * 3, Math.random() * 2.4, (Math.random() - 0.5) * 3))
-      this.group.add(m)
-      this.particles.push({ mesh: m, vel, life: isBlood ? 0.42 : 0.3 })
+      slot.mesh.material = isBlood ? this.bloodMat : this.sparkMat
+      slot.mesh.scale.setScalar(s)
+      slot.mesh.position.set(
+        point[0] + n.x * 0.03, point[1] + n.y * 0.03, point[2] + n.z * 0.03,
+      )
+      slot.vel.set(n.x * 1.2, n.y * 1.2, n.z * 1.2)
+      slot.vel.multiplyScalar(1.2 + Math.random() * 1.4)
+      slot.vel.x += (Math.random() - 0.5) * 3
+      slot.vel.y += 1.2 + Math.random() * 2.4
+      slot.vel.z += (Math.random() - 0.5) * 3
+      slot.life = isBlood ? 0.42 : 0.3
+      slot.mesh.visible = true
+      spawned++
+      if (spawned >= count) break
     }
     if (!isBlood) {
-      const d = new THREE.Mesh(this.decalGeo, this.decalMat)
-      d.position.copy(p).addScaledVector(n, 0.012)
-      d.lookAt(p.clone().add(n))
-      this.group.add(d)
-      this.decals.push(d)
-      if (this.decals.length > 90) {
-        const old = this.decals.shift()!
-        old.removeFromParent()
-      }
+      const d = this.decals[this.decalCursor]!
+      this.decalCursor = (this.decalCursor + 1) % this.decals.length
+      d.position.set(point[0] + n.x * 0.012, point[1] + n.y * 0.012, point[2] + n.z * 0.012)
+      d.lookAt(point[0] + n.x, point[1] + n.y, point[2] + n.z)
+      d.visible = true
     }
   }
 
   clear(): void {
-    for (const t of this.tracers) t.mesh.removeFromParent()
-    for (const p of this.particles) p.mesh.removeFromParent()
-    for (const d of this.decals) d.removeFromParent()
-    this.tracers = []
-    this.particles = []
-    this.decals = []
+    for (const t of this.tracers) { t.life = 0; t.mesh.visible = false }
+    for (const p of this.particles) { p.life = 0; p.mesh.visible = false }
+    for (const d of this.decals) d.visible = false
+    this.decalCursor = 0
   }
 
   update(dt: number): void {
-    this.tracers = this.tracers.filter((t) => {
+    for (const t of this.tracers) {
+      if (t.life <= 0) continue
       t.life -= dt
-      if (t.life <= 0) {
-        t.mesh.removeFromParent()
-        ;(t.mesh.material as THREE.Material).dispose()
-        t.mesh.geometry.dispose()
-        return false
-      }
-      ;(t.mesh.material as THREE.MeshBasicMaterial).opacity = (t.life / t.maxLife) * 0.85
-      return true
-    })
-    this.particles = this.particles.filter((p) => {
+      if (t.life <= 0) { t.life = 0; t.mesh.visible = false }
+    }
+    for (const p of this.particles) {
+      if (p.life <= 0) continue
       p.life -= dt
-      if (p.life <= 0) {
-        p.mesh.removeFromParent()
-        return false
-      }
+      if (p.life <= 0) { p.life = 0; p.mesh.visible = false; continue }
       p.vel.y -= 9.8 * dt
       p.mesh.position.addScaledVector(p.vel, dt)
       p.mesh.scale.multiplyScalar(0.97)
-      return true
-    })
+    }
   }
 }
