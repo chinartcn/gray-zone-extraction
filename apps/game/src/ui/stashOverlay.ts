@@ -1,7 +1,7 @@
 /**
  * 仓库全屏面板：布局与交互移植自 2D 版 StashPanel.svelte。
- * - 左侧合并侧栏（窄栏纵向排列）：装备槽双列网格 + 背包、口袋、安全箱容器卡依次竖排
- * - 右侧仓库主区（占宽度至少 3/5）：10×24 仓库大网格（拖动吸附、R 旋转、合并堆叠、整理、多选出售、分类筛选、搜索）
+ * - 左侧合并侧栏（1/3 宽，纵向排列）：装备槽双列网格 + 背包、口袋、安全箱容器卡依次竖排
+ * - 右侧仓库主区（2/3 宽，格子尺寸随可用宽度自适应铺满）：10×24 仓库大网格（拖动吸附、R 旋转、合并堆叠、整理、多选出售、分类筛选、搜索）
  * - 点按物品弹出 2D ItemActionPanel（可拖标题栏），「拆分」弹出 2D ItemSplitDialog。
  */
 import { type EquipSlot, type GridItem } from '@gray-zone/inventory'
@@ -108,6 +108,7 @@ export class StashOverlay {
     this.root.addEventListener('click', this.onClick)
     this.root.addEventListener('input', this.onInput)
     window.addEventListener('keydown', this.onKeyDown, true)
+    window.addEventListener('resize', this.onResize)
   }
 
   get isOpen(): boolean {
@@ -155,10 +156,15 @@ export class StashOverlay {
 
     const contCol = this.root.querySelector('[data-region="containers"]') as HTMLElement | null
     if (contCol) {
+      // 容器网格按侧栏可用宽度自适应格子尺寸，避免大片空位
+      const sideInnerW = (contCol.clientWidth || 320) - 14
+      const fitCarryCell = (cols: number) => cols > 0
+        ? Math.max(compact ? 16 : 20, Math.min(compact ? 34 : 52, Math.floor(sideInnerW / cols)))
+        : cellCarry
       contCol.innerHTML = [
-        containerCardHtml({ label: '背包', containerId: 'bag', itemId: lo.backpack?.itemId ?? null, grid: lo.bag, cellSize: cellCarry }),
-        containerCardHtml({ label: '口袋', containerId: 'pockets', grid: lo.pockets, cellSize: cellCarry }),
-        containerCardHtml({ label: '安全箱', containerId: 'secure', fixedColor: '#FFC107', fixedGlyph: '🔒', grid: lo.secure, cellSize: cellCarry }),
+        containerCardHtml({ label: '背包', containerId: 'bag', itemId: lo.backpack?.itemId ?? null, grid: lo.bag, cellSize: fitCarryCell(lo.bag.width) }),
+        containerCardHtml({ label: '口袋', containerId: 'pockets', grid: lo.pockets, cellSize: fitCarryCell(lo.pockets.width) }),
+        containerCardHtml({ label: '安全箱', containerId: 'secure', fixedColor: '#FFC107', fixedGlyph: '🔒', grid: lo.secure, cellSize: fitCarryCell(lo.secure.width) }),
       ].join('')
       // 给容器卡内的网格补上「整理」小按钮（2D GridContainer arrangeable）
       for (const key of ['bag', 'pockets', 'secure'] as const) {
@@ -174,8 +180,12 @@ export class StashOverlay {
 
     const stashBody = this.root.querySelector('[data-region="stash-body"]') as HTMLElement | null
     if (stashBody) {
-      // 仓库主区加宽到 ≥3/5，格子保持紧凑尺寸以便一屏看更多行
-      const cell = compact ? 20 : 24
+      // 仓库主区占 2/3，格子尺寸随可用宽度自适应铺满（保留滚动位置，操作不跳回顶部）
+      const availW = (stashBody.clientWidth || (compact ? 520 : 860)) - 12
+      const cell = p.stash.width > 0
+        ? Math.max(compact ? 22 : 26, Math.min(compact ? 56 : 84, Math.floor(availW / p.stash.width)))
+        : 28
+      const prevTop = stashBody.scrollTop
       const dimmed = new Set<string>()
       for (const it of p.stash.items) {
         const okF = matchesFilter(it, this.filter)
@@ -191,6 +201,7 @@ export class StashOverlay {
         selectedUids: this.selectedUids,
         dimmedUids: dimmed,
       })
+      stashBody.scrollTop = prevTop
     }
 
     // 顶部与底部信息
@@ -551,6 +562,11 @@ export class StashOverlay {
       const r = stowLoadoutToStash(this.host.getProfile())
       this.applyAndRefresh(r.profile, `已把 ${r.movedCount} 组物品收回仓库`)
     }
+  }
+
+  private onResize = (): void => {
+    if (!this._isOpen || this.drag.isDragging) return
+    this.renderDynamicRegions()
   }
 
   private onInput = (e: Event): void => {
