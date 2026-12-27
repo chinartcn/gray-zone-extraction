@@ -44,6 +44,7 @@ import { toastHtml } from './ui/components'
 import { TouchControls, type TouchAction } from './ui/touchControls'
 import { MedWheel } from './ui/medWheel'
 import { MobileLandscapeGuard } from './ui/orientation'
+import { compactKeyLabel, getSettings, keyLabel, keyOf, KEYBIND_ACTIONS, onSettingsChange, type KeyAction } from './ui/settingsStore'
 
 const SAVE_KEY = 'gray-zone.save.v1'
 const FIXED_DT = 1 / 60
@@ -114,6 +115,9 @@ class GrayZoneApp {
   private pitch = 0
   private crouching = false
   private keys = new Set<string>()
+  private bindByCode = new Map<string, KeyAction>()
+  private keyFireDown = false
+  private keyAdsDown = false
   private mouseDown = false
   private rightMouseDown = false
   private queuedCommands: RaidCommand[] = []
@@ -168,9 +172,32 @@ class GrayZoneApp {
     this.toastContainer.className = 'toast-stack'
     this.uiRoot.appendChild(this.toastContainer)
 
+    this.rebuildBindings()
+    this.applyDisplaySettings()
+    onSettingsChange(() => {
+      this.rebuildBindings()
+      this.applyDisplaySettings()
+    })
+
     window.addEventListener('resize', () => this.onResize())
     this.onResize()
     this.bindInputs()
+  }
+
+  private rebuildBindings(): void {
+    this.bindByCode.clear()
+    for (const a of KEYBIND_ACTIONS) this.bindByCode.set(keyOf(a), a)
+  }
+
+  private applyDisplaySettings(): void {
+    const s = getSettings()
+    const base = Math.min(window.devicePixelRatio || 1, this.isTouchEnabled() ? 1.25 : 1.5)
+    this.maxDpr = Math.max(0.75, Math.round(base * s.renderScale * 100) / 100)
+    if (this.curDpr > this.maxDpr) {
+      this.curDpr = this.maxDpr
+      this.renderer.setPixelRatio(this.curDpr)
+    }
+    this.sound.setVolume(s.volume)
   }
 
   private setBoot(text: string, pct: number): void {
@@ -267,7 +294,7 @@ class GrayZoneApp {
       move: (x, y) => { this.touchMove.x = x; this.touchMove.y = y },
       look: (dx, dy) => {
         if (!this.state || this.modals.isOpen || this.summaryData) return
-        const sens = 0.0038 * (this.state.player.ads ? 0.55 : 1)
+        const sens = 0.0038 * getSettings().touchSensitivity * (this.state.player.ads ? 0.55 : 1)
         this.yaw -= dx * sens
         this.pitch = Math.max(-1.48, Math.min(1.48, this.pitch - dy * sens))
         this.vm.onLookDelta(dx, dy)
@@ -418,12 +445,7 @@ class GrayZoneApp {
     this.hud.onSwitchSlot = (slot) => {
       if (!this.modals.isOpen) this.queuedCommands.push({ type: 'switchSlot', slot })
     }
-    this.hud.onOpenSettings = () => {
-      this.releaseTrigger()
-      if (document.pointerLockElement === this.canvas) document.exitPointerLock()
-      if (!this.modals.isOpen) this.modals.openSettings()
-      this.touch?.syncVisible()
-    }
+    this.hud.onOpenSettings = () => this.toggleSettingsModal()
     this.modals.close()
 
     this.hideout.hide()
@@ -470,8 +492,21 @@ class GrayZoneApp {
   }
 
   // ─── 输入处理 ─────────────────────────────────────────────────────────
+  private toggleSettingsModal(): void {
+    if (this.modals.currentKind === 'settings') {
+      this.modals.close()
+    } else if (!this.modals.isOpen) {
+      this.releaseTrigger()
+      if (document.pointerLockElement === this.canvas) document.exitPointerLock()
+      this.modals.openSettings()
+    }
+    this.touch?.syncVisible()
+  }
+
   private clearInput(): void {
     this.keys.clear()
+    this.keyFireDown = false
+    this.keyAdsDown = false
     this.mouseDown = false
     this.rightMouseDown = false
     this.touchAds = false
@@ -507,10 +542,10 @@ class GrayZoneApp {
     this.canvas.addEventListener('mousedown', (e) => {
       this.sound.unlock()
       if (!this.state || this.state.status !== 'active' || this.modals.isOpen || this.summaryData) return
-      if (e.button === 0) {
+      if (e.button === 0 && keyOf('fire') === 'MouseLeft') {
         this.mouseDown = true
         if (document.pointerLockElement !== this.canvas) this.requestLockSafe()
-      } else if (e.button === 2) {
+      } else if (e.button === 2 && keyOf('ads') === 'MouseRight') {
         this.rightMouseDown = true
       }
     })
@@ -522,68 +557,67 @@ class GrayZoneApp {
 
     window.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement !== this.canvas || !this.state || this.modals.isOpen || this.summaryData) return
-      const sens = 0.0021 * (this.state.player.ads ? 0.55 : 1)
+      const sens = 0.0021 * getSettings().mouseSensitivity * (this.state.player.ads ? 0.55 : 1)
       this.yaw -= e.movementX * sens
       this.pitch = Math.max(-1.48, Math.min(1.48, this.pitch - e.movementY * sens))
       this.vm.onLookDelta(e.movementX, e.movementY)
     })
 
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Tab') e.preventDefault()
+      if (e.code === keyOf('inventory')) e.preventDefault()
       if (!this.state || this.state.status !== 'active' || this.summaryData) return
+      const act = this.bindByCode.get(e.code)
       if (e.repeat && e.code !== 'Space') {
         this.keys.add(e.code)
         return
       }
       this.keys.add(e.code)
+      if (act === 'fire') this.keyFireDown = true
+      if (act === 'ads') this.keyAdsDown = true
 
       if (e.code === 'Escape') {
         if (this.modals.isOpen) this.modals.close()
         return
       }
-      if (e.code === 'Tab') {
-        if (this.modals.currentKind === 'inventory') this.modals.close()
-        else this.modals.openInventory()
-        if (this.modals.isOpen) this.releaseTrigger()
-        return
-      }
-      if (e.code === 'KeyM') {
-        if (this.modals.currentKind === 'map') this.modals.close()
-        else this.modals.openMap()
-        if (this.modals.isOpen) this.releaseTrigger()
+      if (act === 'settings') {
+        this.toggleSettingsModal()
         return
       }
       if (this.modals.isOpen) {
-        if (e.code === 'KeyF' && this.modals.currentKind === 'loot') this.modals.close()
+        if (act === 'inventory' && this.modals.currentKind === 'inventory') this.modals.close()
+        else if (act === 'map' && this.modals.currentKind === 'map') this.modals.close()
+        else if (act === 'interact' && this.modals.currentKind === 'loot') this.modals.close()
         return
       }
-
-      if (e.code === 'KeyH') {
-        this.releaseTrigger()
-        if (!this.medWheel?.isOpen) {
-          if (!this.medWheel?.open(window.innerWidth / 2, window.innerHeight / 2, 'key')) {
+      switch (act) {
+        case 'medWheel':
+          this.releaseTrigger()
+          if (!this.medWheel?.isOpen && !this.medWheel?.open(window.innerWidth / 2, window.innerHeight / 2, 'key')) {
             this.notify('身上没有可用药品', true)
           }
+          return
+        case 'reload': this.queuedCommands.push({ type: 'reload' }); return
+        case 'slot1': this.queuedCommands.push({ type: 'switchSlot', slot: 'primary' }); return
+        case 'slot2': this.queuedCommands.push({ type: 'switchSlot', slot: 'secondary' }); return
+        case 'crouch': this.crouching = !this.crouching; return
+        case 'med4': case 'med5': case 'med6': case 'med7': {
+          const qm = quickMedMap(this.state.player.loadout)[compactKeyLabel(keyOf(act))]
+          if (qm) {
+            this.queuedCommands.push({ type: 'useMed', itemUid: qm.uid })
+            this.sound.medUse()
+          } else this.notify('身上没有对应类型的药品', true)
+          return
         }
-        return
+        case 'interact': this.interact(); return
       }
-      if (e.code === 'KeyR') this.queuedCommands.push({ type: 'reload' })
-      if (e.code === 'Digit1') this.queuedCommands.push({ type: 'switchSlot', slot: 'primary' })
-      if (e.code === 'Digit2') this.queuedCommands.push({ type: 'switchSlot', slot: 'secondary' })
-      if (e.code === 'KeyC') this.crouching = !this.crouching
-      if (e.code === 'Digit4' || e.code === 'Digit5' || e.code === 'Digit6' || e.code === 'Digit7') {
-        const qm = quickMedMap(this.state.player.loadout)[e.code.slice(-1)]!
-        if (qm) {
-          this.queuedCommands.push({ type: 'useMed', itemUid: qm.uid })
-          this.sound.medUse()
-        } else this.notify('身上没有对应类型的药品', true)
-      }
-      if (e.code === 'KeyF') this.interact()
     })
 
     window.addEventListener('keyup', (e) => {
       this.keys.delete(e.code)
-      if (e.code === 'KeyH') this.medWheel?.close(true)
+      const act = this.bindByCode.get(e.code)
+      if (act === 'medWheel') this.medWheel?.close(true)
+      if (act === 'fire') this.keyFireDown = false
+      if (act === 'ads') this.keyAdsDown = false
     })
     window.addEventListener('mousemove', (e) => {
       if (this.medWheel?.isOpen) this.medWheel.moveByDelta(e.movementX || 0, e.movementY || 0)
@@ -715,10 +749,10 @@ class GrayZoneApp {
 
     const modalOpen = this.modals.isOpen
     const clampAxis = (v: number) => Math.max(-1, Math.min(1, v))
-    const forwardAxis = modalOpen ? 0 : clampAxis((this.keys.has('KeyW') ? 1 : 0) - (this.keys.has('KeyS') ? 1 : 0) + this.touchMove.y)
-    const rightAxis = modalOpen ? 0 : clampAxis((this.keys.has('KeyD') ? 1 : 0) - (this.keys.has('KeyA') ? 1 : 0) + this.touchMove.x)
+    const forwardAxis = modalOpen ? 0 : clampAxis((this.keys.has(keyOf('forward')) ? 1 : 0) - (this.keys.has(keyOf('back')) ? 1 : 0) + this.touchMove.y)
+    const rightAxis = modalOpen ? 0 : clampAxis((this.keys.has(keyOf('right')) ? 1 : 0) - (this.keys.has(keyOf('left')) ? 1 : 0) + this.touchMove.x)
     const crouchNow = this.crouching || this.keys.has('ControlLeft')
-    const wantSprint = !modalOpen && (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) && forwardAxis > 0.1 && !this.rightMouseDown && !this.touchAds && player.stamina > 2
+    const wantSprint = !modalOpen && this.keys.has(keyOf('sprint')) && forwardAxis > 0.1 && !this.rightMouseDown && !this.keyAdsDown && !this.touchAds && player.stamina > 2
 
     const speedFactor = movementSpeedFactor(player.health, st.elapsedSec, armorSpeedPenalty(player), loadoutWeight(player.loadout), player.stamina / 100)
     let speed = 3.65 * speedFactor
@@ -739,7 +773,7 @@ class GrayZoneApp {
     }
 
     const prevFeet = pw.getFeet('player')
-    const jumpVel = !modalOpen && this.keys.has('Space') && pw.isGrounded('player') ? 6.3 : undefined
+    const jumpVel = !modalOpen && this.keys.has(keyOf('jump')) && pw.isGrounded('player') ? 6.3 : undefined
     player.sprintIntent = wantSprint
     pw.planKinematicMove('player', [dx, 0, dz], FIXED_DT, jumpVel)
     pw.setCharacterYaw('player', this.yaw)
@@ -761,8 +795,8 @@ class GrayZoneApp {
 
     // 组装本 tick 命令
     const cmds: RaidCommand[] = [{ type: 'look', yaw: this.yaw, pitch: this.pitch }]
-    const trig = !modalOpen && (this.mouseDown || this.debugTrigger)
-    cmds.push({ type: 'trigger', held: trig, ads: this.rightMouseDown || this.touchAds || this.debugAds })
+    const trig = !modalOpen && (this.mouseDown || this.keyFireDown || this.debugTrigger)
+    cmds.push({ type: 'trigger', held: trig, ads: this.rightMouseDown || this.keyAdsDown || this.touchAds || this.debugAds })
     if (extraCmds.length > 0) cmds.push(...extraCmds)
     if (this.queuedCommands.length > 0) {
       cmds.push(...this.queuedCommands)
@@ -1077,7 +1111,7 @@ class GrayZoneApp {
     this.hud?.update(dt, st, {
       spreadPx: Math.tan(spreadRad) * (window.innerHeight * 0.5) / Math.tan((this.camera.fov * Math.PI) / 360) + 4,
       ads: p.ads,
-      prompt: this.currentPrompt ? { key: 'F', text: this.currentPrompt.text } : null,
+      prompt: this.currentPrompt ? { key: keyLabel('interact'), text: this.currentPrompt.text } : null,
       targetInfo,
       pointerLocked: this.touch?.visible ? true : document.pointerLockElement === this.canvas,
       interactionLocked: modalBlocking,

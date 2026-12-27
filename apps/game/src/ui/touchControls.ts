@@ -1,7 +1,10 @@
 /**
- * 移动端触屏控制层（精简版）：虚拟摇杆（推满自动冲刺）+ 右侧滑动视角 + 合并动作键。
- * 默认常驻 8 个按钮（背包/地图 + 6 个动作），换弹与蹲伏收纳进「更多操作」抽屉。
+ * 移动端触屏控制层：虚拟摇杆（推满自动冲刺可配）+ 右侧滑动视角 + 全 SVG 图标动作键。
+ * 开火键支持「跟随手指」：按住拖动时按钮跟手并带动视角微调，松开自动回位。
  */
+import { getSettings } from './settingsStore'
+import { iconSvg, type IconName } from './svgIcons'
+
 export type TouchAction =
   | 'fire' | 'ads' | 'jump' | 'crouch' | 'sprint' | 'reload'
   | 'interact' | 'swap' | 'inventory' | 'map' | 'med'
@@ -18,28 +21,28 @@ export interface TouchHost {
 
 interface ButtonDef {
   action: TouchAction
-  label: string
-  sub?: string
+  icon: IconName
+  title: string
   cls?: string
 }
 
 const CORE_RIGHT: readonly ButtonDef[] = [
-  { action: 'ads', label: '开镜' },
-  { action: 'interact', label: '搜刮' },
-  { action: 'jump', label: '跳跃' },
-  { action: 'swap', label: '切枪' },
-  { action: 'med', label: '治疗', sub: '长按选药' },
-  { action: 'fire', label: '开火', cls: 'primary' },
+  { action: 'ads', icon: 'ads', title: '开镜' },
+  { action: 'interact', icon: 'interact', title: '搜刮 / 互动' },
+  { action: 'jump', icon: 'jump', title: '跳跃' },
+  { action: 'swap', icon: 'swap', title: '切枪' },
+  { action: 'med', icon: 'med', title: '治疗（长按选药）' },
+  { action: 'fire', icon: 'fire', title: '开火（可跟随手指）', cls: 'primary' },
 ]
 
 const SECONDARY_DRAWER: readonly ButtonDef[] = [
-  { action: 'reload', label: '换弹' },
-  { action: 'crouch', label: '蹲伏' },
+  { action: 'reload', icon: 'reload', title: '换弹' },
+  { action: 'crouch', icon: 'crouch', title: '蹲伏' },
 ]
 
 const TOP_BUTTONS: readonly ButtonDef[] = [
-  { action: 'inventory', label: '背包' },
-  { action: 'map', label: '地图' },
+  { action: 'inventory', icon: 'inventory', title: '背包' },
+  { action: 'map', icon: 'map', title: '地图' },
 ]
 
 function captureSafe(el: HTMLElement, pointerId: number): void {
@@ -52,7 +55,7 @@ function captureSafe(el: HTMLElement, pointerId: number): void {
 
 function renderButtons(list: readonly ButtonDef[], extraClass = ''): string {
   return list.map((b) =>
-    `<button type="button" class="tc-btn ${b.cls ?? ''} ${extraClass}" data-tc="${b.action}">${b.label}${b.sub ? `<small class="tc-sub">${b.sub}</small>` : ''}</button>`).join('')
+    `<button type="button" class="tc-btn ${b.cls ?? ''} ${extraClass}" data-tc="${b.action}" title="${b.title}" aria-label="${b.title}">${iconSvg(b.icon, 26)}</button>`).join('')
 }
 
 export class TouchControls {
@@ -74,6 +77,9 @@ export class TouchControls {
   private medOrigin = { x: 0, y: 0 }
   private medLong = false
   private medCancel = false
+  private firePointer: number | null = null
+  private fireOrigin = { x: 0, y: 0 }
+  private fireLast = { x: 0, y: 0 }
 
   constructor(parent: HTMLElement, private host: TouchHost) {
     this.root = document.createElement('div')
@@ -81,10 +87,10 @@ export class TouchControls {
     this.root.dataset.testid = 'touch-controls'
     this.root.innerHTML = `
       <div class="tc-look" data-tc="look" aria-label="滑动视角"></div>
-      <div class="tc-stick" data-tc="stick"><div class="tc-stick-knob"></div><span class="tc-stick-hint">推满冲刺</span></div>
+      <div class="tc-stick" data-tc="stick"><div class="tc-stick-knob"></div><span class="tc-stick-hint">${iconSvg('sprint', 14)}</span></div>
       <div class="tc-right-stack">
         <div class="tc-drawer">${renderButtons(SECONDARY_DRAWER, 'compact')}</div>
-        <button type="button" class="tc-more" data-testid="touch-more-btn" aria-expanded="false">更多 ▾</button>
+        <button type="button" class="tc-more" data-testid="touch-more-btn" aria-expanded="false" aria-label="更多操作">${iconSvg('more', 18)}</button>
         <div class="tc-actions">${renderButtons(CORE_RIGHT)}</div>
       </div>
       <div class="tc-top">${renderButtons(TOP_BUTTONS, 'wide')}</div>
@@ -143,8 +149,12 @@ export class TouchControls {
     this.setAdsState(false)
     this.drawer.classList.remove('open')
     this.moreBtn.setAttribute('aria-expanded', 'false')
-    this.moreBtn.textContent = '更多 ▾'
-    this.root.querySelectorAll<HTMLElement>('.tc-btn.active').forEach((el) => el.classList.remove('active'))
+    this.moreBtn.classList.remove('open')
+    this.root.querySelectorAll<HTMLElement>('.tc-btn.active').forEach((el) => {
+      el.classList.remove('active')
+      el.style.transform = ''
+    })
+    this.firePointer = null
     this.host.move(0, 0)
     for (const a of ['fire', 'sprint', 'jump'] as const) this.host.action(a, false)
     this.host.action('ads', false)
@@ -163,7 +173,7 @@ export class TouchControls {
       ev.stopPropagation()
       const open = this.drawer.classList.toggle('open')
       this.moreBtn.setAttribute('aria-expanded', String(open))
-      this.moreBtn.textContent = open ? '收起 ▴' : '更多 ▾'
+      this.moreBtn.classList.toggle('open', open)
     })
   }
 
@@ -185,8 +195,8 @@ export class TouchControls {
       }
       this.knob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`
       this.host.move(dx / max, -dy / max)
-      // 摇杆推向外圈（≥88%）且明显向前时自动冲刺，省掉独立冲刺键
-      this.setStickSprint(mag >= 0.88 && (-dy / max) > 0.35)
+      // 摇杆推向外圈（≥88%）且明显向前时自动冲刺，可在设置中关闭
+      this.setStickSprint(getSettings().stickAutoSprint && mag >= 0.88 && (-dy / max) > 0.35)
     }
     this.stick.addEventListener('pointerdown', (ev) => {
       ev.preventDefault()
@@ -286,6 +296,48 @@ export class TouchControls {
         continue
       }
 
+      // 开火键：开启「跟随手指」后按住拖动时按钮跟手，并按设定倍率带动视角
+      if (action === 'fire') {
+        btn.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault()
+          captureSafe(btn, ev.pointerId)
+          this.pressed.add('fire')
+          btn.classList.add('active')
+          this.host.action('fire', true)
+          if (getSettings().fireFollow) {
+            this.firePointer = ev.pointerId
+            this.fireOrigin = { x: ev.clientX, y: ev.clientY }
+            this.fireLast = { ...this.fireOrigin }
+          }
+        })
+        btn.addEventListener('pointermove', (ev) => {
+          if (ev.pointerId !== this.firePointer) return
+          ev.preventDefault()
+          const s = getSettings()
+          const rawX = ev.clientX - this.fireOrigin.x
+          const rawY = ev.clientY - this.fireOrigin.y
+          const ox = Math.max(-90, Math.min(90, rawX))
+          const oy = Math.max(-90, Math.min(90, rawY))
+          btn.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px)`
+          if (s.fireFollowAim > 0) {
+            this.host.look((ev.clientX - this.fireLast.x) * s.fireFollowAim, (ev.clientY - this.fireLast.y) * s.fireFollowAim)
+          }
+          this.fireLast = { x: ev.clientX, y: ev.clientY }
+        })
+        const fireEnd = (ev: PointerEvent) => {
+          if (!this.pressed.has('fire')) return
+          ev.preventDefault()
+          this.pressed.delete('fire')
+          btn.classList.remove('active')
+          btn.style.transform = ''
+          this.firePointer = null
+          this.host.action('fire', false)
+        }
+        btn.addEventListener('pointerup', fireEnd)
+        btn.addEventListener('pointercancel', fireEnd)
+        continue
+      }
+
       btn.addEventListener('pointerdown', (ev) => {
         ev.preventDefault()
         captureSafe(btn, ev.pointerId)
@@ -296,14 +348,14 @@ export class TouchControls {
           return
         }
         this.pressed.add(action)
-        if (action === 'fire' || action === 'sprint') btn.classList.add('active')
+        if (action === 'sprint') btn.classList.add('active')
         this.host.action(action, true)
       })
       const up = (ev: PointerEvent) => {
         if (action === 'ads' || !this.pressed.has(action)) return
         ev.preventDefault()
         this.pressed.delete(action)
-        if (action === 'fire' || action === 'sprint') btn.classList.remove('active')
+        if (action === 'sprint') btn.classList.remove('active')
         this.host.action(action, false)
       }
       btn.addEventListener('pointerup', up)

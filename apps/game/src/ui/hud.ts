@@ -4,6 +4,7 @@ import { drawCompassCanvas, drawMapCanvas } from '../world/mapCanvas'
 import type { MapDefinition } from '../world/mapLayout'
 import { esc, quickMedMap, renderHealthPanel, reserveAmmoText, fireModeName } from './format'
 import { isCompactHealth, onHudSettingsChange } from './hudSettings'
+import { getSettings, keyLabel, onSettingsChange, type KeyAction } from './settingsStore'
 
 export interface PromptInfo {
   key: string
@@ -55,8 +56,10 @@ export class RaidHud {
   private lastWeaponKey = ''
   private lastFeedKey = ''
   private lastExtractBeepSec = -1
+  private tipsEl: HTMLElement
 
   private offSettingsChange: () => void
+  private offGameSettingsChange: () => void
 
   onExtractBeep?: (remain: number) => void
   onSwitchSlot?: (slot: 'primary' | 'secondary') => void
@@ -93,7 +96,7 @@ export class RaidHud {
       </div>
       <div class="extract-banner"><h3></h3><div class="ex-time"></div><div class="ex-sub"></div></div>
       <div class="pointer-hint">点击画面锁定鼠标视角 · 若未锁定可按方向键 ← → 转向</div>
-      <div class="hud-bottom-tips">WASD 移动 · Shift 冲刺 · C 蹲伏 · 空格 跳跃 · 右键 机瞄 · R 换弹 · 按住 H 药品轮盘 / 4-7 快捷医疗 · F 搜刮/互动 · Tab 背包 · M 地图</div>
+      <div class="hud-bottom-tips"></div>
     `
     parent.appendChild(this.root)
     this.compass = this.root.querySelector('.compass-canvas')!
@@ -111,7 +114,12 @@ export class RaidHud {
     this.extractEl = this.root.querySelector('.extract-banner')!
     this.pointerHintEl = this.root.querySelector('.pointer-hint')!
     this.searchEl = this.root.querySelector('.search-progress')!
+    this.tipsEl = this.root.querySelector('.hud-bottom-tips')!
     this.offSettingsChange = onHudSettingsChange(() => { this.lastHealthKey = '' })
+    this.offGameSettingsChange = onSettingsChange(() => {
+      this.lastHealthKey = ''
+      this.lastWeaponKey = ''
+    })
     this.root.addEventListener('click', (ev) => {
       const t = (ev.target as HTMLElement | null)?.closest('button') as HTMLElement | null
       if (!t) return
@@ -211,9 +219,11 @@ export class RaidHud {
         </button>`,
       }
     }
-    const s1 = slotInfo('primary', '1')
-    const s2 = slotInfo('secondary', '2')
-    const wKey = `${s1.key}|${s2.key}|${p.activeSlot}|${progressActive ? progressRatio.toFixed(2) : 0}|${progText}|${Object.values(qm).map((q) => q?.uid ?? '').join(',')}`
+    const s1 = slotInfo('primary', keyLabel('slot1'))
+    const s2 = slotInfo('secondary', keyLabel('slot2'))
+    const medActions: readonly KeyAction[] = ['med4', 'med5', 'med6', 'med7']
+    const medKeys = medActions.map((a) => keyLabel(a))
+    const wKey = `${keyLabel('slot1')}|${keyLabel('slot2')}|${medKeys.join(',')}|${s1.key}|${s2.key}|${p.activeSlot}|${progressActive ? progressRatio.toFixed(2) : 0}|${progText}|${Object.values(qm).map((q) => q?.uid ?? '').join(',')}`
     if (wKey !== this.lastWeaponKey) {
       this.lastWeaponKey = wKey
       this.weaponEl.innerHTML = `
@@ -221,7 +231,7 @@ export class RaidHud {
         <div class="hud-stamina"><span class="hs-label">体力</span><div class="hs-track"><div class="hs-fill" style="width:${Math.max(0, Math.min(100, state.player.stamina)).toFixed(1)}%"></div></div><span class="hs-num">${Math.round(state.player.stamina)}</span></div>
         <div class="w-cards">${s1.html}${s2.html}</div>
         <div class="quick-meds">
-          ${(['4', '5', '6', '7'] as const).map((k) => `<div class="qm ${qm[k] ? '' : 'empty'}" data-medkey="${k}">[${k}] ${qm[k] ? esc(qm[k]!.name.slice(0, 5)) : '无'}</div>`).join('')}
+          ${medKeys.map((k) => `<div class="qm ${qm[k] ? '' : 'empty'}" data-medkey="${k}">[${k}] ${qm[k] ? esc(qm[k]!.name.slice(0, 5)) : '无'}</div>`).join('')}
         </div>
       `
     } else {
@@ -231,6 +241,13 @@ export class RaidHud {
       if (fill) fill.style.width = `${Math.max(0, Math.min(100, state.player.stamina)).toFixed(1)}%`
       if (num) num.textContent = String(Math.round(state.player.stamina))
     }
+
+    // 设置项：底部提示、准星显隐与动态键位码
+    const cfg = getSettings()
+    const tips = `${keyLabel('forward')}${keyLabel('left')}${keyLabel('back')}${keyLabel('right')} 移动 · ${keyLabel('sprint')} 冲刺 · ${keyLabel('crouch')} 蹲伏 · ${keyLabel('jump')} 跳跃 · ${keyLabel('ads')} 机瞄 · ${keyLabel('reload')} 换弹 · ${keyLabel('medWheel')} 药品轮盘 · ${keyLabel('interact')} 搜刮 · ${keyLabel('inventory')} 背包 · ${keyLabel('map')} 地图`
+    if (this.tipsEl.textContent !== tips) this.tipsEl.textContent = tips
+    this.tipsEl.style.display = cfg.showHudTips ? '' : 'none'
+    this.crosshairEl.style.display = cfg.showCrosshair ? '' : 'none'
 
     // 准星
     this.crosshairEl.classList.toggle('ads', info.ads)
@@ -292,7 +309,7 @@ export class RaidHud {
       const noise = this.searchEl.querySelector('.sp-noise')!
       noise.textContent = s.noiseRadius >= 14
         ? `⚠ 声纹 ${s.noiseRadius}m：动静很大，附近 AI 会赶来查看`
-        : `声纹 ${s.noiseRadius}m · [F] 取消搜索`
+        : `声纹 ${s.noiseRadius}m · [${keyLabel('interact')}] 取消搜索`
       noise.classList.toggle('loud', s.noiseRadius >= 14)
     } else {
       this.searchEl.style.display = 'none'
@@ -329,6 +346,7 @@ export class RaidHud {
 
   destroy(): void {
     this.offSettingsChange()
+    this.offGameSettingsChange()
     this.root.remove()
   }
 }

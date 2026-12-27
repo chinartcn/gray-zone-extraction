@@ -16,7 +16,7 @@ import { escHtml } from './grid/gridComponents'
 import { fullName } from './grid/itemMeta'
 import { StashOverlay } from './stashOverlay'
 import { TraderOverlay } from './traderOverlay'
-import { compactHealthSettingHtml, getHudSettings, setCompactHealth } from './hudSettings'
+import { SettingsPanel, type SettingsPanelHost } from './settingsPanel'
 import type { StashGridKey } from './grid/gridOps'
 
 export interface HideoutHost {
@@ -42,11 +42,11 @@ export class HideoutScreen {
   private stash: StashOverlay
   private trader: TraderOverlay
   private settingsEl: HTMLDivElement
+  private settingsPanel = new SettingsPanel()
   private spawnIndex = 0
   private selectedMapId = MAP_LIST.find((m) => m.playable)?.id ?? MAP_LIST[0]?.id ?? ''
   private visible = false
   private settingsOpen = false
-  private resetConfirmUntil = 0
   /** 与 2D CenterPanel.svelte 一致：无主武器时 3 秒内二次确认才放行 */
   private nakedConfirmUntil = 0
 
@@ -78,6 +78,13 @@ export class HideoutScreen {
     this.settingsEl.style.display = 'none'
     container.appendChild(this.settingsEl)
     this.settingsEl.addEventListener('click', this.onSettingsClick)
+    this.settingsEl.addEventListener('input', (ev) => {
+      if (this.settingsOpen) this.settingsPanel.handleInput(ev.target as HTMLElement, this.settingsHost())
+    })
+    window.addEventListener('mousedown', (e) => {
+      if (!this.visible || !this.settingsOpen) return
+      if (this.settingsPanel.handleMouseDown(e, this.settingsHost())) this.renderSettingsModal()
+    }, true)
 
     this.root.addEventListener('click', this.onRootClick)
     window.addEventListener('keydown', this.onKeyDown, true)
@@ -321,47 +328,36 @@ export class HideoutScreen {
     this.trader.open()
   }
 
+  private settingsHost(): SettingsPanelHost {
+    return {
+      inRaid: false,
+      onClose: () => this.closeSettings(),
+      onResetSave: () => {
+        this.stash.close()
+        this.trader.close()
+        this.host.onResetSave()
+      },
+    }
+  }
+
   private openSettingsModal(): void {
     if (!this.visible) return
     this.settingsOpen = true
-    this.resetConfirmUntil = 0
+    this.settingsPanel.tab = 'controls'
+    this.settingsPanel.rebinding = null
+    this.settingsPanel.notice = ''
     this.renderSettingsModal()
     this.settingsEl.style.display = ''
   }
 
   private closeSettings(): void {
     this.settingsOpen = false
+    this.settingsPanel.rebinding = null
     this.settingsEl.style.display = 'none'
   }
 
   private renderSettingsModal(): void {
-    const confirmActive = Date.now() < this.resetConfirmUntil
-    this.settingsEl.innerHTML = `<div class="gz-modal" role="dialog" aria-label="设置">
-      <div class="gm-title">⚙ 设置与操作指南</div>
-      <div class="gm-sec">
-        <div class="gm-sec-t">界面 / HUD</div>
-        <div class="gm-sec-b">${compactHealthSettingHtml()}</div>
-      </div>
-      <div class="gm-sec">
-        <div class="gm-sec-t">仓库 / 网格</div>
-        <div class="gm-sec-b">
-          · <b>拖动</b>：按住稍候或移动超过 12px 起拖，靠近空格自动吸附<br/>
-          · <b>R 键</b>：拖动中旋转物品 · <b>Esc</b>：取消拖动 / 关闭面板<br/>
-          · <b>双击</b>：仓库物品快速穿上或放进背包/口袋/保险箱，身上物品快速回仓<br/>
-          · <b>单击 / 右键</b>：打开操作面板（装备、转移、出售、<b>拆分</b>、合并散堆）<br/>
-          · <b>Shift + 拖动</b>：只拖出一半数量<br/>
-          · <b>整理</b>：合并同类散堆并按面积紧凑重排；<b>多选</b>：勾选后批量出售
-        </div>
-      </div>
-      <div class="gm-sec">
-        <div class="gm-sec-t">战局操作</div>
-        <div class="gm-sec-b">WASD 移动 · Shift 冲刺 · 右键开镜 · Tab 背包/搜刮 · M 地图 · H 治疗（长按呼出药品轮盘）。手机端请横屏游玩。</div>
-      </div>
-      <div class="gm-actions">
-        <button type="button" class="gm-btn danger${confirmActive ? ' confirm' : ''}" data-testid="reset-save-btn">${confirmActive ? '再次点击确认重置存档' : '重置存档'}</button>
-        <button type="button" class="gm-btn" data-gm-close>关闭</button>
-      </div>
-    </div>`
+    this.settingsEl.innerHTML = this.settingsPanel.render(this.settingsHost())
   }
 
   private onRootClick = (e: MouseEvent): void => {
@@ -439,32 +435,23 @@ export class HideoutScreen {
   private onSettingsClick = (e: MouseEvent): void => {
     const t = e.target as HTMLElement | null
     if (!t) return
-    if (t === this.settingsEl || t.closest('[data-gm-close]')) {
+    if (t === this.settingsEl) {
       this.closeSettings()
       return
     }
-    if (t.closest('[data-act="toggle-compact-health"]')) {
-      setCompactHealth(!getHudSettings().compactHealth)
-      this.renderSettingsModal()
-      return
-    }
-    if (t.closest('[data-testid="reset-save-btn"]')) {
-      if (Date.now() < this.resetConfirmUntil) {
-        this.closeSettings()
-        this.stash.close()
-        this.trader.close()
-        this.host.onResetSave()
-      } else {
-        this.resetConfirmUntil = Date.now() + 3000
-        this.renderSettingsModal()
-      }
-    }
+    if (this.settingsPanel.handleClick(t, this.settingsHost())) this.renderSettingsModal()
   }
 
   private onKeyDown = (e: KeyboardEvent): void => {
-    if (!this.visible || !this.settingsOpen || e.key !== 'Escape') return
-    e.preventDefault()
-    e.stopImmediatePropagation()
-    this.closeSettings()
+    if (!this.visible || !this.settingsOpen) return
+    if (this.settingsPanel.handleKeyDown(e, this.settingsHost())) {
+      this.renderSettingsModal()
+      return
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      this.closeSettings()
+    }
   }
 }

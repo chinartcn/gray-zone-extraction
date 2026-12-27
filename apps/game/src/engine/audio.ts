@@ -4,6 +4,13 @@ export class SoundEngine {
   private master: GainNode | null = null
   private noiseBuf: AudioBuffer | null = null
   muted = false
+  private volume = 0.55
+
+  setVolume(v: number): void {
+    this.volume = Math.max(0, Math.min(1, v))
+    this.muted = this.volume <= 0
+    if (this.master) this.master.gain.value = this.volume
+  }
 
   private ensure(): AudioContext | null {
     if (this.muted) return null
@@ -12,7 +19,7 @@ export class SoundEngine {
       if (!Ctx) return null
       this.ctx = new Ctx()
       this.master = this.ctx.createGain()
-      this.master.gain.value = 0.55
+      this.master.gain.value = this.volume
       this.master.connect(this.ctx.destination)
       const len = this.ctx.sampleRate * 2
       this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate)

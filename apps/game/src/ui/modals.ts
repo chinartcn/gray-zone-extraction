@@ -8,7 +8,7 @@ import type { MapDefinition } from '../world/mapLayout'
 import { equipCarriedItem, findCarriedGridOf, moveBetweenCarryGrids, unequipSlot, type CarryGridKey } from '../engine/loadoutOps'
 import { containerValue, esc, iconFor, loadoutSummary, renderGridHtml, tooltipHtml } from './format'
 import { buttonHtml, emptyStateHtml, gridZoneHtml, itemCardHtml, modalHtml } from './components'
-import { compactHealthSettingHtml, getHudSettings, setCompactHealth } from './hudSettings'
+import { SettingsPanel, type SettingsPanelHost } from './settingsPanel'
 
 export interface ModalHost {
   getState: () => RaidState | null
@@ -34,13 +34,31 @@ export class ModalManager {
   private wrap: HTMLElement
   private mode: ModalMode = null
   private selectedUid: string | null = null
+  private settingsPanel = new SettingsPanel()
 
   constructor(parent: HTMLElement, private host: ModalHost) {
     this.wrap = document.createElement('div')
     this.wrap.style.display = 'none'
     parent.appendChild(this.wrap)
 
+    const panelHost = (): SettingsPanelHost => ({
+      inRaid: true,
+      onClose: () => this.close(),
+    })
+    // 捕获阶段拦截重绑按键，避免触发局内操作或关闭弹窗
+    window.addEventListener('keydown', (e) => {
+      if (this.mode?.kind !== 'settings') return
+      if (this.settingsPanel.handleKeyDown(e, panelHost())) this.render()
+    }, true)
+    window.addEventListener('mousedown', (e) => {
+      if (this.mode?.kind !== 'settings') return
+      if (this.settingsPanel.handleMouseDown(e, panelHost())) this.render()
+    }, true)
+
     this.wrap.addEventListener('click', (ev) => this.onClick(ev))
+    this.wrap.addEventListener('input', (ev) => {
+      if (this.mode?.kind === 'settings') this.settingsPanel.handleInput(ev.target as HTMLElement, panelHost())
+    })
     this.wrap.addEventListener('mouseover', (ev) => {
       const t = (ev.target as HTMLElement).closest('.g-item') as HTMLElement | null
       if (!t || !this.mode || this.mode.kind === 'map') return
@@ -101,6 +119,9 @@ export class ModalManager {
   openSettings(): void {
     this.mode = { kind: 'settings' }
     this.selectedUid = null
+    this.settingsPanel.rebinding = null
+    this.settingsPanel.notice = ''
+    this.settingsPanel.tab = 'controls'
     this.render()
   }
 
@@ -145,15 +166,7 @@ export class ModalManager {
   private cardHtml(st: RaidState): string {
     const lo = st.player.loadout
     if (this.mode!.kind === 'settings') {
-      return modalHtml('设置 · 界面与操作', `
-        <div style="font-size:11px;color:#8fb49c;letter-spacing:0.12em">界面 / HUD</div>
-        ${compactHealthSettingHtml()}
-        <div style="font-size:11px;color:#8fb49c;line-height:1.75;background:rgba(24,214,140,0.05);border:1px solid rgba(24,214,140,0.16);padding:8px 10px;border-radius:3px">
-          <b style="color:#6ee7b7">操作提示</b><br/>
-          点击底部武器格或按 <b>1 / 2</b> 切换主副武器 · <b>R</b> 换弹 · <b>H</b> 长按药品轮盘<br/>
-          <b>Tab</b> 背包 · <b>M</b> 地图 · <b>Esc</b> 关闭弹窗 · 顶部「⚙ 设置」按钮可随时打开本设置
-        </div>
-      `, { testId: 'raid-settings-modal', bodyClass: 'modal-body settings-modal-body', closeHint: '[Esc] 关闭 ✕' })
+      return `<div class="modal-card" data-testid="raid-settings-modal">${this.settingsPanel.render({ inRaid: true, onClose: () => this.close() })}</div>`
     }
     if (this.mode!.kind === 'map') {
       return modalHtml('旧港区 · 雾港市港口封锁区战术地图 [M / Esc 关闭]', `
@@ -271,16 +284,17 @@ export class ModalManager {
     const st = this.host.getState()
     if (!this.mode || !st) return
     const target = ev.target as HTMLElement
+    if (this.mode.kind === 'settings') {
+      if (this.settingsPanel.handleClick(target, { inRaid: true, onClose: () => this.close() })) {
+        this.render()
+        return
+      }
+    }
     const actEl = target.closest('[data-act]') as HTMLElement | null
     if (actEl) {
       const act = actEl.dataset['act']
       if (act === 'close') {
         this.close()
-        return
-      }
-      if (act === 'toggle-compact-health') {
-        setCompactHealth(!getHudSettings().compactHealth)
-        this.render()
         return
       }
       if (act === 'take-all' && this.mode.kind === 'loot') {
