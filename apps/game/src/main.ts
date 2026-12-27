@@ -26,12 +26,13 @@ import {
 } from '@gray-zone/raid'
 import { fetchColliderHulls, fetchManifest, ModelLibrary } from './assets/models'
 import { fallbackIconSvg, generateModelIcons } from './assets/icons'
-import { PreviewStage } from './assets/previewStage'
 import { initRapier, PhysicsWorld, type HullColliderSet } from './engine/physics'
 import { SoundEngine } from './engine/audio'
 import { pickSmartMed } from './engine/loadoutOps'
 import { buildMapDefinition, type MapDefinition } from './world/mapLayout'
 import { buildWorldScene, type WorldVisuals } from './world/sceneBuilder'
+import { allPbrTextureUrls, preloadPbrTextures } from './assets/textures'
+import { setupLocalAssetCache } from './swCache'
 import { CharacterView } from './world/characterView'
 import { EffectsManager, ViewmodelController } from './player/viewmodel'
 import { RaidHud } from './ui/hud'
@@ -93,7 +94,6 @@ class GrayZoneApp {
   private sound = new SoundEngine()
   private vm = new ViewmodelController()
   private effects!: EffectsManager
-  private preview: PreviewStage | null = null
 
   private hideout!: HideoutScreen
   private modals!: ModalManager
@@ -186,9 +186,20 @@ class GrayZoneApp {
     this.models = new ModelLibrary(manifest, this.art)
     this.vm.attachLibrary(this.models)
     this.vm.attachEnvironment(this.envTex)
-    await this.models.loadAll((done, total) => {
-      this.setBoot(`正在加载 Sculta GLB 模型 ${done}/${total}…`, 20 + (done / total) * 45)
-    })
+    // 并行预加载全部 GLB 模型与地面/墙体 PBR 贴图，贴图上传 GPU 后才允许进战局
+    const modelCount = Object.keys(manifest.models).length
+    let modelDone = 0
+    let texDone = 0
+    const texTotal = allPbrTextureUrls().length
+    const reportAssetProgress = () => {
+      const total = modelCount + texTotal
+      const done = modelDone + texDone
+      this.setBoot(`正在预加载模型与地表/墙体材质 ${modelDone}/${modelCount} · 贴图 ${texDone}/${texTotal}…`, 20 + (done / total) * 46)
+    }
+    await Promise.all([
+      this.models.loadAll((done) => { modelDone = done; reportAssetProgress() }),
+      preloadPbrTextures(this.renderer, (done) => { texDone = done; reportAssetProgress() }),
+    ])
 
     this.setBoot('正在为全部物品渲染 3D 图标…', 70)
     const keys = new Set<string>()
@@ -227,18 +238,6 @@ class GrayZoneApp {
         this.saveProfile()
       },
       onStartRaid: (idx) => this.startRaid(idx),
-      onPreviewModel: (mk, label) => {
-        const wrap = document.getElementById('preview-wrap')
-        if (!wrap) return
-        if (!this.preview) this.preview = new PreviewStage(this.models)
-        // 复用同一个持久 canvas 节点，避免 innerHTML 重绘后渲染到已脱离 DOM 的旧画布
-        wrap.replaceChildren(this.preview.canvas)
-        const tag = document.createElement('div')
-        tag.id = 'preview-label'
-        tag.textContent = `${label} · 3D 检视`
-        wrap.appendChild(tag)
-        this.preview.show(mk, label)
-      },
       onResetSave: () => {
         localStorage.removeItem(SAVE_KEY)
         this.profile = createDefaultProfile()
@@ -289,6 +288,13 @@ class GrayZoneApp {
 
     this.setBoot('准备就绪', 100)
     document.getElementById('boot-screen')?.remove()
+    // 注册 Service Worker 本地缓存：二次打开/刷新直接从本地缓存读取模型、贴图与 JS/CSS，不再重下
+    setupLocalAssetCache(() => [
+      ...allPbrTextureUrls(),
+      ...Object.values(manifest.models).map((m) => `./${m.url.replace(/^\.\//, '')}`),
+      './assets/generated/assets-manifest.json',
+      './assets/generated/data/colliders.json',
+    ])
     this.hideout.show()
 
     this.lastFrameTime = performance.now()
@@ -395,6 +401,8 @@ class GrayZoneApp {
     // 场景
     this.scene.background = null
     this.worldVisuals = buildWorldScene(this.scene, this.map, this.models, this.art)
+    // 预编译本战局所有材质着色器，避免开局移动/转身时首次编译卡顿
+    this.renderer.compile(this.scene, this.camera)
     for (const bot of state.bots) {
       const view = new CharacterView(this.models, bot.ai?.faction === 'raider')
       this.scene.add(view.root)
@@ -919,7 +927,6 @@ class GrayZoneApp {
 
     if (!this.state) {
       this.touch?.syncVisible()
-      if (this.preview && this.hideout.root.style.display !== 'none') this.preview.render(dt)
       // 藏身处背景渲染：柔和环境 + 检视台独立渲染，主画布只清背景
       this.renderer.clear()
       return

@@ -50,19 +50,68 @@ export interface MaterialSet {
   dirtGround: THREE.MeshStandardMaterial
 }
 
-function loadTex(loader: THREE.TextureLoader, file: string, srgb: boolean, repeat = 1): THREE.Texture {
-  const t = loader.load(BASE + file)
+/** 已解码完成的 PBR 纹理缓存（按文件名复用，跨战局共享，不重复网络下载） */
+const textureCache = new Map<string, THREE.Texture>()
+let sharedMaterials: MaterialSet | null = null
+
+function configureTex(t: THREE.Texture, srgb: boolean, repeat = 1): THREE.Texture {
   t.wrapS = THREE.RepeatWrapping
   t.wrapT = THREE.RepeatWrapping
   t.repeat.set(repeat, repeat)
   t.anisotropy = 8
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
+  t.needsUpdate = true
   return t
 }
 
-export function buildMaterials(): MaterialSet {
+function loadTex(loader: THREE.TextureLoader, file: string, srgb: boolean, repeat = 1): THREE.Texture {
+  const hit = textureCache.get(file)
+  if (hit) return hit
+  const t = loader.load(BASE + file)
+  configureTex(t, srgb, repeat)
+  textureCache.set(file, t)
+  return t
+}
+
+/** 全部需要预加载的 PBR 贴图相对 URL（含 './' 前缀，供 SW 预热缓存使用） */
+export function allPbrTextureUrls(): string[] {
+  const out: string[] = []
+  for (const s of Object.values(SETS)) {
+    out.push(`${BASE}${s.albedo}`, `${BASE}${s.normal}`, `${BASE}${s.rough}`)
+  }
+  return [...new Set(out)]
+}
+
+/**
+ * Boot 阶段预加载并 GPU 上传全部地面/墙体 PBR 贴图，保证进战局时贴图 100% 就绪，
+ * 避免贴图未加载完成时出现黑块/环境金属反光。
+ */
+export async function preloadPbrTextures(
+  renderer: THREE.WebGLRenderer,
+  onProgress?: (done: number, total: number) => void,
+): Promise<void> {
+  const files = [...new Set(Object.values(SETS).flatMap((s) => [s.albedo, s.normal, s.rough]))]
   const loader = new THREE.TextureLoader()
-  const makePbr = (key: keyof typeof SETS, color = 0xffffff, roughMul = 1) => {
+  let done = 0
+  await Promise.all(files.map(async (file) => {
+    try {
+      const t = await loader.loadAsync(BASE + file)
+      const isAlbedo = file.includes('_albedo_')
+      configureTex(t, isAlbedo)
+      textureCache.set(file, t)
+      renderer.initTexture(t)
+    } catch (err) {
+      console.warn('PBR 贴图预加载失败:', file, err)
+    }
+    done++
+    onProgress?.(done, files.length)
+  }))
+}
+
+export function buildMaterials(): MaterialSet {
+  if (sharedMaterials) return sharedMaterials
+  const loader = new THREE.TextureLoader()
+  const makePbr = (key: keyof typeof SETS, color = 0xffffff, roughMul = 1, metalness = 0, envInt = 0.32) => {
     const s = SETS[key]!
     return new THREE.MeshStandardMaterial({
       map: loadTex(loader, s.albedo, true),
@@ -70,7 +119,8 @@ export function buildMaterials(): MaterialSet {
       roughnessMap: loadTex(loader, s.rough, false),
       color,
       roughness: roughMul,
-      metalness: 0.02,
+      metalness,
+      envMapIntensity: envInt,
       normalScale: new THREE.Vector2(0.85, 0.85),
     })
   }
@@ -81,21 +131,26 @@ export function buildMaterials(): MaterialSet {
   dirtTex.colorSpace = THREE.SRGBColorSpace
   dirtTex.anisotropy = 8
 
-  const concrete = makePbr('concreteWall', 0xd8d4c8)
-  const floor = makePbr('concreteFloor', 0xbcbab2)
-  return {
+  const concrete = makePbr('concreteWall', 0xd8d4c8, 1.0, 0.0, 0.3)
+  const floor = makePbr('concreteFloor', 0xbcbab2, 1.0, 0.0, 0.3)
+  const dirtGround = new THREE.MeshStandardMaterial({
+    map: dirtTex, roughness: 0.98, metalness: 0.0, envMapIntensity: 0.25,
+    normalMap: loadTex(loader, SETS.concreteFloor!.normal, false), normalScale: new THREE.Vector2(0.35, 0.35),
+  })
+  sharedMaterials = {
     concrete,
     floor,
-    metal: makePbr('blueMetal', 0xb8c0c2, 0.75),
-    blueMetal: makePbr('blueMetal', 0x9fb6c4, 0.8),
-    wood: makePbr('wood', 0xd8ccb8),
-    asphalt: makePbr('asphalt', 0x8e8f8c, 0.95),
-    trim: makePbr('concreteWall', 0x8b9286),
-    dark: new THREE.MeshStandardMaterial({ color: 0x3b3f3a, roughness: 0.85, metalness: 0.15 }),
-    redDoor: new THREE.MeshStandardMaterial({ color: 0x8c2622, roughness: 0.5, metalness: 0.45 }),
-    greenAccent: new THREE.MeshStandardMaterial({ color: 0x3d7a46, roughness: 0.55, metalness: 0.3, emissive: 0x0d2a12 }),
-    dirtGround: new THREE.MeshStandardMaterial({ map: dirtTex, roughness: 0.96, metalness: 0.0, normalMap: loadTex(loader, SETS.concreteFloor!.normal, false), normalScale: new THREE.Vector2(0.35, 0.35) }),
+    metal: makePbr('blueMetal', 0xb8c0c2, 0.88, 0.28, 0.55),
+    blueMetal: makePbr('blueMetal', 0x9fb6c4, 0.88, 0.28, 0.55),
+    wood: makePbr('wood', 0xd8ccb8, 0.95, 0.0, 0.3),
+    asphalt: makePbr('asphalt', 0x8e8f8c, 1.0, 0.0, 0.25),
+    trim: makePbr('concreteWall', 0x8b9286, 1.0, 0.0, 0.3),
+    dark: new THREE.MeshStandardMaterial({ color: 0x3b3f3a, roughness: 0.9, metalness: 0.08, envMapIntensity: 0.35 }),
+    redDoor: new THREE.MeshStandardMaterial({ color: 0x8c2622, roughness: 0.68, metalness: 0.15, envMapIntensity: 0.4 }),
+    greenAccent: new THREE.MeshStandardMaterial({ color: 0x3d7a46, roughness: 0.65, metalness: 0.1, emissive: 0x0d2a12, envMapIntensity: 0.35 }),
+    dirtGround,
   }
+  return sharedMaterials
 }
 
 /** 地面泥土/草地斑驳 Canvas 纹理（叠加 CC0 normal 细节） */

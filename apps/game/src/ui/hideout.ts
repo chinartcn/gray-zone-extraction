@@ -22,7 +22,6 @@ export interface HideoutHost {
   getProfile: () => ProfileData
   setProfile: (p: ProfileData, reason?: string) => void
   onStartRaid: (spawnIndex: number, seed?: string) => void
-  onPreviewModel: (modelKey: string, label: string) => void
   onResetSave: () => void
   notify: (msg: string, bad?: boolean) => void
   spawns: { name: string; position: [number, number, number] }[]
@@ -61,7 +60,6 @@ export class HideoutScreen {
       getProfile: () => this.host.getProfile(),
       setProfile: (p) => this.applyProfile(p),
       notify: (m, b) => this.host.notify(m, b),
-      onPreviewModel: (mk, label) => this.host.onPreviewModel(mk, label),
       onClose: () => { this.renderLobbyDynamic() },
       onOpenTrader: () => { this.openTrader() },
     })

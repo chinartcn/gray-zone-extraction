@@ -60,7 +60,7 @@ export function buildWorldScene(
     (art.sunAzimuthDeg * Math.PI) / 180,
   )
   u['sunPosition']!.value.copy(sunDir)
-  scene.add(sky)
+  root.add(sky)
 
   scene.fog = new THREE.FogExp2(art.fogColorHex, art.fogDensity)
   scene.background = new THREE.Color(art.fogColorHex)
@@ -351,10 +351,10 @@ export function buildWorldScene(
     sun,
     syncRaidVisuals,
     dispose: () => {
-      scene.remove(root)
-      root.traverse((o) => {
-        if (o instanceof THREE.Mesh) o.geometry.dispose()
-      })
+      // root 内包含 sky、灯光与全部静态/道具节点；道具 geometry 与 ModelLibrary 模板共享，
+      // 材质为全局单例，均不能在此销毁，否则下一局重新上传 GPU 甚至渲染异常。
+      root.removeFromParent()
+      scene.remove(sky)
     },
   }
 }

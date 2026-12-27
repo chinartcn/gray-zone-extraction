@@ -1,12 +1,12 @@
 /**
  * 仓库全屏面板：布局与交互移植自 2D 版 StashPanel.svelte。
- * - 左栏：5 个装备槽（EquipmentSlot 样式，可拖拽/点按/双击卸下）+ 3D 装备检视
+ * - 左栏：5 个装备槽（EquipmentSlot 样式，可拖拽/点按/双击卸下，加宽侧栏比例）
  * - 中栏：背包、口袋、安全箱容器卡（完整 GridContainer 网格，可互拖、整理、拆分）
  * - 右栏：10×24 仓库大网格（拖动吸附、R 旋转、合并堆叠、整理、多选出售、分类筛选、搜索）
  * - 点按物品弹出 2D ItemActionPanel（可拖标题栏），「拆分」弹出 2D ItemSplitDialog。
  */
 import { type EquipSlot, type GridItem } from '@gray-zone/inventory'
-import { getItemDef, tryGetItemDef } from '@gray-zone/items'
+import { getItemDef } from '@gray-zone/items'
 import {
   autoKitFromStash,
   equipFromStash,
@@ -43,7 +43,6 @@ export interface StashOverlayHost {
   getProfile: () => ProfileData
   setProfile: (p: ProfileData) => void
   notify: (msg: string, bad?: boolean) => void
-  onPreviewModel: (modelKey: string, label: string) => void
   onClose: () => void
   onOpenTrader: () => void
 }
@@ -84,7 +83,6 @@ export class StashOverlay {
   private search = ''
   private multiContainer: StashGridKey | null = null
   private selectedUids = new Set<string>()
-  private lastPreviewKey = ''
 
   constructor(container: HTMLElement, private host: StashOverlayHost) {
     this.root = document.createElement('div')
@@ -110,7 +108,6 @@ export class StashOverlay {
 
     this.root.addEventListener('click', this.onClick)
     this.root.addEventListener('input', this.onInput)
-    this.root.addEventListener('mouseover', this.onMouseOver)
     window.addEventListener('keydown', this.onKeyDown, true)
   }
 
@@ -118,23 +115,13 @@ export class StashOverlay {
     return this._isOpen
   }
 
-  open(focusItem?: { key: StashGridKey; uid: string }): void {
+  open(_focusItem?: { key: StashGridKey; uid: string }): void {
     this._isOpen = true
-    this.lastPreviewKey = ''
     this.multiContainer = null
     this.selectedUids.clear()
     this.actions.close()
     this.root.style.display = ''
     this.render()
-    const it = focusItem
-      ? getGridOf(this.host.getProfile().loadout, this.host.getProfile(), focusItem.key).items.find((x) => x.uid === focusItem.uid)
-      : null
-    if (it) this.previewModel(it)
-    else {
-      const lo = this.host.getProfile().loadout
-      const first = lo.primary ?? lo.armor ?? this.host.getProfile().stash.items[0]
-      if (first) this.previewModel(first)
-    }
   }
 
   close(): void {
@@ -149,7 +136,6 @@ export class StashOverlay {
   /** 刷新面板内容（数据变更后调用） */
   render(): void {
     if (!this._isOpen) return
-    this.lastPreviewKey = ''
     this.renderStaticShell()
     this.renderDynamicRegions()
   }
@@ -159,14 +145,13 @@ export class StashOverlay {
     const p = this.host.getProfile()
     const lo = p.loadout
     const compact = window.innerHeight < 520 || window.innerWidth < 760
-    const cellCarry = compact ? 19 : 26
+    const cellCarry = compact ? 21 : 30
 
     const eqCol = this.root.querySelector('[data-region="equip"]')
     if (eqCol) {
       eqCol.querySelectorAll('.slot').forEach((el) => el.remove())
-      const anchor = eqCol.querySelector('.preview-card')
-      const slotsHtml = EQUIP_SLOTS.map(({ slot, label }) => equipmentSlotHtml(slot, lo[slot], label, compact ? 68 : 92, compact ? 54 : 78)).join('')
-      anchor?.insertAdjacentHTML('beforebegin', slotsHtml)
+      const slotsHtml = EQUIP_SLOTS.map(({ slot, label }) => equipmentSlotHtml(slot, lo[slot], label, compact ? 78 : 188, compact ? 58 : 116)).join('')
+      eqCol.insertAdjacentHTML('beforeend', slotsHtml)
     }
 
     const contCol = this.root.querySelector('[data-region="containers"]') as HTMLElement | null
@@ -190,11 +175,8 @@ export class StashOverlay {
 
     const stashBody = this.root.querySelector('[data-region="stash-body"]') as HTMLElement | null
     if (stashBody) {
-      const bodyW = stashBody.clientWidth || 420
-      // 与 2D StashPanel.svelte stashCell 公式一致：桌面铺满、26~64 钳制
-      const cell = compact
-        ? Math.max(20, Math.min(30, Math.floor((bodyW - 14) / 10)))
-        : Math.max(26, Math.min(64, Math.floor((bodyW - 20) / 10)))
+      // 仓库格子缩小（不再铺满右栏），把横向空间让给左侧装备/容器侧栏
+      const cell = compact ? 20 : 24
       const dimmed = new Set<string>()
       for (const it of p.stash.items) {
         const okF = matchesFilter(it, this.filter)
@@ -255,10 +237,6 @@ export class StashOverlay {
       <div class="s-body">
         <aside class="col-equipment" data-region="equip">
           <div class="equip-subhead">装备槽</div>
-          <div class="preview-card">
-            <div class="use-bar" style="padding-bottom:3px">3D 检视 · 悬停物品</div>
-            <div id="preview-wrap"></div>
-          </div>
         </aside>
         <main class="col-containers" data-region="containers"></main>
         <aside class="col-stash">
@@ -277,14 +255,6 @@ export class StashOverlay {
         </aside>
       </div>
     </div>`
-  }
-
-  private previewModel(it: GridItem): void {
-    const def = tryGetItemDef(it.itemId)
-    if (!def?.modelKey) return
-    if (this.lastPreviewKey === `${def.modelKey}:${it.itemId}`) return
-    this.lastPreviewKey = `${def.modelKey}:${it.itemId}`
-    this.host.onPreviewModel(def.modelKey, def.name)
   }
 
   private toggleMultiSelect(uid: string): void {
@@ -331,7 +301,6 @@ export class StashOverlay {
     const found = this.findItemAndContext(src)
     if (!found) return
     const { item } = found
-    this.previewModel(item)
     const p = this.host.getProfile()
     const def = getItemDef(item.itemId)
     const btns: PanelActionBtn[] = []
@@ -588,21 +557,6 @@ export class StashOverlay {
       this.search = t.value
       this.renderDynamicRegions()
     }
-  }
-
-  private onMouseOver = (e: MouseEvent): void => {
-    if (this.drag.isDragging) return
-    if (window.matchMedia('(pointer: coarse)').matches) return
-    const t = (e.target as HTMLElement | null)?.closest('.placed') as HTMLElement | null
-    if (!t) return
-    const cid = t.dataset['source'] as StashGridKey | undefined
-    const uid = t.dataset['uid']
-    if (!cid || !uid) return
-    const p = this.host.getProfile()
-    const g = cid === 'stash' ? p.stash : p.loadout[cid]
-    if (!g || typeof g.items === 'undefined') return
-    const it = g.items.find((i) => i.uid === uid)
-    if (it) this.previewModel(it)
   }
 
   private onKeyDown = (e: KeyboardEvent): void => {
