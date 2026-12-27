@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { autoAdd, createLoadout } from '@gray-zone/inventory'
-import { equipCarriedItem, moveBetweenCarryGrids, unequipSlot } from './loadoutOps'
+import { autoAdd, createLoadout, makeGrid } from '@gray-zone/inventory'
+import { equipCarriedItem, moveBetweenCarryGrids, pickSmartMed, unequipSlot } from './loadoutOps'
 
 describe('局内装备操作 loadoutOps', () => {
   it('从背包/口袋装备武器、头盔与护甲，旧装备回收到网格', async () => {
@@ -29,5 +29,24 @@ describe('局内装备操作 loadoutOps', () => {
     const mv = moveBetweenCarryGrids(lo, 'bag', 'secure', 'v1')
     expect(mv.ok).toBe(true)
     expect(mv.loadout.secure.items.some((i) => i.itemId === 'val_usb')).toBe(true)
+  })
+
+  it('智能单键治疗按状态合并选择药品', () => {
+    let lo = { ...createLoadout(), bag: makeGrid(6, 6) }
+    for (const id of ['med_bandage', 'med_ifak', 'med_cms', 'med_pain'] as const) {
+      lo = { ...lo, bag: autoAdd(lo.bag, { itemId: id, count: 1 }, `m-${id}`).grid }
+    }
+    const medId = (ctx: Parameters<typeof pickSmartMed>[1]) => {
+      const pick = pickSmartMed(lo, ctx)!
+      return lo.bag.items.find((i) => i.uid === pick.uid)!.itemId
+    }
+    expect(medId({ bleeding: true, hpRatio: 0.9 })).toBe('med_bandage')
+    expect(medId({ bleeding: true, hpRatio: 0.35 })).toBe('med_ifak')
+    expect(medId({ bleeding: false, hpRatio: 0.5, blackLimb: true })).toBe('med_cms')
+    expect(medId({ bleeding: false, hpRatio: 0.98, blackLimb: true })).toBe('med_cms')
+    // 只剩止痛药时兜底也能返回
+    const onlyPain = { ...lo, pockets: autoAdd(createLoadout().pockets, { itemId: 'med_pain', count: 1 }, 'only-p').grid }
+    expect(pickSmartMed(onlyPain, { bleeding: true, hpRatio: 0.5 })).not.toBeNull()
+    expect(pickSmartMed(createLoadout(), { bleeding: true, hpRatio: 0.5 })).toBeNull()
   })
 })

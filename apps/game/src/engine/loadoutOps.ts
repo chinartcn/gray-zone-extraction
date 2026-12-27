@@ -1,4 +1,4 @@
-import { getItemDef, tryGetItemDef } from '@gray-zone/items'
+import { getItemDef, tryGetItemDef, type MedSpec } from '@gray-zone/items'
 import { autoAdd, removeFromGrid, resizeLoadoutBag, slotAccepts, transferItem, type EquipSlot, type GridContainer, type GridItem, type Loadout } from '@gray-zone/inventory'
 
 export type CarryGridKey = 'bag' | 'pockets' | 'secure'
@@ -98,4 +98,41 @@ export function findCarriedGridOf(lo: Loadout, uid: string): { key: CarryGridKey
 export function removeCarriedItem(lo: Loadout, gridKey: CarryGridKey, uid: string): Loadout {
   const r = removeFromGrid(lo[gridKey], uid)
   return { ...lo, [gridKey]: r.grid }
+}
+
+export interface SmartMedContext {
+  bleeding: boolean
+  hpRatio: number
+  blackLimb?: boolean
+}
+
+/**
+ * 移动端单键治疗：根据当前状态合并绷带/急救包/手术包/止痛药的优先级，避免摆 4 个药品键。
+ * 优先级：重伤且流血 -> 可止血的急救包；流血 -> 绷带优先；断肢 -> 手术包（无则止痛）；低血 -> 大回血；兜底任意药/止痛。
+ */
+export function pickSmartMed(lo: Loadout, ctx: SmartMedContext): { uid: string; name: string } | null {
+  const items = [...lo.pockets.items, ...lo.bag.items, ...lo.secure.items]
+  const meds = items
+    .map((it) => ({ it, spec: getItemDef(it.itemId).med }))
+    .filter((x): x is { it: GridItem; spec: MedSpec } => Boolean(x.spec))
+
+  const byHealDesc = (a: (typeof meds)[number], b: (typeof meds)[number]) => b.spec.healAmount - a.spec.healAmount
+  const findFirst = (pred: (m: (typeof meds)[number]) => boolean) => meds.find(pred)?.it
+
+  let chosen: GridItem | undefined
+  if (ctx.bleeding && ctx.hpRatio < 0.55) {
+    chosen = findFirst((m) => m.spec.stopsBleeding && m.spec.healAmount >= 250) ?? meds.filter((m) => m.spec.stopsBleeding).sort(byHealDesc)[0]?.it
+  }
+  if (!chosen && ctx.bleeding) {
+    chosen = findFirst((m) => m.spec.kind === 'bandage') ?? meds.filter((m) => m.spec.stopsBleeding).sort(byHealDesc)[0]?.it
+  }
+  if (!chosen && ctx.blackLimb) {
+    chosen = findFirst((m) => m.spec.repairsBlackLimb) ?? findFirst((m) => m.spec.painReliefSec > 0)
+  }
+  if (!chosen && ctx.hpRatio < 0.85) {
+    chosen = meds.filter((m) => m.spec.healAmount >= 200).sort(byHealDesc)[0]?.it ?? findFirst((m) => m.spec.stopsBleeding)
+  }
+  chosen ??= findFirst((m) => m.spec.healAmount > 0) ?? meds[0]?.it
+  if (!chosen) return null
+  return { uid: chosen.uid, name: getItemDef(chosen.itemId).name }
 }

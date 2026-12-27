@@ -2,7 +2,7 @@ import './styles.css'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { dist3, norm3, sub3, type Vec3 } from '@gray-zone/contracts'
-import { effectiveSpreadRad, movementSpeedFactor, totalHpRatio } from '@gray-zone/combat'
+import { effectiveSpreadRad, hasBleeding, movementSpeedFactor, totalHpRatio } from '@gray-zone/combat'
 import { getItemDef, ITEM_CATALOG } from '@gray-zone/items'
 import { countInLoadout, loadoutWeight } from '@gray-zone/inventory'
 import { getLootArchetype } from '@gray-zone/loot'
@@ -12,6 +12,7 @@ import {
   armorSpeedPenalty,
   createDefaultProfile,
   createRaidState,
+  DEFAULT_SPAWN_PROTECTION_SEC,
   getContainerDisplayName,
   profileToSnapshot,
   snapshotToProfile,
@@ -27,6 +28,7 @@ import { fallbackIconSvg, generateModelIcons } from './assets/icons'
 import { PreviewStage } from './assets/previewStage'
 import { initRapier, PhysicsWorld, type HullColliderSet } from './engine/physics'
 import { SoundEngine } from './engine/audio'
+import { pickSmartMed } from './engine/loadoutOps'
 import { buildMapDefinition, type MapDefinition } from './world/mapLayout'
 import { buildWorldScene, type WorldVisuals } from './world/sceneBuilder'
 import { CharacterView } from './world/characterView'
@@ -38,6 +40,7 @@ import { showSummaryModal } from './ui/summary'
 import { quickMedMap, setIconProvider } from './ui/format'
 import { toastHtml } from './ui/components'
 import { TouchControls, type TouchAction } from './ui/touchControls'
+import { MobileLandscapeGuard } from './ui/orientation'
 
 const SAVE_KEY = 'gray-zone.save.v1'
 const FIXED_DT = 1 / 60
@@ -121,6 +124,8 @@ class GrayZoneApp {
   private touch: TouchControls | null = null
   private touchMove = { x: 0, y: 0 }
   private touchForced: boolean | null = null
+  private touchAds = false
+  private landscapeGuard!: MobileLandscapeGuard
 
   private isTouchDevice(): boolean {
     return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 900
@@ -206,7 +211,8 @@ class GrayZoneApp {
       },
       notify: (t, bad) => this.notify(t, bad),
       onCloseModal: () => {
-        // 关闭弹窗后回到战局提示点击锁定鼠标
+        // 关闭弹窗立即恢复触屏层（不等待下一渲染帧，弱机/SwiftShader 下也不会闪空）
+        this.touch?.syncVisible()
       },
       onLootFeedback: () => this.sound.loot(),
     })
@@ -241,8 +247,19 @@ class GrayZoneApp {
       spawns: this.map.playerSpawns.map((s) => ({ name: s.name, position: s.position })),
     })
 
+    this.landscapeGuard = new MobileLandscapeGuard({
+      isTouchEnabled: () => this.isTouchEnabled(),
+      onBlockedChange: (blocked) => {
+        if (blocked) {
+          this.clearInput()
+          this.touch?.reset()
+        }
+        this.touch?.syncVisible()
+      },
+    })
+
     this.touch = new TouchControls(this.uiRoot, {
-      shouldShow: () => this.isTouchEnabled() && !!this.state && this.state.status === 'active' && !this.summaryData && !this.modals.isOpen,
+      shouldShow: () => this.isTouchEnabled() && !this.landscapeGuard.isBlocking && !!this.state && this.state.status === 'active' && !this.summaryData && !this.modals.isOpen,
       move: (x, y) => { this.touchMove.x = x; this.touchMove.y = y },
       look: (dx, dy) => {
         if (!this.state || this.modals.isOpen || this.summaryData) return
@@ -252,6 +269,8 @@ class GrayZoneApp {
         this.vm.onLookDelta(dx, dy)
       },
       action: (a, down) => this.onTouchAction(a, down),
+      interactReady: () => Boolean(this.currentPrompt || this.state?.searchTask),
+      crouchActive: () => this.crouching,
     })
 
     this.setBoot('准备就绪', 100)
@@ -311,6 +330,7 @@ class GrayZoneApp {
       playerYaw: spawn.yaw,
       playerLoadout: JSON.parse(JSON.stringify(this.profile.loadout)),
       durationSec: RAID_DURATION_SEC,
+      spawnProtectionSec: DEFAULT_SPAWN_PROTECTION_SEC,
       containerSpawns: this.map.containerSpawns,
       extractions: this.map.extractions,
       switches: this.map.switches,
@@ -374,7 +394,8 @@ class GrayZoneApp {
 
     this.hideout.hide()
     this.clearInput()
-    this.notify(`已部署至【${spawn.name}】，存活并前往撤离点带出物资`)
+    if (this.isTouchEnabled()) void this.landscapeGuard.requestLandscapeLock(false)
+    this.notify(`已部署至【${spawn.name}】，${DEFAULT_SPAWN_PROTECTION_SEC}秒出生保护（开火提前结束）`)
   }
 
   private cleanupRaid(): void {
@@ -419,6 +440,8 @@ class GrayZoneApp {
     this.keys.clear()
     this.mouseDown = false
     this.rightMouseDown = false
+    this.touchAds = false
+    this.touch?.setAdsState(false)
   }
 
   private bindInputs(): void {
@@ -523,7 +546,7 @@ class GrayZoneApp {
     if (this.modals.isOpen && (a === 'fire' || a === 'ads')) return
     switch (a) {
       case 'fire': this.mouseDown = down; break
-      case 'ads': this.rightMouseDown = down; break
+      case 'ads': this.touchAds = down; break
       case 'sprint':
       case 'jump': {
         const code = a === 'sprint' ? 'ShiftLeft' : 'Space'
@@ -534,8 +557,12 @@ class GrayZoneApp {
       case 'crouch': if (down) this.crouching = !this.crouching; break
       case 'reload': if (down) this.queuedCommands.push({ type: 'reload' }); break
       case 'interact': if (down) { if (this.modals.isOpen) this.modals.close(); else this.interact() }; break
-      case 'primary': if (down) this.queuedCommands.push({ type: 'switchSlot', slot: 'primary' }); break
-      case 'secondary': if (down) this.queuedCommands.push({ type: 'switchSlot', slot: 'secondary' }); break
+      case 'swap': {
+        if (!down) break
+        const next = this.state.player.activeSlot === 'primary' ? 'secondary' : 'primary'
+        this.queuedCommands.push({ type: 'switchSlot', slot: next })
+        break
+      }
       case 'inventory':
       case 'map': {
         if (!down) break
@@ -545,13 +572,16 @@ class GrayZoneApp {
         this.releaseTrigger()
         break
       }
-      default: {
-        if (!down || !a.startsWith('med')) break
-        const qm = quickMedMap(this.state.player.loadout)[a.slice(-1)]
-        if (qm) {
-          this.queuedCommands.push({ type: 'useMed', itemUid: qm.uid })
+      case 'med': {
+        if (!down) break
+        const p = this.state.player
+        const blackLimb = Object.values(p.health.parts).some((part) => part.hp <= 0)
+        const pick = pickSmartMed(p.loadout, { bleeding: hasBleeding(p.health), hpRatio: totalHpRatio(p.health), blackLimb })
+        if (pick) {
+          this.queuedCommands.push({ type: 'useMed', itemUid: pick.uid })
           this.sound.medUse()
-        } else this.notify('身上没有对应类型的药品', true)
+          this.notify(`使用 ${pick.name}`)
+        } else this.notify('身上没有可用药品', true)
         break
       }
     }
@@ -619,7 +649,7 @@ class GrayZoneApp {
     const forwardAxis = modalOpen ? 0 : clampAxis((this.keys.has('KeyW') ? 1 : 0) - (this.keys.has('KeyS') ? 1 : 0) + this.touchMove.y)
     const rightAxis = modalOpen ? 0 : clampAxis((this.keys.has('KeyD') ? 1 : 0) - (this.keys.has('KeyA') ? 1 : 0) + this.touchMove.x)
     const crouchNow = this.crouching || this.keys.has('ControlLeft')
-    const wantSprint = !modalOpen && (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) && forwardAxis > 0.1 && !this.rightMouseDown && player.stamina > 2
+    const wantSprint = !modalOpen && (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) && forwardAxis > 0.1 && !this.rightMouseDown && !this.touchAds && player.stamina > 2
 
     const speedFactor = movementSpeedFactor(player.health, st.elapsedSec, armorSpeedPenalty(player), loadoutWeight(player.loadout), player.stamina / 100)
     let speed = 3.65 * speedFactor
@@ -663,7 +693,7 @@ class GrayZoneApp {
     // 组装本 tick 命令
     const cmds: RaidCommand[] = [{ type: 'look', yaw: this.yaw, pitch: this.pitch }]
     const trig = !modalOpen && (this.mouseDown || this.debugTrigger)
-    cmds.push({ type: 'trigger', held: trig, ads: this.rightMouseDown || this.debugAds })
+    cmds.push({ type: 'trigger', held: trig, ads: this.rightMouseDown || this.touchAds || this.debugAds })
     if (extraCmds.length > 0) cmds.push(...extraCmds)
     if (this.queuedCommands.length > 0) {
       cmds.push(...this.queuedCommands)
@@ -846,6 +876,12 @@ class GrayZoneApp {
       return
     }
     this.touch?.syncVisible()
+    // 竖屏横屏引导遮罩期间冻结战局，避免玩家旋转手机时被 AI 攻击
+    if (this.landscapeGuard.isBlocking) {
+      this.accumulator = 0
+      this.renderFrame(dt)
+      return
+    }
 
     this.accumulator += dt
     let steps = 0
@@ -980,6 +1016,7 @@ class GrayZoneApp {
   }
 
   private onResize(): void {
+    this.landscapeGuard?.refresh()
     this.camera.aspect = window.innerWidth / window.innerHeight
     this.camera.updateProjectionMatrix()
     this.renderer.setSize(window.innerWidth, window.innerHeight)
@@ -1075,6 +1112,7 @@ class GrayZoneApp {
       summaryOpen: () => Boolean(document.querySelector('[data-testid="summary-screen"]')),
       setTouchMode: (enabled) => {
         this.touchForced = enabled
+        this.landscapeGuard.refresh()
         this.touch?.syncVisible()
       },
     }

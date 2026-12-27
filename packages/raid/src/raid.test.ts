@@ -436,3 +436,57 @@ describe('容器长搜/快搜、声纹半径与上锁容器', () => {
     expect(ok.some((e) => e.type === 'searchStarted')).toBe(true)
   })
 })
+
+describe('新手友好 AI 强度与出生保护', () => {
+  it('出生保护期内 AI 不索敌且不受伤害，玩家开火后保护提前解除', () => {
+    const lo = createDefaultProfile().loadout
+    const state = createRaidState({
+      ...baseSetup(lo),
+      spawnProtectionSec: 5,
+      botSpawns: [{ position: [0, 0, -8], elite: true }],
+    })
+    const bot = state.bots[0]!
+    bot.yaw = 0
+    const basePort = makeMockPort()(() => state)
+    const forcedHitPort: RaidWorldPort = {
+      ...basePort,
+      hasLineOfSight: () => true,
+      castShot: (shot) => shot.shooter === 'player'
+        ? null
+        : { point: [0, 1.2, -0.2], distance: 8, targetId: 'player', hitPart: 'thorax' },
+    }
+
+    runTicks(state, forcedHitPort, 3)
+    expect(bot.ai!.mode).not.toBe('engage')
+    expect(bot.ai!.targetId).not.toBe('player')
+    expect(state.player.health.parts.thorax.hp).toBe(state.player.health.parts.thorax.maxHp)
+
+    // 玩家开火 -> 出生保护立即结束，随后暴露在 AI 火力下会掉血
+    runTicks(state, forcedHitPort, 0.2, [{ type: 'trigger', held: true, ads: false }])
+    expect(state.spawnProtectionUntilSec).toBeLessThanOrEqual(state.elapsedSec)
+    runTicks(state, forcedHitPort, 15)
+    expect(state.player.health.parts.thorax.hp).toBeLessThan(state.player.health.parts.thorax.maxHp)
+  })
+
+  it('AI 巡逻视锥朝前而非 360°：背后近距离不瞬锁，正前方可见目标才交战', () => {
+    const lo = createDefaultProfile().loadout
+    const behind = createRaidState({ ...baseSetup(lo), spawnProtectionSec: 0, botSpawns: [{ position: [0, 0, 0], elite: false }] })
+    const b1 = behind.bots[0]!
+    b1.yaw = 0
+    b1.ai!.goalPos = [0, 0, -20]
+    b1.ai!.modeTimer = 10
+    behind.player.position = [0, 0, 7] // 正后方 7m
+    runTicks(behind, makeMockPort()(() => behind), 1)
+    expect(b1.ai!.targetId).not.toBe('player')
+
+    const front = createRaidState({ ...baseSetup(lo), spawnProtectionSec: 0, botSpawns: [{ position: [0, 0, 0], elite: false }] })
+    const b2 = front.bots[0]!
+    b2.yaw = 0
+    front.player.position = [0, 0, -14] // 正前方 14m
+    runTicks(front, makeMockPort()(() => front), 0.6)
+    expect(b2.ai!.mode).toBe('engage')
+    expect(b2.ai!.targetId).toBe('player')
+    // 已进入交战但仍有明显出手延迟（不再 0.2s 瞬发秒人）
+    expect(b2.ai!.reactionTimer).toBeGreaterThan(0.4)
+  })
+})

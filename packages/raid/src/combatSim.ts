@@ -253,6 +253,11 @@ export function tryFireWeapon(state: RaidState, c: Combatant, params: FireParams
   c.nextFireAtSec = state.elapsedSec + (60 / Math.max(30, wDef.rpm)) * (wDef.fireMode === 'bolt' ? 1.15 : 1)
 
   updateWeaponInSlot(c, slot, (w) => ({ ...w, ammoLoaded: Math.max(0, (w.ammoLoaded ?? 0) - 1) }))
+  // 玩家主动开火会提前结束出生保护，防止带着无敌刷 AI
+  if (c.isPlayer && state.spawnProtectionUntilSec > state.elapsedSec) {
+    state.spawnProtectionUntilSec = state.elapsedSec
+    events.push({ type: 'notice', text: '已开火，出生保护提前结束' })
+  }
 
   const shot: Shot = {
     id: `${c.id}-t${state.tick}-s${c.shotCounter}`,
@@ -276,6 +281,8 @@ export function tryFireWeapon(state: RaidState, c: Combatant, params: FireParams
 
   const target = state.player.id === hit.targetId ? state.player : state.bots.find((b) => b.id === hit.targetId)
   if (!target || !target.health.alive || target.id === c.id) return true
+  // 出生保护兜底：即便 AI 已有弹道在飞，保护期内也不会对玩家造成伤害
+  if (target.isPlayer && !c.isPlayer && state.elapsedSec < state.spawnProtectionUntilSec) return true
 
   const part = normalizeHitPart(hit.hitPart)
   const prot = protectionForPart(target, part)
@@ -311,7 +318,7 @@ export function tryFireWeapon(state: RaidState, c: Combatant, params: FireParams
   if (target.ai && target.health.alive) {
     target.ai.mode = 'engage'
     target.ai.targetId = c.id
-    if (target.ai.reactionTimer <= 0) target.ai.reactionTimer = 0.25
+    if (target.ai.reactionTimer <= 0) target.ai.reactionTimer = 0.65
   }
 
   if (!target.health.alive) {

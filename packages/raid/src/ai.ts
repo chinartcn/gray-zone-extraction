@@ -12,6 +12,12 @@ function yawTowards(dx: number, dz: number): number {
   return Math.atan2(-dx, -dz)
 }
 
+function angleDeltaAbs(from: number, to: number): number {
+  let diff = ((to - from + Math.PI) % (Math.PI * 2)) - Math.PI
+  if (diff < -Math.PI) diff += Math.PI * 2
+  return Math.abs(diff)
+}
+
 function lerpAngle(from: number, to: number, t: number): number {
   let diff = ((to - from + Math.PI) % (Math.PI * 2)) - Math.PI
   if (diff < -Math.PI) diff += Math.PI * 2
@@ -46,7 +52,6 @@ export function stepBotAi(state: RaidState, bot: Combatant, dtSec: number, port:
   brain.thinkTimer -= dtSec
   brain.burstCooldown -= dtSec
   brain.strafeTimer -= dtSec
-  brain.reactionTimer -= dtSec
   bot.moveIntent = [0, 0, 0]
   bot.sprintIntent = false
 
@@ -58,9 +63,15 @@ export function stepBotAi(state: RaidState, bot: Combatant, dtSec: number, port:
     const allTargets: Combatant[] = [state.player, ...state.bots]
     for (const other of allTargets) {
       if (!isHostile(bot, other, state) || state.player.id === other.id && !state.player.health.alive) continue
+      // 出生保护期内不锁定玩家；非交战状态下有视锥限制，杜绝 360° 背身瞬锁
+      if (other.isPlayer && state.elapsedSec < state.spawnProtectionUntilSec) continue
       const d = dist3(bot.position, other.position)
-      const sightRange = brain.mode === 'engage' ? (elite ? 100 : 82) : elite ? 65 : 50
+      const sightRange = brain.mode === 'engage' ? (elite ? 68 : 56) : elite ? 44 : 34
       if (d > sightRange) continue
+      const targetYaw = yawTowards(other.position[0] - bot.position[0], other.position[2] - bot.position[2])
+      const fovHalf = brain.mode === 'engage' ? Math.PI * 0.46 : Math.PI * 0.34
+      const alreadyTracking = other.id === bot.lastDamagedById || other.id === brain.targetId
+      if (!alreadyTracking && angleDeltaAbs(bot.yaw, targetYaw) > fovHalf) continue
       const visible = port.hasLineOfSight(eye, [other.position[0], other.position[1] + 1.3, other.position[2]])
       if (!visible) continue
       // 最近开火目标优先；玩家在隐蔽距离外未被惊动时较难发现蹲行玩家
@@ -73,9 +84,9 @@ export function stepBotAi(state: RaidState, bot: Combatant, dtSec: number, port:
     const best = candidates[0]?.target
     if (best) {
       if (brain.targetId !== best.id || brain.mode !== 'engage') {
-        brain.reactionTimer = elite ? 0.2 + nextSeeded(state) * 0.25 : 0.38 + nextSeeded(state) * 0.45
+        brain.reactionTimer = elite ? 0.65 + nextSeeded(state) * 0.45 : 1.0 + nextSeeded(state) * 0.7
         brain.burstLeft = 0
-        brain.burstCooldown = 0.1
+        brain.burstCooldown = 0.3
       }
       brain.targetId = best.id
       brain.mode = 'engage'
@@ -109,14 +120,21 @@ export function stepBotAi(state: RaidState, bot: Combatant, dtSec: number, port:
 
   const target = brain.targetId ? findCombatant(state, brain.targetId) : undefined
 
-  if (brain.mode === 'engage' && target && target.health.alive) {
+  if (brain.targetId === state.player.id && state.elapsedSec < state.spawnProtectionUntilSec) {
+    brain.targetId = null
+    brain.mode = 'patrol'
+  }
+
+  if (brain.mode === 'engage' && target && target.health.alive && !(target.isPlayer && state.elapsedSec < state.spawnProtectionUntilSec)) {
     const toT = sub3(target.position, bot.position)
     const dx = toT[0]
     const dz = toT[2]
     const distXZ = Math.hypot(dx, dz) || 0.001
-    bot.yaw = yawTowards(dx, dz)
+    bot.yaw = lerpAngle(bot.yaw, yawTowards(dx, dz), dtSec * (elite ? 4.2 : 2.6))
     const dEye = dist3(eyePos(bot), [target.position[0], target.position[1] + 1.25, target.position[2]])
     const visible = port.hasLineOfSight(eyePos(bot), [target.position[0], target.position[1] + 1.25, target.position[2]])
+    // 反应时间只在目标实际可见时流逝，避免隔着墙提前“读秒完成”
+    if (visible) brain.reactionTimer -= dtSec
 
     // 交战横移 / 拉近距离
     if (brain.strafeTimer <= 0) {
@@ -142,16 +160,16 @@ export function stepBotAi(state: RaidState, bot: Combatant, dtSec: number, port:
       } else if (brain.burstLeft > 0) {
         fireBotShot(state, bot, target, distXZ, dEye, elite, port, events)
         brain.burstLeft -= 1
-        if (brain.burstLeft <= 0) brain.burstCooldown = (elite ? 0.35 : 0.5) + nextSeeded(state) * 0.6
+        if (brain.burstLeft <= 0) brain.burstCooldown = (elite ? 0.85 : 1.15) + nextSeeded(state) * 0.75
       } else if (brain.burstCooldown <= 0) {
         const w = activeWeaponItem(bot)
         const fireMode = w ? getFireMode(w.itemId) : 'semi'
-        brain.burstLeft = fireMode === 'auto' ? (elite ? 4 : 3) + Math.floor(nextSeeded(state) * 4) : 1
+        brain.burstLeft = fireMode === 'auto' ? (elite ? 3 : 2) + Math.floor(nextSeeded(state) * 2) : 1
       }
     }
   } else {
-    // 巡逻 / 搜索移动
-    if (brain.mode === 'investigate') bot.sprintIntent = true
+    // 巡逻 / 搜索移动（听到动静后步行前往查看，不再全图冲刺围殴）
+    bot.sprintIntent = false
     const toG = sub3(brain.goalPos, bot.position)
     const dXZ = Math.hypot(toG[0], toG[2])
     if (dXZ > 1.6) {
@@ -200,9 +218,9 @@ function fireBotShot(state: RaidState, bot: Combatant, target: Combatant, distXZ
   const from = eyePos(bot)
   // 瞄准点偏向躯干，偶尔瞄头或腿
   const aimRoll = nextSeeded(state)
-  const aimY = target.position[1] + (aimRoll < 0.1 ? 1.64 : aimRoll < 0.82 ? 1.24 : 0.72)
+  const aimY = target.position[1] + (aimRoll < 0.03 ? 1.64 : aimRoll < 0.72 ? 1.22 : 0.68)
   const dir = sub3([target.position[0], aimY, target.position[2]], from)
-  const extraSpread = (elite ? 0.009 : 0.016) + distXZ * 0.00038
+  const extraSpread = (elite ? 0.024 : 0.036) + distXZ * 0.00055
   bot.ads = true
   tryFireWeapon(state, bot, { origin: from, direction: dir, extraSpreadRad: extraSpread }, port, events)
   void dEye

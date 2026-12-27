@@ -107,6 +107,8 @@ export interface RaidState {
   elapsedSec: number
   durationSec: number
   status: 'active' | 'extracted' | 'dead' | 'mia'
+  /** 出生保护截止时间（elapsedSec）；期间 AI 不锁定且不伤害玩家，玩家开火会提前解除 */
+  spawnProtectionUntilSec: number
   result?: ExtractionResult
   player: Combatant
   bots: Combatant[]
@@ -167,6 +169,8 @@ export interface RaidSetup {
   playerYaw?: number
   playerLoadout: Loadout
   durationSec: number
+  /** 出生保护秒数，默认 18 秒 */
+  spawnProtectionSec?: number
   containerSpawns: ContainerSpawnSpec[]
   extractions: ExtractionSpec[]
   switches?: SwitchSpec[]

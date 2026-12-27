@@ -38,6 +38,8 @@ function makeBaseCombatant(id: string, name: string, isPlayer: boolean, pos: [nu
   }
 }
 
+export const DEFAULT_SPAWN_PROTECTION_SEC = 18
+
 export function createRaidState(setup: RaidSetup): RaidState {
   const player = makeBaseCombatant('player', '你', true, setup.playerSpawn, setup.playerYaw ?? 0, cloneLoadout(setup.playerLoadout))
   const bots: Combatant[] = setup.botSpawns.map((spec: BotSpawnSpec, i: number) => {
@@ -83,6 +85,7 @@ export function createRaidState(setup: RaidSetup): RaidState {
     elapsedSec: 0,
     durationSec: setup.durationSec,
     status: 'active',
+    spawnProtectionUntilSec: Math.max(0, setup.spawnProtectionSec ?? DEFAULT_SPAWN_PROTECTION_SEC),
     player,
     bots,
     containers,

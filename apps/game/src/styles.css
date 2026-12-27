@@ -221,49 +221,100 @@ button { font-family: inherit; cursor: pointer; }
 .inv-left-col { min-width: 325px; }
 .inv-carry-row { display: flex; gap: 14px; flex-wrap: wrap; }
 
-/* ── Touch controls ────────────────────────────────────── */
+/* ── Touch controls (精简合并版) ────────────────────────── */
 .tc-layer { position: absolute; inset: 0; z-index: 25; pointer-events: none; }
 .tc-look { position: absolute; top: 0; right: 0; width: 62%; height: 100%; pointer-events: auto; touch-action: none; }
 .tc-stick {
-  position: absolute; left: calc(16px + env(safe-area-inset-left)); bottom: calc(22px + env(safe-area-inset-bottom));
-  width: 116px; height: 116px; border-radius: 50%; border: 2px solid rgba(195, 216, 182, 0.42);
+  position: absolute; left: calc(20px + env(safe-area-inset-left)); bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 124px; height: 124px; border-radius: 50%; border: 2px solid rgba(195, 216, 182, 0.42);
   background: rgba(14, 20, 15, 0.34); pointer-events: auto; touch-action: none;
 }
+.tc-stick.sprinting { border-color: #e3b85c; box-shadow: 0 0 0 4px rgba(227, 184, 92, 0.2); }
 .tc-stick-knob {
-  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
-  border-radius: 50%; background: rgba(227, 184, 92, 0.72); border: 2px solid #f0d494;
+  position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px;
+  border-radius: 50%; background: rgba(227, 184, 92, 0.76); border: 2px solid #f0d494;
   box-shadow: 0 3px 12px rgba(0,0,0,0.5); transition: transform 0.04s linear;
 }
-.tc-actions {
-  position: absolute; right: calc(10px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: repeat(3, 52px); gap: 8px; pointer-events: auto;
+.tc-stick-hint {
+  position: absolute; left: 50%; bottom: -20px; transform: translateX(-50%); white-space: nowrap;
+  font-size: 10px; color: rgba(220, 230, 210, 0.68); text-shadow: 0 1px 3px #000; pointer-events: none;
 }
-.tc-top {
-  position: absolute; left: calc(6px + env(safe-area-inset-left)); top: calc(6px + env(safe-area-inset-top));
-  display: flex; gap: 8px; pointer-events: auto;
+
+.tc-right-stack {
+  position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none;
+}
+.tc-actions {
+  display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 54px);
+  gap: 10px; pointer-events: none;
 }
 .tc-btn {
-  width: 52px; height: 52px; border-radius: 50%; background: rgba(20, 28, 20, 0.78);
-  border: 1px solid #7d9468; color: #eef2e4; font-size: 11px; font-weight: 700; touch-action: none;
+  width: 54px; height: 54px; border-radius: 50%; background: rgba(20, 28, 20, 0.76);
+  border: 1.5px solid rgba(141, 166, 122, 0.72); color: #eef2e4; font-size: 12px; font-weight: 700;
+  touch-action: none; pointer-events: auto; backdrop-filter: blur(3px); box-shadow: 0 2px 10px rgba(0,0,0,0.35);
 }
-.tc-btn.primary { background: rgba(180, 62, 48, 0.78); border-color: #e28b78; }
-.tc-btn.active { background: rgba(227, 184, 92, 0.85); color: #151a12; border-color: #f0d494; }
-.tc-btn.wide { width: 62px; height: 40px; border-radius: 6px; }
+.tc-btn.primary { width: 64px; height: 64px; margin: -5px; background: rgba(182, 58, 44, 0.84); border-color: #f09a86; font-size: 14px; }
+.tc-btn.active { background: rgba(227, 184, 92, 0.88); color: #151a12; border-color: #f0d494; }
+.tc-btn.ready { border-color: #e3b85c; box-shadow: 0 0 0 3px rgba(227, 184, 92, 0.32), 0 2px 10px rgba(0,0,0,0.4); }
+.tc-btn.compact { width: 68px; height: 40px; border-radius: 20px; font-size: 12px; }
+
+.tc-more {
+  pointer-events: auto; touch-action: manipulation; height: 30px; padding: 0 12px; border-radius: 15px;
+  background: rgba(20, 28, 20, 0.78); border: 1px solid rgba(141, 166, 122, 0.55); color: #dce6d4; font-size: 11px;
+}
+.tc-drawer { display: none; gap: 8px; pointer-events: auto; }
+.tc-drawer.open { display: flex; }
+
+.tc-top {
+  position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top));
+  display: flex; gap: 6px; pointer-events: auto;
+}
+.tc-btn.wide { width: 56px; height: 34px; border-radius: 6px; font-size: 12px; }
+
+/* ── 强制横屏遮罩（原生 orientation.lock 不支持时的兜底） ── */
+.landscape-overlay {
+  position: fixed; inset: 0; z-index: 500; pointer-events: auto; touch-action: manipulation;
+  background: radial-gradient(circle at 50% 38%, #1d2a20, #090d0a 78%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  padding-top: calc(20px + env(safe-area-inset-top)); padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+.landscape-card { max-width: 390px; text-align: center; color: #e8ecdf; }
+.landscape-card h2 { margin: 14px 0 8px; font-size: 24px; letter-spacing: 3px; color: #e3b85c; }
+.landscape-card p { margin: 6px 0; line-height: 1.5; }
+.landscape-card .lo-main { font-size: 14px; color: #e4ecdc; }
+.landscape-card .lo-sub { font-size: 12px; color: #9fb59a; }
+.landscape-card .lo-tip { font-size: 11px; color: #8a9c84; margin-top: 10px; }
+.landscape-lock-btn {
+  margin-top: 12px; padding: 10px 20px; border-radius: 4px; font-size: 14px; font-weight: 700;
+  background: #c79a3b; color: #151a12; border: 1px solid #f0c869;
+}
+.phone-rotate-icon {
+  width: 46px; height: 78px; margin: 0 auto; border: 3px solid #e3b85c; border-radius: 9px;
+  position: relative; animation: gz-phone-rotate 2.6s ease-in-out infinite;
+}
+.phone-rotate-icon span { position: absolute; left: 50%; bottom: 4px; width: 12px; height: 3px; margin-left: -6px; background: #e3b85c; border-radius: 2px; }
+@keyframes gz-phone-rotate {
+  0%, 20% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
+}
 
 /* ── Responsive / mobile ────────────────────────────────── */
 .gz-tabs { display: none; }
 @media (max-width: 900px) {
   .hideout { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-  .ho-header { flex-wrap: wrap; padding: 8px 12px; gap: 6px; }
-  .ho-brand h1 { font-size: 18px; letter-spacing: 2px; }
+  .ho-header { flex-wrap: wrap; padding: 6px 12px; gap: 4px; }
+  .ho-brand h1 { font-size: 17px; letter-spacing: 2px; }
   .ho-brand .sub { font-size: 9px; letter-spacing: 1px; }
   .ho-stats-grid { order: 3; width: 100%; overflow-x: auto; }
-  .ho-stats-grid .sum-stat { min-width: 68px; padding: 4px 6px; }
+  .ho-stats-grid .sum-stat { min-width: 64px; padding: 3px 6px; }
   .ho-head-actions { flex-wrap: wrap; }
-  .ho-select { max-width: 150px; font-size: 11px; padding: 7px; }
-  .ho-actions { padding: 8px 12px; gap: 6px; }
+  .ho-select { max-width: 150px; font-size: 11px; padding: 6px; }
+  .ho-actions { padding: 6px 12px; gap: 6px; }
+  .ho-actions .btn { padding: 6px 10px; font-size: 12px; }
+  .ho-actions .btn.primary { padding: 7px 14px; }
   .ho-footer { display: none; }
   .gz-tabs { display: flex; margin: 0 8px; }
+  .gz-tab { padding: 6px 12px; }
   .ho-main { grid-template-columns: 1fr; overflow-y: auto; padding: 6px 8px 16px; gap: 8px; }
   .ho-main[data-mobile-tab="gear"] > .panel:nth-child(2),
   .ho-main[data-mobile-tab="gear"] > .panel:nth-child(3),
@@ -272,44 +323,41 @@ button { font-family: inherit; cursor: pointer; }
   .ho-main[data-mobile-tab="trader"] > .panel:nth-child(1),
   .ho-main[data-mobile-tab="trader"] > .panel:nth-child(2) { display: none; }
   .ho-storage-grid { grid-template-columns: 1fr; }
-  .ho-stash-scroll { max-height: 240px; }
-  #preview-wrap { height: 130px; }
+  .ho-stash-scroll { max-height: 200px; }
+  #preview-wrap { height: 110px; }
 
-  .modal-card { max-width: 96vw; max-height: 88dvh; }
+  .modal-card { max-width: 96vw; max-height: 92dvh; }
   .modal-body { min-width: 0 !important; flex-direction: column; gap: 10px; overflow-y: auto; padding: 10px; width: 100%; }
   .loot-left-col, .inv-left-col { min-width: 0 !important; }
   .modal-h { font-size: 12px; padding: 8px 10px; }
-  #fullmap-canvas { max-width: 90vw; max-height: 62dvh; width: 100%; height: auto; }
+  #fullmap-canvas { max-width: 76vw; max-height: 70dvh; width: auto; height: auto; }
   .map-legend { flex-wrap: wrap; gap: 8px; font-size: 10px; }
 
-  .summary-card { width: 94vw; padding: 16px; }
-  .summary-card h1 { font-size: 26px; }
-  .sum-grid { grid-template-columns: repeat(2, 1fr); }
-  .sum-lists { grid-template-columns: 1fr; }
+  .summary-card { width: 94vw; max-height: 92dvh; padding: 14px 16px; }
+  .summary-card h1 { font-size: 24px; }
+  .sum-grid { grid-template-columns: repeat(4, 1fr); }
+  .sum-lists { grid-template-columns: 1fr 1fr; }
 
-  /* 移动端把 HUD 信息移到顶部两侧，给左下摇杆与右下动作按钮让出完整空间 */
-  .compass-wrap { top: calc(6px + env(safe-area-inset-top)); width: 160px; }
-  .compass-canvas { width: 160px; }
-  .raid-timer { margin-top: 2px; padding: 2px 8px; font-size: 10px; }
+  /* 横屏短边空间有限：HUD 信息紧凑化并避开摇杆与右下动作区 */
+  .compass-wrap { top: calc(4px + env(safe-area-inset-top)); width: 180px; }
+  .compass-canvas { width: 180px; height: 26px; }
+  .raid-timer { margin-top: 2px; padding: 1px 8px; font-size: 10px; }
   .minimap-box { display: none; }
-  .killfeed { top: calc(86px + env(safe-area-inset-top)); left: 50%; right: auto; transform: translateX(-50%); align-items: center; max-width: 60vw; font-size: 10px; }
-  .hud-vitals { top: calc(46px + env(safe-area-inset-top)); bottom: auto; left: 6px; transform: scale(0.48); transform-origin: left top; }
-  .hud-weapon { top: calc(46px + env(safe-area-inset-top)); bottom: auto; right: 6px; transform: scale(0.48); transform-origin: right top; }
+  .killfeed { top: calc(56px + env(safe-area-inset-top)); left: 50%; right: auto; transform: translateX(-50%); align-items: center; max-width: 50vw; }
+  .kf-item { font-size: 10px; padding: 2px 8px; }
+  .hud-vitals { top: calc(44px + env(safe-area-inset-top)); bottom: auto; left: calc(8px + env(safe-area-inset-left)); transform: scale(0.44); transform-origin: left top; }
+  .hud-weapon { top: calc(44px + env(safe-area-inset-top)); bottom: auto; right: calc(10px + env(safe-area-inset-right)); transform: scale(0.5); transform-origin: right top; }
+  .quick-meds { display: none; }
   .hud-bottom-tips, .pointer-hint { display: none !important; }
-  .prompt-box { top: 40%; font-size: 12px; max-width: 90vw; text-align: center; }
-  .search-progress { top: 50%; min-width: 230px; }
-  .extract-banner { top: calc(140px + env(safe-area-inset-top)); min-width: 260px; }
+  .prompt-box { top: 28%; font-size: 12px; padding: 5px 12px; max-width: 56vw; text-align: center; }
+  .prompt-box kbd { display: none; }
+  .search-progress { top: 40%; min-width: 220px; padding: 6px 12px 6px 8px; }
+  .extract-banner { top: calc(72px + env(safe-area-inset-top)); min-width: 240px; padding: 8px 14px; }
+  .extract-banner h3 { font-size: 15px; margin-bottom: 3px; }
+  .extract-banner .ex-time { font-size: 22px; }
 }
-@media (max-width: 900px) and (orientation: landscape) {
-  .tc-actions { grid-template-columns: repeat(3, 44px); gap: 6px; }
-  .tc-btn { width: 44px; height: 44px; font-size: 10px; }
-  .tc-top { top: calc(6px + env(safe-area-inset-top)); left: 6px; }
-}
+
 @media (max-width: 430px) {
   .ho-brand h1 { font-size: 16px; }
   .ho-money { font-size: 16px; }
-  .tc-stick { width: 96px; height: 96px; }
-  .tc-actions { grid-template-columns: repeat(3, 46px); gap: 6px; }
-  .tc-btn { width: 46px; height: 46px; font-size: 10px; }
-  .tc-top .tc-btn { width: 44px; height: 40px; font-size: 10px; }
 }
